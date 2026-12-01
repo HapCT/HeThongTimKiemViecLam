@@ -110,6 +110,7 @@ const notificationRoutes = require('./routes/notificationRoutes');
 const statsRoutes = require('./routes/statsRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const chatbotRoutes = require('./routes/chatbotRoutes');
+const matchRoutes = require('./routes/matchRoutes');
 
 // Mount routes
 app.use('/api/auth', authRoutes);
@@ -124,6 +125,7 @@ app.use('/api/notifications', notificationRoutes);
 app.use('/api/stats', statsRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/chatbot', chatbotRoutes);
+app.use('/api/matches', matchRoutes);
 
 // 404 Handler
 app.use((req, res) => {

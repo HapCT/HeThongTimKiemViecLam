@@ -1,5 +1,6 @@
 const { pool } = require('../config/db');
 const { sendApplicationStatusEmail } = require('../services/emailService');
+const { scoreInBackground } = require('../services/cvMatchService');
 
 // Keep hiring decisions moving through a deliberate pipeline. The API is the
 // source of truth so clients cannot jump between arbitrary states.
@@ -67,6 +68,9 @@ exports.applyJob = async (req, res) => {
         result.insertId
       ]
     );
+
+    // AI chấm độ phù hợp chạy nền, không làm chậm việc nộp đơn
+    scoreInBackground(cv_id, job_id);
 
     res.status(201).json({
       success: true,
@@ -153,13 +157,15 @@ exports.getCompanyApplications = async (req, res) => {
              c.gpa, c.avatar_url AS candidate_avatar, u.email AS candidate_email,
              cv.title AS cv_title, cv.type AS cv_type, cv.content AS cv_content, cv.file_url AS cv_file_url,
              i.id AS interview_id, i.scheduled_at AS interview_time, i.format AS interview_format,
-             i.location AS interview_location, i.status AS interview_status
+             i.location AS interview_location, i.status AS interview_status,
+             m.score AS match_score
       FROM applications a
       JOIN jobs j ON a.job_id = j.id
       JOIN candidates c ON a.candidate_id = c.id
       JOIN users u ON c.user_id = u.id
       JOIN cvs cv ON a.cv_id = cv.id
       LEFT JOIN interviews i ON i.application_id = a.id
+      LEFT JOIN cv_job_matches m ON m.cv_id = a.cv_id AND m.job_id = a.job_id
       ${whereSql}
       ORDER BY a.applied_at DESC
     `;

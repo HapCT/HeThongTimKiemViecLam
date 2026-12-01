@@ -31,6 +31,7 @@ import StatusTag from '../components/ui/StatusTag';
 import EmptyState from '../components/ui/EmptyState';
 import { isDeadlinePassed } from '../utils/jobDeadline';
 import { formatSalary, JOB_TYPE_LABELS } from '../utils/jobFormat';
+import CvMatchPanel from '../components/CvMatchPanel';
 import './JobDetailPage.css';
 
 const { Paragraph } = Typography;
@@ -299,6 +300,8 @@ export default function JobDetailPage() {
                 </div>
               </dl>
             </div>
+
+            {isCandidate && job.status === 'approved' && <CvMatchPanel jobId={job.id} />}
 
             {/* Công ty */}
             <div className="panel job-detail__company-panel">

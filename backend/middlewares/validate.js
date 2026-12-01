@@ -203,8 +203,17 @@ const chatbotSchemas = {
   })
 };
 
+// 8. AI chấm độ phù hợp CV - tin
+const matchSchemas = {
+  check: z.object({
+    job_id: z.coerce.number({ error: 'Thiếu tin tuyển dụng' }).int().positive('Tin tuyển dụng không hợp lệ'),
+    cv_id: z.coerce.number({ error: 'Vui lòng chọn CV' }).int().positive('CV không hợp lệ')
+  })
+};
+
 module.exports = {
   validate,
+  matchSchemas,
   authSchemas,
   jobSchemas,
   applicationSchemas,

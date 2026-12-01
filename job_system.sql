@@ -185,6 +185,25 @@ CREATE TABLE company_reviews (
   INDEX idx_comp_review (company_id)
 ) ENGINE=InnoDB;
 
+-- ---------- 12. AI CHẤM ĐỘ PHÙ HỢP CV - TIN (bộ nhớ đệm) ----------
+CREATE TABLE cv_job_matches (
+  id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  cv_id           INT UNSIGNED NOT NULL,
+  job_id          INT UNSIGNED NOT NULL,
+  score           TINYINT UNSIGNED NOT NULL,          -- 0..100
+  summary         VARCHAR(600) NOT NULL,
+  matched_skills  JSON NOT NULL,
+  missing_skills  JSON NOT NULL,
+  suggestions     JSON NOT NULL,
+  input_hash      CHAR(64) NOT NULL,                  -- băm nội dung CV + tin: đổi thì chấm lại
+  model           VARCHAR(80) NOT NULL,
+  created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (cv_id)  REFERENCES cvs(id)  ON DELETE CASCADE,
+  FOREIGN KEY (job_id) REFERENCES jobs(id) ON DELETE CASCADE,
+  UNIQUE KEY uq_cv_job (cv_id, job_id)
+) ENGINE=InnoDB;
+
 -- ---------- DỮ LIỆU MẪU ----------
 INSERT INTO categories (name) VALUES
  ('Công nghệ thông tin'),('Kinh tế - Tài chính'),('Marketing'),

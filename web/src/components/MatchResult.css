@@ -1,0 +1,58 @@
+.match-result { display: flex; flex-direction: column; gap: 12px; }
+
+.match-result__head { display: flex; align-items: center; gap: 12px; }
+.match-result__score {
+  font-size: 44px;
+  font-weight: 750;
+  line-height: 1;
+  color: var(--ink);
+  letter-spacing: -0.03em;
+}
+.match-result__level { display: flex; flex-direction: column; gap: 2px; }
+.match-result__level strong { font-size: 15px; color: var(--ink); }
+.match-result__level span { font-size: 12.5px; color: var(--ink-3); }
+
+.match-result__bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line-soft);
+  overflow: hidden;
+}
+.match-result__bar span { display: block; height: 100%; border-radius: 3px; background: var(--pine); }
+.match-result.is-low .match-result__bar span { background: var(--ink-3); }
+.match-result.is-none .match-result__bar span { background: var(--brick); }
+.match-result.is-high .match-result__level strong { color: var(--pine-dark); }
+.match-result.is-none .match-result__level strong { color: var(--brick); }
+
+.match-result__summary { color: var(--ink-2); line-height: 1.55; font-size: 14px; }
+
+.match-result__label { font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+.match-result__chips { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+.match-result__chips li {
+  padding: 2px 8px;
+  border-radius: var(--r-tag);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.match-result__chips.is-good li { background: var(--pine-tint); color: var(--pine-dark); }
+.match-result__chips.is-missing li { background: var(--brick-tint); color: var(--brick); }
+
+.match-result__tips { padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; color: var(--ink-2); line-height: 1.5; }
+
+.match-result__note { font-size: 12px; color: var(--ink-3); border-top: 1px dashed var(--line); padding-top: 10px; }
+
+/* Khối kiểm tra ở trang chi tiết tin */
+.cv-match { display: flex; flex-direction: column; gap: 10px; }
+.cv-match .panel__title { margin-bottom: 0; font-size: 16px; }
+.cv-match__hint { font-size: 13.5px; color: var(--ink-2); line-height: 1.5; }
+.cv-match__hint a { color: var(--pine); text-decoration: underline; }
+.cv-match__form { display: flex; flex-direction: column; gap: 8px; }
+.cv-match__select { width: 100%; }
+.cv-match__error {
+  font-size: 13.5px;
+  color: var(--brick);
+  background: var(--brick-tint);
+  border-radius: var(--r-control);
+  padding: 8px 10px;
+}
+.cv-match__result { border-top: 1px solid var(--line-soft); padding-top: 12px; }

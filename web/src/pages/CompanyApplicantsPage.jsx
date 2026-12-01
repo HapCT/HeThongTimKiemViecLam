@@ -30,6 +30,8 @@ import { statusText } from '../utils/statusLabels';
 import PageHeader from '../components/ui/PageHeader';
 import StatusTag from '../components/ui/StatusTag';
 import EmptyState from '../components/ui/EmptyState';
+import ApplicationMatchModal from '../components/ApplicationMatchModal';
+import { matchLevel } from '../utils/matchLevel';
 import './CompanyApplicantsPage.css';
 
 const { Text } = Typography;
@@ -58,6 +60,7 @@ export default function CompanyApplicantsPage() {
 
   // CV View modal
   const [cvModalOpen, setCvModalOpen] = useState(false);
+  const [matchApp, setMatchApp] = useState(null); // hồ sơ đang xem điểm AI
   const [viewingCv, setViewingCv] = useState(null);
   const [cvBlobUrl, setCvBlobUrl] = useState(null);
 
@@ -232,6 +235,24 @@ export default function CompanyApplicantsPage() {
       dataIndex: 'applied_at',
       key: 'applied_at',
       render: (d) => <span className="capp__date">{new Date(d).toLocaleDateString('vi-VN')}</span>
+    },
+    {
+      title: 'Độ phù hợp',
+      dataIndex: 'match_score',
+      key: 'match_score',
+      sorter: (a, b) => (a.match_score ?? -1) - (b.match_score ?? -1),
+      render: (score, record) => (
+        <button type="button" className="capp__match" onClick={() => setMatchApp(record)}>
+          {score === null || score === undefined ? (
+            <span className="capp__match-none">Chưa chấm</span>
+          ) : (
+            <>
+              <strong className="display">{score}</strong>
+              <span>{matchLevel(score).text}</span>
+            </>
+          )}
+        </button>
+      )
     },
     {
       title: 'Trạng thái',
@@ -592,6 +613,11 @@ export default function CompanyApplicantsPage() {
           </div>
         )}
       </Modal>
+      <ApplicationMatchModal
+        application={matchApp}
+        onClose={() => setMatchApp(null)}
+        onScored={(appId, score) => setApplicants((list) => list.map((a) => (a.id === appId ? { ...a, match_score: score } : a)))}
+      />
     </div>
   );
 }

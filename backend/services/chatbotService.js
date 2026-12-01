@@ -1,7 +1,7 @@
 const { GoogleGenAI } = require('@google/genai');
 const { pool } = require('../config/db');
 const { buildJobFilters } = require('./jobSearch');
-const { reviewProfile } = require('./profileReviewService');
+const { reviewProfile, findReviewCv } = require('./profileReviewService');
 const { CvMatchError } = require('./cvMatchService');
 
 const MODEL = process.env.GEMINI_MODEL || 'gemini-flash-lite-latest';
@@ -168,13 +168,15 @@ function isConfigured() {
  * và review_my_profile / show_jobs để đánh giá hồ sơ của sinh viên đang đăng nhập.
  * @param {{role: 'user'|'model', text: string}[]} messages
  * @param {{ client?: GoogleGenAI, candidateId?: number|null }} options client dùng để thay thế khi kiểm thử
- * @returns {Promise<{ reply: string, jobs: object[] }>}
+ * @returns {Promise<{ reply: string, jobs: object[], review_cv?: object|null }>}
+ *   review_cv chỉ có khi đã đọc hồ sơ sinh viên: CV vừa đọc (id, type, title) hoặc null nếu chưa có CV
  */
 async function chat(messages, { client = getDefaultClient(), candidateId = null } = {}) {
   const contents = messages.map((m) => ({ role: m.role, parts: [{ text: m.text }] }));
   const foundJobs = new Map();
   let shortlist = null; // tin review_my_profile đã gửi cho model
   let shownJobs = null; // tin model chọn qua show_jobs; null = chưa gọi
+  let reviewCv; // undefined = chưa đọc hồ sơ
 
   // Đã đánh giá hồ sơ mà model quên gọi show_jobs thì hiện 3 tin đứng đầu danh sách
   const collectJobs = () => {
@@ -182,6 +184,11 @@ async function chat(messages, { client = getDefaultClient(), candidateId = null 
     const all = new Map([...reviewJobs, ...foundJobs.values()].map((job) => [job.id, job]));
     return [...all.values()];
   };
+  const finish = (reply) => ({
+    reply,
+    jobs: collectJobs(),
+    ...(reviewCv !== undefined && { review_cv: reviewCv })
+  });
 
   for (let round = 0; round <= MAX_TOOL_ROUNDS; round++) {
     const response = await client.models.generateContent({
@@ -196,10 +203,7 @@ async function chat(messages, { client = getDefaultClient(), candidateId = null 
 
     const calls = response.functionCalls || [];
     if (calls.length === 0) {
-      return {
-        reply: (response.text || '').trim() || 'Xin lỗi, mình chưa trả lời được câu này. Bạn thử hỏi cách khác nhé.',
-        jobs: collectJobs()
-      };
+      return finish((response.text || '').trim() || 'Xin lỗi, mình chưa trả lời được câu này. Bạn thử hỏi cách khác nhé.');
     }
 
     contents.push(response.candidates[0].content);
@@ -213,6 +217,7 @@ async function chat(messages, { client = getDefaultClient(), candidateId = null 
       } else if (call.name === 'review_my_profile') {
         const review = await runReview(candidateId, client);
         if (review.jobs) shortlist = review.jobs;
+        if (candidateId) reviewCv = await findReviewCv(candidateId);
         result = review.result;
       } else if (call.name === 'show_jobs') {
         if (!shortlist) {
@@ -229,7 +234,7 @@ async function chat(messages, { client = getDefaultClient(), candidateId = null 
     contents.push({ role: 'user', parts: responseParts });
   }
 
-  return { reply: 'Mình tìm được các tin dưới đây, bạn xem thử nhé.', jobs: collectJobs() };
+  return finish('Mình tìm được các tin dưới đây, bạn xem thử nhé.');
 }
 
 module.exports = { chat, isConfigured, searchJobsForChat, sanitizeSearchArgs, pickShownJobs };

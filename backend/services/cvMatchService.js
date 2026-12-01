@@ -143,6 +143,16 @@ async function buildCvParts(cv) {
   throw new CvMatchError(422, 'Chưa đánh giá được CV định dạng .doc. Lưu lại thành PDF hoặc DOCX rồi tải lên.');
 }
 
+// Lỗi khi gọi Gemini -> lỗi cho người dùng. Gemini báo 400 vì tệp hỏng/trống thì nói rõ để sinh viên thay tệp,
+// không nói "AI bận" (thử lại cũng không được)
+function toGeminiError(err) {
+  const text = String(err?.message || '');
+  if (err?.status === 400 && /file or media|corrupted|malformed/i.test(text)) {
+    return new CvMatchError(422, 'Không đọc được tệp CV này (tệp hỏng hoặc trống). Hãy thay tệp khác ở mục "CV của tôi".');
+  }
+  return new CvMatchError(502, 'Trợ lý AI đang bận. Thử lại sau ít phút.');
+}
+
 // Không tin dữ liệu model trả: kiểm kiểu, cắt độ dài, giới hạn số mục
 function sanitizeResult(raw) {
   const list = (v, max) => (Array.isArray(v) ? v : [])
@@ -238,7 +248,7 @@ async function getOrCreateMatch(cvId, jobId, { client } = {}) {
     });
   } catch (err) {
     console.error('cvMatch Gemini error:', err.message);
-    throw new CvMatchError(502, 'Trợ lý AI đang bận. Thử lại sau ít phút.');
+    throw toGeminiError(err);
   }
 
   let raw;
@@ -277,6 +287,7 @@ module.exports = {
   scoreInBackground,
   isConfigured,
   CvMatchError,
+  toGeminiError,
   // xuất để kiểm thử
   buildJobText,
   buildCvParts,

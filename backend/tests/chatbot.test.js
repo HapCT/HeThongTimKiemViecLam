@@ -118,8 +118,8 @@ describe('=== CHATBOT GỢI Ý VIỆC LÀM ===', () => {
 
     test('Câu hỏi không cần tra cứu: trả lời luôn, không có tin nào', async () => {
       const client = fakeClient([{ functionCalls: undefined, text: 'Chào bạn!' }]);
-      const result = await chat([{ role: 'user', text: 'Xin chào' }], { client });
-      assert.deepEqual(result, { reply: 'Chào bạn!', jobs: [] });
+      const result = await chat([{ role: 'user', text: 'Xin chào' }], { client, candidateId: 1 });
+      assert.deepEqual(result, { reply: 'Chào bạn!', jobs: [] }, 'Không đọc hồ sơ thì không có review_cv');
     });
 
     test('Model gọi hàm mãi: dừng sau 3 lượt và tắt tools ở lượt cuối', async () => {
@@ -142,6 +142,7 @@ describe('=== CHATBOT GỢI Ý VIỆC LÀM ===', () => {
       assert.equal(client.requests.length, 2, 'Không được gọi Gemini để đọc CV');
       assert.match(lastFnResponse(client.requests[1]).response.error, /đăng nhập/);
       assert.deepEqual(result.jobs, []);
+      assert.ok(!('review_cv' in result), 'Khách không có nút sửa CV');
     });
 
     test('Sinh viên: AI đọc CV mặc định, chọn tin bằng show_jobs; id lạ và trùng bị bỏ', async () => {
@@ -168,6 +169,8 @@ describe('=== CHATBOT GỢI Ý VIỆC LÀM ===', () => {
       assert.ok(shortlist.length > 0 && shortlist.length <= 8);
 
       assert.equal(result.reply, 'Hồ sơ của bạn mạnh về web.');
+      assert.equal(result.review_cv.id, 1, 'Trả đúng CV mặc định vừa đọc để mở hộp sửa');
+      assert.equal(result.review_cv.type, 'created');
       assert.deepEqual(result.jobs.map((j) => j.id), [shortlist[1].id, shortlist[0].id]);
       assert.deepEqual(lastFnResponse(client.requests[3]).response.shown, [shortlist[1].id, shortlist[0].id]);
     });
@@ -227,6 +230,22 @@ describe('=== CHATBOT GỢI Ý VIỆC LÀM ===', () => {
       const result = await chat([{ role: 'user', text: 'Hiện tin 1' }], { client, candidateId: CANDIDATE_ID });
       assert.match(lastFnResponse(client.requests[1]).response.error, /review_my_profile/);
       assert.deepEqual(result.jobs, []);
+    });
+
+    test('Gemini từ chối tệp CV hỏng: báo rõ để thay tệp, không nói "AI bận"', async () => {
+      analysisCache.clear();
+      const client = fakeClient([
+        callFn('review_my_profile'),
+        () => {
+          const err = new Error('{"error":{"code":400,"message":"Unable to process input: the file or media data is empty, corrupted, or malformed."}}');
+          err.status = 400;
+          throw err;
+        },
+        { text: 'Tệp CV của bạn bị hỏng.' }
+      ]);
+      const result = await chat([{ role: 'user', text: 'Đánh giá hồ sơ' }], { client, candidateId: CANDIDATE_ID });
+      assert.match(lastFnResponse(client.requests[2]).response.error, /tệp hỏng/);
+      assert.equal(result.review_cv.id, 1, 'Vẫn có nút sửa CV để sinh viên thay tệp');
     });
 
     test('So kỹ năng nguyên từ: Java không khớp JavaScript, React khớp ReactJS', () => {

@@ -87,6 +87,34 @@
   cursor: pointer;
 }
 .chatbot__suggestion:hover { border-color: var(--pine); }
+.chatbot__cv-action {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 6px;
+  padding: 8px 10px;
+  border: 1px dashed var(--pine);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--pine-dark);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.chatbot__cv-action:hover { background: color-mix(in srgb, var(--pine) 8%, var(--surface)); }
+.chatbot__cv-action-name {
+  min-width: 0;
+  margin-left: auto;
+  font-weight: 400;
+  color: var(--ink-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .chatbot__suggestion.is-primary {
   background: var(--pine);
   border-color: var(--pine);

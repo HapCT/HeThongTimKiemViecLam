@@ -4,7 +4,7 @@
 // chatbot chỉ được chọn tin trong danh sách này nên không bịa được tin.
 const crypto = require('crypto');
 const { pool } = require('../config/db');
-const { buildCvParts, buildProfileText, CvMatchError } = require('./cvMatchService');
+const { buildCvParts, buildProfileText, CvMatchError, toGeminiError } = require('./cvMatchService');
 const { scoreOpenJobsForCandidate } = require('./jobAlertService');
 
 const MODEL = process.env.GEMINI_MODEL || 'gemini-flash-lite-latest';
@@ -53,7 +53,9 @@ function sanitizeAnalysis(raw) {
   };
 }
 
-// CV mặc định, không có thì CV sửa gần nhất
+// CV được đọc: CV mặc định, không có thì CV sửa gần nhất
+const REVIEW_CV_ORDER = 'ORDER BY cv.is_default DESC, cv.updated_at DESC, cv.id DESC LIMIT 1';
+
 async function loadProfile(candidateId) {
   const [[candidate]] = await pool.query(
     'SELECT id, major, university, gpa, graduation_year, bio FROM candidates WHERE id = ?',
@@ -63,12 +65,19 @@ async function loadProfile(candidateId) {
   const [[cv]] = await pool.query(
     `SELECT cv.*, c.major, c.university, c.gpa, c.graduation_year, c.bio
      FROM cvs cv JOIN candidates c ON c.id = cv.candidate_id
-     WHERE cv.candidate_id = ?
-     ORDER BY cv.is_default DESC, cv.updated_at DESC, cv.id DESC
-     LIMIT 1`,
+     WHERE cv.candidate_id = ? ${REVIEW_CV_ORDER}`,
     [candidateId]
   );
   return { candidate, cv: cv || null };
+}
+
+// CV mà lần đánh giá dùng, để giao diện mở đúng CV đó khi sinh viên bấm "Sửa CV này"; chưa có CV thì null
+async function findReviewCv(candidateId) {
+  const [[cv]] = await pool.query(
+    `SELECT cv.id, cv.type, cv.title FROM cvs cv WHERE cv.candidate_id = ? ${REVIEW_CV_ORDER}`,
+    [candidateId]
+  );
+  return cv || null;
 }
 
 /**
@@ -122,7 +131,7 @@ async function analyzeProfile(candidateId, { client }) {
     });
   } catch (err) {
     console.error('profileReview Gemini error:', err.message);
-    throw new CvMatchError(502, 'Trợ lý AI đang bận. Thử lại sau ít phút.');
+    throw toGeminiError(err);
   }
 
   let raw;
@@ -187,6 +196,7 @@ async function reviewProfile(candidateId, { client }) {
 
 module.exports = {
   reviewProfile,
+  findReviewCv,
   // xuất để kiểm thử
   matchedSkills,
   analysisCache,

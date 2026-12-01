@@ -279,18 +279,8 @@ exports.deleteCV = async (req, res) => {
 
     await pool.query('DELETE FROM cvs WHERE id = ?', [id]);
 
-    // Xóa luôn file vật lý trên đĩa nếu là file upload. Nếu không tồn tại thì bỏ qua không báo lỗi
-    if (cv.file_url && cv.file_url.startsWith('/uploads/cvs/')) {
-      const filename = path.basename(cv.file_url);
-      const filePath = path.join(__dirname, '../uploads/cvs', filename);
-      try {
-        if (fs.existsSync(filePath)) {
-          fs.unlinkSync(filePath);
-        }
-      } catch (err) {
-        console.error('Không thể xóa file CV vật lý:', err.message);
-      }
-    }
+    // Xóa luôn file vật lý trên đĩa nếu là file upload
+    removeCvFile(cv.file_url);
 
     res.json({ success: true, message: 'Đã xóa CV thành công' });
   } catch (error) {
@@ -316,6 +306,76 @@ exports.setDefaultCV = async (req, res) => {
 };
 
 // POST /api/candidates/cvs/upload (Upload CV PDF/Word file)
+// Xoá tệp CV trên đĩa (chỉ trong thư mục uploads/cvs); không có thì bỏ qua
+function removeCvFile(fileUrl) {
+  if (!fileUrl || !fileUrl.startsWith('/uploads/cvs/')) return;
+  const filePath = path.join(__dirname, '../uploads/cvs', path.basename(fileUrl));
+  try {
+    if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+  } catch (err) {
+    console.error('Không thể xóa file CV vật lý:', err.message);
+  }
+}
+
+// PUT /api/candidates/cvs/:id/file — thay tệp của CV tải lên.
+// CV đã dùng ứng tuyển thì giữ nguyên cho các đơn đã nộp (doanh nghiệp xem đúng bản đã nhận)
+// và tạo CV mới cùng tên; CV cũ đang mặc định thì CV mới thành mặc định.
+exports.replaceCVFile = async (req, res) => {
+  const newFileUrl = req.file ? `/uploads/cvs/${req.file.filename}` : null;
+  const reject = (status, message) => {
+    removeCvFile(newFileUrl);
+    return res.status(status).json({ success: false, message });
+  };
+  try {
+    if (!req.file) return reject(400, 'Vui lòng chọn tệp CV (PDF/Word) để thay');
+
+    const [rows] = await pool.query('SELECT * FROM cvs WHERE id = ? AND candidate_id = ?', [req.params.id, req.user.candidate_id]);
+    const cv = rows[0];
+    if (!cv) return reject(404, 'Không tìm thấy CV hoặc không có quyền');
+    if (cv.type !== 'uploaded') return reject(400, 'CV tạo trực tuyến không thay tệp được, hãy sửa nội dung trực tiếp');
+
+    const [apps] = await pool.query('SELECT id FROM applications WHERE cv_id = ? LIMIT 1', [cv.id]);
+    if (apps.length === 0) {
+      await pool.query('UPDATE cvs SET file_url = ? WHERE id = ?', [newFileUrl, cv.id]);
+      removeCvFile(cv.file_url);
+      return res.json({
+        success: true,
+        message: 'Đã thay tệp CV',
+        data: { id: cv.id, file_url: newFileUrl, created_new: false }
+      });
+    }
+
+    const conn = await pool.getConnection();
+    let newId;
+    try {
+      await conn.beginTransaction();
+      if (cv.is_default) await conn.query('UPDATE cvs SET is_default = 0 WHERE candidate_id = ?', [cv.candidate_id]);
+      const [result] = await conn.query(
+        `INSERT INTO cvs (candidate_id, title, type, content, file_url, is_default)
+         VALUES (?, ?, 'uploaded', NULL, ?, ?)`,
+        [cv.candidate_id, cv.title, newFileUrl, cv.is_default ? 1 : 0]
+      );
+      newId = result.insertId;
+      await conn.commit();
+    } catch (err) {
+      await conn.rollback();
+      throw err;
+    } finally {
+      conn.release();
+    }
+
+    res.status(201).json({
+      success: true,
+      message: 'CV này đã dùng để ứng tuyển nên được giữ nguyên cho các đơn đã nộp. Tệp mới được lưu thành một CV mới cùng tên.',
+      data: { id: newId, file_url: newFileUrl, created_new: true }
+    });
+  } catch (error) {
+    console.error('replaceCVFile error:', error);
+    removeCvFile(newFileUrl);
+    res.status(500).json({ success: false, message: 'Lỗi server khi thay tệp CV' });
+  }
+};
+
 exports.uploadCVFile = async (req, res) => {
   try {
     const candidateId = req.user.candidate_id;

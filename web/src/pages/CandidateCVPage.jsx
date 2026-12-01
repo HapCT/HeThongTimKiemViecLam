@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   Button,
   Row,
@@ -37,6 +38,7 @@ const { TextArea } = Input;
 
 export default function CandidateCVPage() {
   const { user } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [cvs, setCvs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [createModalOpen, setCreateModalOpen] = useState(false);
@@ -56,6 +58,13 @@ export default function CandidateCVPage() {
       const res = await api.get('/candidates/cvs');
       if (res?.data) {
         setCvs(res.data);
+        // Tới từ nút "Sửa CV này" của chatbot: mở sẵn hộp sửa đúng CV
+        const editId = searchParams.get('edit');
+        if (editId) {
+          const cv = res.data.find((c) => String(c.id) === editId);
+          if (cv) (cv.type === 'uploaded' ? openUploadModal : openEditModal)(cv);
+          setSearchParams({}, { replace: true });
+        }
       }
     } catch (err) {
       console.error(err);
@@ -65,9 +74,11 @@ export default function CandidateCVPage() {
     }
   };
 
+  const editParam = searchParams.get('edit');
   useEffect(() => {
     fetchCVs();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editParam]);
 
   useEffect(() => {
     let active = true;
@@ -97,11 +108,28 @@ export default function CandidateCVPage() {
     };
   }, [previewCV]);
   
-  // Upload CV states
+  // Upload CV states (dùng chung cho tải lên mới và sửa CV tải lên)
   const [uploadFile, setUploadFile] = useState(null);
   const [uploadTitle, setUploadTitle] = useState('');
   const [uploadIsDefault, setUploadIsDefault] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [editingFileCV, setEditingFileCV] = useState(null); // null = tải lên CV mới
+  // Tăng mỗi lần mở hộp để ô chọn tệp dựng lại, không còn tệp của lần trước (antd giữ nội dung hộp khi đóng)
+  const [uploadSession, setUploadSession] = useState(0);
+
+  const openUploadModal = (cv = null) => {
+    setEditingFileCV(cv);
+    setUploadFile(null);
+    setUploadTitle(cv?.title || '');
+    setUploadIsDefault(Boolean(cv?.is_default));
+    setUploadSession((n) => n + 1);
+    setUploadModalOpen(true);
+  };
+
+  const closeUploadModal = () => {
+    setUploadModalOpen(false);
+    setEditingFileCV(null);
+  };
 
   const handleSetDefault = async (cvId) => {
     try {
@@ -240,7 +268,39 @@ export default function CandidateCVPage() {
     }
   };
 
+  // Sửa CV tải lên: thay tệp (nếu chọn) rồi lưu tên và mặc định.
+  // CV đã dùng ứng tuyển thì máy chủ giữ bản cũ và trả id CV mới.
+  const handleUpdateFileCV = async () => {
+    const title = uploadTitle.trim();
+    if (!title) {
+      message.warning('Vui lòng nhập tên CV');
+      return;
+    }
+    setUploading(true);
+    try {
+      let targetId = editingFileCV.id;
+      if (uploadFile) {
+        const formData = new FormData();
+        formData.append('file', uploadFile);
+        const res = await api.put(`/candidates/cvs/${editingFileCV.id}/file`, formData, {
+          headers: { 'Content-Type': 'multipart/form-data' }
+        });
+        targetId = res.data.id;
+        if (res.data.created_new) message.info({ content: res.message, duration: 6 });
+      }
+      await api.put(`/candidates/cvs/${targetId}`, { title, is_default: uploadIsDefault ? 1 : 0 });
+      message.success('Đã lưu CV');
+      closeUploadModal();
+      fetchCVs();
+    } catch (err) {
+      message.error(err.message || 'Lỗi khi cập nhật CV');
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const handleUploadCV = async () => {
+    if (editingFileCV) return handleUpdateFileCV();
     if (!uploadFile) {
       message.warning('Vui lòng chọn tệp CV (PDF/Word)');
       return;
@@ -257,7 +317,7 @@ export default function CandidateCVPage() {
       });
 
       message.success('Tải lên tệp CV thành công!');
-      setUploadModalOpen(false);
+      closeUploadModal();
       setUploadFile(null);
       setUploadTitle('');
       setUploadIsDefault(false);
@@ -365,7 +425,7 @@ export default function CandidateCVPage() {
           description="Tạo CV ngay trên web hoặc tải lên tệp có sẵn. CV mặc định được chọn sẵn mỗi khi bạn ứng tuyển."
           actions={
             <>
-              <Button size="large" icon={<UploadOutlined />} onClick={() => setUploadModalOpen(true)}>
+              <Button size="large" icon={<UploadOutlined />} onClick={() => openUploadModal()}>
                 Tải lên CV (PDF/Word)
               </Button>
               <Button size="large" type="primary" icon={<PlusOutlined />} onClick={() => setCreateModalOpen(true)}>
@@ -386,7 +446,7 @@ export default function CandidateCVPage() {
                 <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreateModalOpen(true)}>
                   Tạo CV trực tuyến
                 </Button>
-                <Button icon={<UploadOutlined />} onClick={() => setUploadModalOpen(true)}>
+                <Button icon={<UploadOutlined />} onClick={() => openUploadModal()}>
                   Tải lên CV có sẵn
                 </Button>
               </div>
@@ -475,11 +535,12 @@ export default function CandidateCVPage() {
                         </Button>
                       )}
 
-                      {!isUploaded && (
-                        <Button icon={<EditOutlined />} onClick={() => openEditModal(cv)}>
-                          Sửa
-                        </Button>
-                      )}
+                      <Button
+                        icon={<EditOutlined />}
+                        onClick={() => (isUploaded ? openUploadModal(cv) : openEditModal(cv))}
+                      >
+                        Sửa
+                      </Button>
 
                       {!cv.is_default && (
                         <Button type="link" onClick={() => handleSetDefault(cv.id)}>
@@ -696,12 +757,16 @@ export default function CandidateCVPage() {
       {/* Tải lên CV */}
       <Modal
         open={uploadModalOpen}
-        title={<span className="display cv-modal__title">Tải lên CV có sẵn (PDF / Word)</span>}
-        onCancel={() => setUploadModalOpen(false)}
+        title={
+          <span className="display cv-modal__title">
+            {editingFileCV ? 'Sửa CV tải lên' : 'Tải lên CV có sẵn (PDF / Word)'}
+          </span>
+        }
+        onCancel={closeUploadModal}
         footer={[
-          <Button key="cancel" onClick={() => setUploadModalOpen(false)}>Hủy</Button>,
+          <Button key="cancel" onClick={closeUploadModal}>Hủy</Button>,
           <Button key="submit" type="primary" loading={uploading} onClick={handleUploadCV}>
-            Tải lên CV
+            {editingFileCV ? 'Lưu thay đổi' : 'Tải lên CV'}
           </Button>
         ]}
       >
@@ -716,20 +781,30 @@ export default function CandidateCVPage() {
           </label>
 
           <label className="cv-upload__field">
-            <span className="cv-upload__label">Chọn tệp từ máy tính (PDF, DOC, DOCX, tối đa 15MB)</span>
+            <span className="cv-upload__label">
+              {editingFileCV
+                ? 'Thay tệp mới (không bắt buộc; PDF, DOC, DOCX, tối đa 5 MB)'
+                : 'Chọn tệp từ máy tính (PDF, DOC, DOCX, tối đa 5 MB)'}
+            </span>
             <input
+              key={uploadSession}
               type="file"
               accept=".pdf,.doc,.docx"
               className="cv-upload__input"
               onChange={(e) => {
                 if (e.target.files?.[0]) {
                   setUploadFile(e.target.files[0]);
-                  if (!uploadTitle) {
+                  if (!uploadTitle && !editingFileCV) {
                     setUploadTitle(e.target.files[0].name.replace(/\.[^/.]+$/, ''));
                   }
                 }
               }}
             />
+            {editingFileCV && !uploadFile && editingFileCV.file_url && (
+              <span className="cv-upload__picked">
+                <PaperClipOutlined /> Tệp hiện tại: {editingFileCV.file_url.split('/').pop()}
+              </span>
+            )}
             {uploadFile && (
               <span className="cv-upload__picked">
                 <CheckCircleOutlined /> Đã chọn: {uploadFile.name} ({(uploadFile.size / 1024 / 1024).toFixed(2)} MB)

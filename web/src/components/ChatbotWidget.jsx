@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Button, FloatButton, Input } from 'antd';
-import { CloseOutlined, EnvironmentOutlined, RobotOutlined, SendOutlined, WalletOutlined } from '@ant-design/icons';
+import { CloseOutlined, EditOutlined, EnvironmentOutlined, PlusOutlined, RobotOutlined, SendOutlined, WalletOutlined } from '@ant-design/icons';
 import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import './ChatbotWidget.css';
@@ -40,7 +40,24 @@ function ChatJobCard({ job, onOpen }) {
   );
 }
 
-function MessageBubble({ message, onOpenJob }) {
+// Sau khi đánh giá hồ sơ: mở thẳng hộp sửa CV vừa đọc, chưa có CV thì mở trang tạo CV
+function ReviewCvAction({ cv, onNavigate }) {
+  if (cv) {
+    return (
+      <button type="button" className="chatbot__cv-action" onClick={() => onNavigate(`/candidate/cvs?edit=${cv.id}`)}>
+        <EditOutlined /> Sửa CV này
+        <span className="chatbot__cv-action-name">{cv.title}</span>
+      </button>
+    );
+  }
+  return (
+    <button type="button" className="chatbot__cv-action" onClick={() => onNavigate('/candidate/cvs')}>
+      <PlusOutlined /> Tạo CV
+    </button>
+  );
+}
+
+function MessageBubble({ message, onOpenJob, onNavigate }) {
   const isUser = message.role === 'user';
   return (
     <div className={`chatbot__row${isUser ? ' is-user' : ''}`}>
@@ -51,6 +68,7 @@ function MessageBubble({ message, onOpenJob }) {
         {message.jobs?.map((job) => (
           <ChatJobCard key={job.id} job={job} onOpen={onOpenJob} />
         ))}
+        {message.review_cv !== undefined && <ReviewCvAction cv={message.review_cv} onNavigate={onNavigate} />}
       </div>
     </div>
   );
@@ -82,7 +100,10 @@ export default function ChatbotWidget() {
       // Tin báo lỗi chỉ để hiển thị, không gửi lại cho bot
       const history = next.filter((m) => !m.error).slice(-MAX_HISTORY).map(({ role, text: t }) => ({ role, text: t }));
       const res = await api.post('/chatbot', { messages: history }, { timeout: 70000 });
-      setMessages((prev) => [...prev, { role: 'model', text: res.data.reply, jobs: res.data.jobs }]);
+      setMessages((prev) => [
+        ...prev,
+        { role: 'model', text: res.data.reply, jobs: res.data.jobs, review_cv: res.data.review_cv }
+      ]);
     } catch (err) {
       setMessages((prev) => [...prev, { role: 'model', text: err.message, error: true }]);
     } finally {
@@ -142,7 +163,7 @@ export default function ChatbotWidget() {
           </div>
         )}
         {messages.map((m, i) => (
-          <MessageBubble key={i} message={m} onOpenJob={openJob} />
+          <MessageBubble key={i} message={m} onOpenJob={openJob} onNavigate={navigate} />
         ))}
         {sending && <p className="chatbot__pending">Đang tìm...</p>}
       </div>

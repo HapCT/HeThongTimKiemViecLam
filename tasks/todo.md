@@ -626,3 +626,41 @@ Nếu sắp bảo vệ, tối thiểu làm Ưu tiên 1, 2 và 7.
   - Log máy chủ không có lỗi.
 - Web build ổn, lint vẫn 29 cảnh báo cũ, 0 lỗi.
 - Hạn chế: nhận xét lưu trong bộ nhớ nên khởi động lại máy chủ thì lần hỏi đầu tốn thêm 1 lượt Gemini; app mobile đã gửi token nên hỏi bằng lời vẫn được đánh giá, chỉ không có nút nhanh.
+
+---
+
+# Nút sửa CV: cho CV tải lên và trong chatbot (01/12/2026)
+
+## CV tải lên (PDF/Word) sửa được
+- [x] Backend `PUT /api/candidates/cvs/:id/file` (sinh viên, chủ CV, chỉ CV loại uploaded): nhận tệp mới, kiểm như lúc tải lên (PDF/DOCX/DOC, 5 MB).
+  - CV chưa dùng ứng tuyển: thay tệp tại chỗ, xoá tệp cũ.
+  - CV đã dùng ứng tuyển: giữ nguyên CV cũ cho các đơn đã nộp (doanh nghiệp vẫn xem đúng bản đã nhận), tạo CV mới cùng tên với tệp mới; nếu CV cũ là mặc định thì CV mới thành mặc định.
+- [x] Web trang "CV của tôi": CV tải lên có nút "Sửa" mở hộp đổi tên, thay tệp (không bắt buộc), đặt mặc định.
+- [x] Test: thay tệp CV chưa dùng; CV đã dùng thì tạo bản mới, đơn cũ vẫn trỏ CV cũ; sửa CV người khác 404; CV tạo trực tuyến 400; sai định dạng 400.
+
+## Chatbot
+- [x] Kết quả chat trả thêm CV vừa được đọc (`review_cv`: id, loại, tên).
+- [x] Dưới câu trả lời đánh giá: nút "Sửa CV này" mở trang CV và mở sẵn hộp sửa đúng CV đó (`/candidate/cvs?edit=<id>`); chưa có CV thì nút "Tạo CV".
+
+## Kiểm chứng
+- [x] `npm test`, web build + lint; browser: sửa CV tải lên, bấm nút từ chatbot với cả hai loại CV.
+- [x] Review, commit.
+
+## Review
+- Backend `PUT /api/candidates/cvs/:id/file`:
+  - CV chưa dùng ứng tuyển: thay tệp tại chỗ, xoá tệp cũ.
+  - CV đã dùng ứng tuyển: tạo CV mới (trong transaction), CV cũ và tệp cũ giữ nguyên cho đơn đã nộp.
+  - Lỗi (404, 400) thì xoá tệp vừa nhận, không để rác. `deleteCV` dùng chung hàm xoá tệp.
+- Chatbot trả `review_cv` (CV vừa đọc, hoặc null khi chưa có CV) khi đã đọc hồ sơ; khách không có.
+  - Web hiện nút "Sửa CV này" (mở `/candidate/cvs?edit=<id>`, trang tự mở đúng hộp sửa) hoặc "Tạo CV".
+- Sửa thêm khi thử:
+  - Gemini từ chối tệp hỏng (400) trước đây báo "AI đang bận". Giờ báo "tệp hỏng, hãy thay tệp", dùng chung `toGeminiError` cho cả chấm độ hợp.
+  - Ô chọn tệp giữ tệp của lần mở trước, vì antd không vẽ lại hộp khi đóng. Đổi `key` sang bộ đếm số lần mở.
+  - Nhãn giới hạn tệp ghi 15 MB, sửa thành 5 MB cho đúng máy chủ.
+  - Test thay tệp từng để lại tệp rác khi assert fail. Giờ ghi tên tệp cần dọn ngay khi nhận phản hồi.
+- Test 124/124 (thêm 5 ca thay tệp, 1 ca tệp hỏng, kiểm `review_cv`). Cố ý bỏ chốt "đã dùng ứng tuyển" thì 1 ca fail. Chạy test xong uploads không đổi.
+- Browser (Gemini thật):
+  - Chatbot ra nút "Sửa CV này" với CV tạo trực tuyến, bấm vào mở đúng hộp "Chỉnh sửa CV trực tuyến".
+  - Với CV tải lên, bấm nút mở "Sửa CV tải lên". Đổi tên và thay tệp qua giao diện thì giữ nguyên mã CV.
+  - CV tạm, mặc định và token tạm đã dọn.
+- Web build ổn; lint 27 cảnh báo (trước 29), 0 lỗi.

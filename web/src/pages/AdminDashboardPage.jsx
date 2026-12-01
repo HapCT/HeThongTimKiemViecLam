@@ -13,6 +13,7 @@ import {
 } from '@ant-design/icons';
 import api from '../api/client';
 import PageHeader from '../components/ui/PageHeader';
+import AdminTrends from '../components/charts/AdminTrends';
 import StatCard from '../components/ui/StatCard';
 import StatusTag from '../components/ui/StatusTag';
 import EmptyState from '../components/ui/EmptyState';
@@ -185,28 +186,9 @@ export default function AdminDashboardPage() {
           <StatCard label="Lịch phỏng vấn" value={summary.total_interviews || 0} loading={loading} />
         </div>
 
-        <div className="adash__grid">
-          <section className="panel adash__panel">
-            <h2 className="panel__title">Việc làm theo ngành nghề</h2>
-            {stats?.jobsByCategory?.length ? (
-              stats.jobsByCategory.map((item, idx) => {
-                const total = summary.total_jobs || 1;
-                const percent = Math.round((item.job_count / total) * 100);
-                return (
-                  <div key={idx} className="adash__bar">
-                    <div className="adash__bar-head">
-                      <span className="adash__bar-label">{item.category_name}</span>
-                      <span className="adash__bar-value">{item.job_count} tin ({percent}%)</span>
-                    </div>
-                    <Progress percent={percent} strokeColor="var(--pine)" showInfo={false} />
-                  </div>
-                );
-              })
-            ) : (
-              !loading && <p className="adash__empty">Chưa có tin tuyển dụng nào được phân ngành.</p>
-            )}
-          </section>
+        <AdminTrends />
 
+        <div className="adash__grid">
           <section className="panel adash__panel">
             <h2 className="panel__title">Hồ sơ ứng tuyển theo trạng thái</h2>
             {stats?.appsByStatus?.length ? (

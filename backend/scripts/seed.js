@@ -16,6 +16,9 @@ const viDateFromNow = (days) => dateFromNow(days).split('-').reverse().join('/')
 const DEADLINE_DAYS = { 1: 30, 2: 21, 3: 2, 4: 40, 5: 25, 6: 6, 7: 35, 8: -3, 9: 45, 10: -2, 11: 12, 12: 28, 13: 30, 14: 40, 15: 35 };
 // Tin được đăng cách đây bao nhiêu ngày (rải trong 8 tuần cho biểu đồ)
 const POSTED_DAYS_AGO = { 1: 52, 2: 48, 3: 44, 4: 41, 5: 37, 6: 33, 7: 30, 8: 45, 9: 26, 10: 40, 11: 22, 12: 15, 13: 3, 14: 2, 15: 1 };
+// Ngày tạo tài khoản, rải trong 12 tuần cho biểu đồ "tài khoản mới".
+// Doanh nghiệp tạo trước tin sớm nhất của mình (≤ 52 ngày), sinh viên tạo trước đơn sớm nhất (≤ 56 ngày).
+const USER_CREATED_DAYS_AGO = { 1: 90, 2: 83, 3: 76, 4: 69, 5: 62, 6: 57, 7: 80, 8: 73, 9: 66, 10: 59, 11: 57 };
 // Ngày nộp của 7 đơn mẫu (số ngày trước hôm nay)
 const APPLIED_DAYS_AGO = { 1: 18, 2: 20, 3: 4, 4: 10, 5: 12, 6: 30, 7: 21 };
 
@@ -113,7 +116,7 @@ async function seed() {
     for (const u of users) {
       await conn.query(
         'INSERT INTO users (id, firebase_uid, email, password, role, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
-        [u.id, u.uid, u.email, hashedPassword, u.role, u.status, dateTimeFromNow(-(60 - u.id), '08:00:00')]
+        [u.id, u.uid, u.email, hashedPassword, u.role, u.status, dateTimeFromNow(-USER_CREATED_DAYS_AGO[u.id], '08:00:00')]
       );
     }
     console.log(`✓ Đã thêm ${users.length} tài khoản người dùng có mật khẩu mã hóa bcrypt`);
@@ -378,7 +381,7 @@ async function seed() {
     }
     console.log(`✓ Đã thêm ${cvs.length} hồ sơ CV sinh viên`);
 
-    // 6. Jobs (15 tin tuyển dụng đa dạng, 12 approved, 3 pending để demo duyệt)
+    // 6. Jobs (15 tin: 12 approved, 2 pending, 1 rejected để demo kiểm duyệt)
     const jobs = [
       {
         id: 1,
@@ -631,7 +634,8 @@ async function seed() {
         salary_negotiable: 0,
         quantity: 2,
         deadline: null, // gán theo DEADLINE_DAYS
-        status: 'pending',
+        status: 'rejected',
+        reject_reason: 'Mô tả chưa nêu rõ thời gian thực tập và người hướng dẫn. Bổ sung rồi gửi duyệt lại.',
         view_count: 8
       },
       {
@@ -656,12 +660,12 @@ async function seed() {
 
     for (const j of jobs) {
       await conn.query(
-        `INSERT INTO jobs (id, company_id, category_id, title, description, requirements, benefits, job_type, location, salary_min, salary_max, salary_negotiable, quantity, deadline, status, view_count, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [j.id, j.company_id, j.category_id, j.title, j.description, j.requirements, j.benefits, j.job_type, j.location, j.salary_min, j.salary_max, j.salary_negotiable, j.quantity, dateFromNow(DEADLINE_DAYS[j.id]), j.status, j.view_count, dateTimeFromNow(-POSTED_DAYS_AGO[j.id], '10:00:00')]
+        `INSERT INTO jobs (id, company_id, category_id, title, description, requirements, benefits, job_type, location, salary_min, salary_max, salary_negotiable, quantity, deadline, status, reject_reason, view_count, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [j.id, j.company_id, j.category_id, j.title, j.description, j.requirements, j.benefits, j.job_type, j.location, j.salary_min, j.salary_max, j.salary_negotiable, j.quantity, dateFromNow(DEADLINE_DAYS[j.id]), j.status, j.reject_reason || null, j.view_count, dateTimeFromNow(-POSTED_DAYS_AGO[j.id], '10:00:00')]
       );
     }
-    console.log(`✓ Đã thêm ${jobs.length} tin tuyển dụng (12 approved, trong đó 2 tin đã hết hạn; 3 pending để demo duyệt)`);
+    console.log(`✓ Đã thêm ${jobs.length} tin tuyển dụng (12 approved, trong đó 2 tin đã hết hạn; 2 pending, 1 bị từ chối để demo duyệt)`);
 
     // 7. Applications (Đơn ứng tuyển với các trạng thái khác nhau)
     const applications = [

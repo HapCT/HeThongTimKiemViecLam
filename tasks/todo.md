@@ -87,12 +87,20 @@ Hiện tại: Ant Design gần như mặc định, xanh `#2563eb`, mỗi trang t
   - Chưa có "đang gõ…", gửi tệp/ảnh, thông báo đẩy cho tin nhắn khi đóng web. Mobile (Expo) chưa có chat.
   - Khi deploy: Vercel Function không giữ được kết nối Socket.IO → cần nơi chạy server liên tục (đã ghi ở kế hoạch deploy).
 
-### Giai đoạn 4: Thống kê và biểu đồ (~2 buổi)
-- [ ] Thư viện biểu đồ: Recharts (nhẹ, hợp React).
-- [ ] Doanh nghiệp: số đơn theo tuần, phễu trạng thái hồ sơ (nộp → xem → PV → nhận), lượt xem và tỉ lệ ứng tuyển từng tin, điểm AI trung bình.
-- [ ] Admin: người dùng và tin mới theo tuần, ngành nhiều tin nhất, tỉ lệ duyệt tin.
-- [ ] API thống kê gộp bằng SQL, lọc theo khoảng thời gian (4/8/12 tuần).
-- Hạn chế: `view_count` chỉ là tổng cộng dồn, không có lượt xem theo ngày; nếu cần thì thêm bảng ghi lượt xem.
+### Giai đoạn 4: Thống kê và biểu đồ (xong 01/12)
+- [x] Đọc skill dataviz trước khi vẽ. Màu chuỗi `#0E8C70` (xanh thông) + `#6A5ACD` (tím), đã chạy `validate_palette.js`: đạt cả 5 kiểm tra (ΔE người mù màu 18.6). Cặp đầu tiên thử (`--pine` + xanh dương) trượt kiểm tra độ đậm sắc. Không dùng vàng/đỏ gạch (đã dành cho hạn nộp / lỗi). Recharts 3.10.1, tách thành gói riêng chỉ tải ở dashboard.
+- [x] API `GET /api/stats/company/trends` và `/api/stats/admin/trends` (`weeks` = 4 | 8 | 12, giá trị khác về 8). Tuần bắt đầu thứ Hai, tuần trống vẫn có (giá trị 0). `services/weekBuckets.js`.
+  - Doanh nghiệp: hồ sơ theo tuần; phễu Đã nộp → Được xem → Phỏng vấn → Trúng tuyển (mỗi bậc đếm hồ sơ đã tới hoặc qua bậc đó); từng tin: hồ sơ trong khoảng, lượt xem, tỉ lệ nộp, điểm AI trung bình.
+  - Tỉ lệ nộp = tổng hồ sơ từ khi đăng / lượt xem (cũng cộng dồn từ khi đăng). Lúc đầu lấy hồ sơ trong khoảng chia lượt xem cộng dồn (lệch mẫu số), đã sửa.
+  - Admin: tài khoản mới theo tuần (sinh viên / doanh nghiệp), tin mới theo tuần, ngành có nhiều tin mới, kiểm duyệt (duyệt / từ chối / chờ, tỉ lệ duyệt).
+- [x] Web: `components/charts/` (`RangeFilter` một hàng phía trên, `WeeklyBarChart` cột ≤ 24px, bo 4px đầu dữ liệu, tooltip số trước tên sau, chú giải khi ≥ 2 chuỗi, có "Xem dạng bảng"; `MeterList` thanh ngang cho phễu / xếp hạng; giữ khung cũ mờ đi khi đang tải lại). Đặt vào trang tin tuyển dụng của doanh nghiệp (dưới danh sách tin) và tổng quan admin (thay khối "Việc làm theo ngành nghề" đếm mọi thời điểm để không có hai con số ngành khác nhau).
+- [x] Seed: ngày tạo tài khoản rải trong ~12 tuần (vẫn tạo trước tin / đơn của mình, đã đối chiếu CSDL: 0 vi phạm); tin 14 chuyển thành bị từ chối kèm lý do để có số liệu kiểm duyệt.
+- Kiểm chứng:
+  - `npm test` 100/100 (thêm `tests/stats.test.js` 9 test): chia tuần (thứ Hai, Chủ nhật cuối tuần, ngoài khoảng, tuần trống); 401/403; số tuần theo tham số; tổng theo tuần = bậc đầu phễu; phễu không tăng; chỉ tính dữ liệu của chính doanh nghiệp (đối chiếu CSDL với Viettel); tỉ lệ nộp; tin theo tuần = tổng theo ngành = tổng tin. Bỏ lọc theo doanh nghiệp thì test fail.
+  - Sửa test chập chờn có từ giai đoạn 2: `cvMatch.test.js` dùng tin 1 trong khi `system.test.js` sửa tin 1 song song (mã băm đổi giữa chừng → 503). Chuyển sang tin 2 / đơn 3; chạy 3 lần liền đều 100/100.
+  - Trình duyệt (FPT, admin): cột, phễu (10 → 8 → 4 → 1), bảng từng tin, đổi 4/8/12 tuần, tooltip khi rê chuột; admin 12 tuần: 4 sinh viên + 4 doanh nghiệp, 15 tin, tỉ lệ duyệt 92,3%. 375px: không tràn ngang.
+  - Build được, lint 0 lỗi, 29 cảnh báo. DB dev đã seed lại.
+- Giới hạn: lượt xem chỉ có số cộng dồn (chưa có bảng ghi lượt xem theo ngày), nên chưa vẽ được lượt xem theo tuần.
 
 ### Giai đoạn 5: Cảnh báo việc mới + gợi ý việc (~2 buổi)
 - [ ] Bảng `job_alerts` (từ khoá, địa điểm, loại hình, ngành, lương tối thiểu; tối đa 5 cảnh báo mỗi sinh viên); dùng lại `buildJobFilters`.

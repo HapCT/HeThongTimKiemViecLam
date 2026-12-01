@@ -27,6 +27,7 @@ import dayjs from 'dayjs';
 import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import PageHeader from '../components/ui/PageHeader';
+import CompanyTrends from '../components/charts/CompanyTrends';
 import StatCard from '../components/ui/StatCard';
 import StatusTag from '../components/ui/StatusTag';
 import EmptyState from '../components/ui/EmptyState';
@@ -336,6 +337,8 @@ export default function CompanyDashboardPage() {
             }}
           />
         </section>
+
+        <CompanyTrends />
       </div>
 
       {/* Modal Create / Edit Job */}

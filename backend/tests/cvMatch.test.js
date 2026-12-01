@@ -48,7 +48,9 @@ async function writeDocx(filePath, text) {
 
 describe('=== AI CHẤM ĐỘ PHÙ HỢP CV - TIN ===', () => {
   const created = { cvIds: [], files: [] };
-  let jobId; // tin FPT Full-Stack (seed id 1)
+  // Tin 2 (FPT Java) và đơn 3: không file test nào khác sửa, nên kết quả đã lưu không bị đổi giữa chừng.
+  // (Tin 1 bị system.test.js sửa song song → mã băm đổi → test chập chờn.)
+  let jobId;
   let fptToken, viettelToken, candToken, otherCandToken;
 
   async function insertCv({ candidateId = 1, title, type = 'created', content = null, fileUrl = null }) {
@@ -61,7 +63,7 @@ describe('=== AI CHẤM ĐỘ PHÙ HỢP CV - TIN ===', () => {
   }
 
   before(async () => {
-    jobId = 1;
+    jobId = 2;
     [fptToken, viettelToken, candToken, otherCandToken] = await Promise.all([
       login('hr@fpt.com'), login('hr@viettel.com.vn'), login('phamhuyanh44@gmail.com'), login('nguyenvanan@utehy.edu.vn')
     ]);
@@ -201,12 +203,12 @@ describe('=== AI CHẤM ĐỘ PHÙ HỢP CV - TIN ===', () => {
     });
 
     test('Chưa có kết quả lưu và server chưa cấu hình AI: 503', async () => {
-      const res = await request('/matches/check', { method: 'POST', headers: auth(otherCandToken), body: JSON.stringify({ job_id: 2, cv_id: 3 }) });
+      const res = await request('/matches/check', { method: 'POST', headers: auth(otherCandToken), body: JSON.stringify({ job_id: 3, cv_id: 3 }) });
       assert.equal(res.status, 503, JSON.stringify(res.data));
     });
 
     test('Đã có kết quả lưu thì trả ngay, không cần Gemini', async () => {
-      const cvId = created.cvIds[0]; // CV của Phạm Huy Anh, đã chấm với tin 1 ở phần service
+      const cvId = created.cvIds[0]; // CV của Phạm Huy Anh, đã chấm với tin 2 ở phần service
       const res = await request('/matches/check', { method: 'POST', headers: auth(candToken), body: JSON.stringify({ job_id: jobId, cv_id: cvId }) });
       assert.equal(res.status, 200, JSON.stringify(res.data));
       assert.equal(res.data.data.cached, true);
@@ -214,8 +216,8 @@ describe('=== AI CHẤM ĐỘ PHÙ HỢP CV - TIN ===', () => {
     });
 
     test('Doanh nghiệp xem điểm của hồ sơ: đúng chủ 200, công ty khác 403, sinh viên 403', async () => {
-      // Đơn 1: Phạm Huy Anh nộp tin 1 của FPT bằng CV 1 (seed). Lưu sẵn một kết quả cho cặp này.
-      const [[app]] = await pool.query('SELECT id, cv_id, job_id FROM applications WHERE id = 1');
+      // Đơn 3: Nguyễn Văn An nộp tin 2 của FPT bằng CV 3 (seed). Lưu sẵn một kết quả cho cặp này.
+      const [[app]] = await pool.query('SELECT id, cv_id, job_id FROM applications WHERE id = 3');
       await getOrCreateMatch(app.cv_id, app.job_id, { client: fakeClient([geminiJson({ ...GOOD, score: 66 })]) });
 
       const own = await request(`/matches/application/${app.id}`, { headers: auth(fptToken) });
@@ -234,8 +236,8 @@ describe('=== AI CHẤM ĐỘ PHÙ HỢP CV - TIN ===', () => {
     test('Danh sách hồ sơ của doanh nghiệp có cột match_score', async () => {
       const res = await request('/applications/company/all', { headers: auth(fptToken) });
       assert.equal(res.status, 200);
-      const app1 = res.data.data.find((a) => a.id === 1);
-      assert.equal(app1.match_score, 66);
+      const app3 = res.data.data.find((a) => a.id === 3);
+      assert.equal(app3.match_score, 66);
       assert.ok(res.data.data.every((a) => 'match_score' in a));
     });
   });

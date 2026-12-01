@@ -1,0 +1,202 @@
+/* ---------- Danh sách hồ sơ ---------- */
+.apps-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.app-row {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  min-width: 0;
+}
+
+.app-row__main {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.app-row__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.app-row__title {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.app-row__company { font-size: 14px; color: var(--ink-2); }
+.app-row__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+.app-row__meta span { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
+
+.app-row__interview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.app-row__interview strong { color: var(--ink); }
+
+.app-row__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+}
+.app-row__detail { margin-left: auto; }
+
+.apps-list__pagination {
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+}
+
+/* ---------- Tiến trình: Đã nộp, Đã xem, Phỏng vấn, Kết quả ---------- */
+.app-progress {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  max-width: 560px;
+}
+.app-progress__step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+/* Đường nối giữa hai chấm */
+.app-progress__step::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 12px;
+  right: 0;
+  height: 2px;
+  background: var(--line);
+}
+.app-progress__step:last-child::before { display: none; }
+.app-progress__step.is-done::before { background: var(--pine); }
+
+.app-progress__dot {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  background: var(--surface);
+}
+.app-progress__label {
+  font-size: 12.5px;
+  line-height: 1.3;
+  color: var(--ink-3);
+  padding-right: 6px;
+}
+
+.app-progress__step.is-done .app-progress__dot { background: var(--pine); border-color: var(--pine); }
+.app-progress__step.is-done .app-progress__label { color: var(--ink-2); }
+
+.app-progress__step.is-current .app-progress__dot {
+  border-color: var(--pine);
+  box-shadow: 0 0 0 3px var(--pine-tint);
+}
+.app-progress__step.is-current .app-progress__label { color: var(--pine-dark); font-weight: 600; }
+
+.app-progress__step.is-skipped .app-progress__dot { border-style: dashed; }
+.app-progress__step.is-skipped .app-progress__label { text-decoration: line-through; }
+.app-progress__step.is-skipped::before { background: var(--pine); }
+
+.app-progress__step.is-good .app-progress__dot { background: var(--pine); border-color: var(--pine); }
+.app-progress__step.is-good .app-progress__label { color: var(--pine-dark); font-weight: 700; }
+.app-progress__step.is-bad .app-progress__dot { background: var(--brick); border-color: var(--brick); }
+.app-progress__step.is-bad .app-progress__label { color: var(--brick); font-weight: 700; }
+
+/* ---------- Modal chi tiết ---------- */
+.app-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-top: 8px;
+}
+.app-detail__desc .ant-descriptions-item-content { overflow-wrap: anywhere; }
+.app-detail__note { color: var(--pine-dark); font-weight: 600; }
+
+.app-detail__interview {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--paper);
+}
+.app-detail__interview-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.app-detail__when {
+  margin-top: 8px;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.app-detail__facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 6px 14px;
+  margin-top: 12px;
+  font-size: 14px;
+}
+.app-detail__facts dt { color: var(--ink-3); }
+.app-detail__facts dd { color: var(--ink); overflow-wrap: anywhere; }
+.app-detail__link {
+  color: var(--pine);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.app-detail__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.app-detail__answer { margin-top: 12px; }
+.app-detail__answer .status-tag { white-space: normal; }
+
+@media (max-width: 600px) {
+  .app-row { padding: 16px; }
+  .app-row__main { flex-wrap: wrap; }
+  .app-row__actions .ant-btn { flex: 1 1 auto; min-height: 38px; }
+  .app-row__detail { margin-left: 0; }
+  .app-progress__label { font-size: 11.5px; }
+  .app-detail__facts { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .app-detail__facts dd { margin-bottom: 8px; }
+}

@@ -31,10 +31,25 @@ Hiện tại: Ant Design gần như mặc định, xanh `#2563eb`, mỗi trang t
   - Seed: tin 3, 6 còn 2 và 6 ngày để ô vàng có dữ liệu.
   - Kiểm chứng: `npm test` 65/65 (2 lần; thêm `tests/jobs.test.js` 3 test; bỏ phần sửa đếm tin thì fail); build được, lint 0 lỗi, 29 cảnh báo; 1280px qua Edge headless, 375px trên trình duyệt (không tràn ngang, 2 font đã nạp); `/jobs`, `/jobs/1`, `/companies/2` hiện thẻ mới.
   - Lưu ý: Edge headless không chụp đúng khổ 375px (tối thiểu ~500px); khổ điện thoại kiểm bằng trình duyệt.
-- [ ] **Bạn duyệt hướng giao diện** rồi em mới làm các trang còn lại.
-- [ ] Nhóm trang công khai: Navbar, Footer, trang chủ, danh sách việc (bộ lọc), chi tiết tin, danh sách/chi tiết công ty, đăng nhập/đăng ký, 404.
-- [ ] Nhóm sinh viên: hồ sơ, CV, đơn đã nộp, việc đã lưu, lịch phỏng vấn, chatbot.
-- [ ] Nhóm doanh nghiệp + admin: chuyển sang khung dashboard, bảng có cuộn ngang trên điện thoại.
+- [x] Bạn duyệt hướng giao diện (01/12).
+- [x] Nền chung: `PageHeader`, `StatusTag` (nhãn ở `utils/statusLabels.js`, thay 3 bản `statusConfig` lặp), `StatCard`, `EmptyState`, class `.page`/`.panel`; `layouts/DashboardLayout` (menu trái cho doanh nghiệp/admin, kiểm quyền một lần ở route cha); hướng dẫn `web/DESIGN.md`.
+- [x] Làm lại 25 file theo `DESIGN.md` (3 subagent song song, mỗi nhóm file riêng; mỗi trang một file CSS riêng; JSX không còn mã màu viết cứng trừ theme ở `App.jsx`):
+  - Công khai: việc làm (thêm nút "Mới nhất / Sắp hết hạn" dùng `sort=deadline`), chi tiết tin (cột phải dính khi cuộn), công ty, chi tiết công ty, đăng nhập, đăng ký, 404, modal chi tiết tin, modal ứng tuyển, chatbot, Navbar.
+  - Sinh viên: hồ sơ, CV, đơn đã nộp (thanh tiến trình Đã nộp → Đã xem → Phỏng vấn → Kết quả), việc đã lưu, lịch phỏng vấn.
+  - Doanh nghiệp + admin: 8 trang trong khung dashboard.
+  - Trang báo không có quyền viết lại.
+- [x] Sửa kèm:
+  - Form tạo CV có `is_default: true` trong `initialValues` nhưng không có ô nhập nên antd bỏ qua, CV mới không bao giờ thành mặc định. Thêm ô "Đặt làm CV mặc định".
+  - Trang công ty hiện `active_jobs_count || 1` (công ty không có tin vẫn ghi "1 việc làm") → hiện số thật.
+  - Chi tiết công ty bịa sẵn "50 - 200 nhân viên" khi trống → "Chưa cập nhật".
+  - Bỏ tên "PHẠM HUY ANH" viết cứng ở xem trước CV và chữ "TopCV" trong file PDF xuất ra.
+- Kiểm chứng (01/12):
+  - Build được; lint 0 lỗi, 29 cảnh báo (không đổi).
+  - Trình duyệt, đăng nhập bằng token ký tạm 1 giờ (đã xoá): 21 route của khách, sinh viên, doanh nghiệp, admin đều có tiêu đề, không lỗi; ở 1016px và 375px không tràn ngang (riêng tab antd ở trang duyệt tin tự cuộn). Menu trái hiện ở máy tính, ẩn ở điện thoại.
+  - Hồ sơ ứng viên: ô chọn trạng thái vẫn chỉ hiện bước hợp lệ, hồ sơ đã có kết quả vẫn khoá nút.
+  - Tạo CV: request gửi `is_default: 1`, CV mới thành mặc định; đã xoá CV thử, trả CV 1 về mặc định.
+  - Bấm thử luồng có ghi dữ liệu (sau đó seed lại DB dev, xoá tệp CV thử): gửi đơn qua modal mới → "Ứng tuyển thành công", trang tin đổi thành "Bạn đã ứng tuyển / Chờ duyệt"; tải CV PDF → thêm 1 CV; xuất Excel ở trang người dùng và tổng quan admin → tạo được file .xlsx.
+  - Có từ trước, giữ nguyên: nút "Ứng tuyển" trên thẻ ở trang việc làm mở trang chi tiết tin chứ không mở thẳng form.
 - [ ] Hiệu ứng nhẹ: chuyển trang, hover thẻ, skeleton khi tải (thay Spin).
 - Kiểm chứng: chụp trước/sau từng trang (1280px + 375px); đi lại 19 route của 4 vai trò; không tràn ngang; lint không tăng cảnh báo.
 

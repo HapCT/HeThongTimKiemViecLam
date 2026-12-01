@@ -1,0 +1,247 @@
+/* ---------- Danh sách CV ---------- */
+.cv-page__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.cv-page__empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.cv-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  min-width: 0;
+}
+.cv-card.is-default { border-color: var(--pine); }
+
+.cv-card__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.cv-card__icon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-control);
+  background: var(--line-soft);
+  color: var(--ink-2);
+  font-size: 18px;
+}
+.cv-card.is-default .cv-card__icon { background: var(--pine-tint); color: var(--pine-dark); }
+.cv-card__titles {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.cv-card__type { font-size: 12.5px; color: var(--ink-3); }
+.cv-card__title {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.cv-card__time { font-size: 12.5px; color: var(--ink-3); }
+.cv-card__default { flex-shrink: 0; }
+
+.cv-card__file {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  background: var(--paper);
+  border: 1px dashed var(--line);
+  border-radius: var(--r-control);
+  font-size: 13.5px;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+.cv-card__file a { color: var(--pine); font-weight: 600; }
+.cv-card__file a:hover { text-decoration: underline; }
+.cv-card__file-note { font-size: 12.5px; color: var(--ink-3); }
+
+.cv-card__objective.ant-typography {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.cv-card__skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cv-chip {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: var(--r-tag);
+  background: var(--line-soft);
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+.cv-chip--more { background: transparent; border: 1px solid var(--line); color: var(--ink-3); }
+
+.cv-card__actions {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-soft);
+}
+.cv-card__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* ---------- Modal ---------- */
+.cv-modal__title { font-size: 18px; font-weight: 700; }
+.cv-modal__form { margin-top: 16px; }
+.cv-modal__footer {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* Tải lên */
+.cv-upload {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 8px 0;
+}
+.cv-upload__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cv-upload__label { font-weight: 600; color: var(--ink); }
+.cv-upload__input {
+  width: 100%;
+  padding: 10px;
+  border: 1px dashed var(--line);
+  border-radius: var(--r-control);
+  background: var(--paper);
+  font: inherit;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+.cv-upload__input:hover { border-color: var(--pine); }
+.cv-upload__picked {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pine-dark);
+  overflow-wrap: anywhere;
+}
+
+/* Xem trước tệp tải lên */
+.cv-preview__file {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.cv-preview__file-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  background: var(--pine-tint);
+  border-radius: var(--r-control);
+  color: var(--ink-2);
+  font-size: 13.5px;
+}
+.cv-preview__file-head strong { color: var(--ink); font-size: 14.5px; overflow-wrap: anywhere; }
+.cv-preview__frame {
+  height: 550px;
+  max-height: 65vh;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--paper);
+}
+
+/* Xem trước CV trực tuyến: trang giấy */
+.cv-sheet {
+  padding: 32px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+}
+.cv-sheet__head {
+  padding-bottom: 18px;
+  margin-bottom: 20px;
+  border-bottom: 2px solid var(--pine);
+}
+.cv-sheet__name {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.cv-sheet__role { margin-top: 4px; font-size: 15px; font-weight: 600; color: var(--pine-dark); }
+.cv-sheet__contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin-top: 10px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+.cv-sheet__contact b { color: var(--ink); font-weight: 600; }
+
+.cv-sheet__section + .cv-sheet__section { margin-top: 20px; }
+.cv-sheet__heading {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--pine-dark);
+  margin-bottom: 8px;
+}
+.cv-sheet__text { font-size: 14px; line-height: 1.7; color: var(--ink-2); }
+.cv-sheet__item + .cv-sheet__item { margin-top: 8px; }
+.cv-sheet__item--boxed {
+  padding: 12px;
+  background: var(--paper);
+  border-radius: var(--r-control);
+}
+.cv-sheet__item-title { font-weight: 700; color: var(--ink); }
+.cv-sheet__item-sub { font-size: 13.5px; color: var(--ink-2); }
+.cv-sheet__tech { color: var(--pine-dark); font-weight: 500; }
+
+@media (max-width: 900px) {
+  .cv-page__grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 600px) {
+  .cv-card { padding: 16px; }
+  .cv-card__head { flex-wrap: wrap; }
+  .cv-card__buttons .ant-btn { min-height: 38px; }
+  .cv-sheet { padding: 18px; }
+  .cv-sheet__name { font-size: 23px; }
+  .cv-modal__footer .ant-btn { flex: 1 1 auto; min-height: 38px; }
+}

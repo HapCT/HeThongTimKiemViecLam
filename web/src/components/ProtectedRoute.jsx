@@ -1,6 +1,7 @@
 import React from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { Result, Button, Spin, Tag, Space } from 'antd';
+import { Button, Spin, Space } from 'antd';
+import EmptyState from './ui/EmptyState';
 import { useAuth } from '../context/AuthContext';
 
 export default function ProtectedRoute({ allowedRoles = [], children }) {
@@ -33,40 +34,29 @@ export default function ProtectedRoute({ allowedRoles = [], children }) {
     const requiredLabels = allowedRoles.map(r => roleLabels[r] || r).join(' hoặc ');
 
     return (
-      <div style={{ padding: '60px 20px', maxWidth: 700, margin: '0 auto' }}>
-        <Result
-          status="403"
-          title="Từ chối truy cập (Phân quyền)"
-          subTitle={
-            <div>
-              <p style={{ fontSize: 16, color: '#475569' }}>
-                Trang này yêu cầu quyền <b>{requiredLabels}</b>.
-              </p>
-              <p style={{ color: '#64748b' }}>
-                Tài khoản của bạn đang đăng nhập với vai trò:{' '}
-                <Tag color="orange" style={{ fontWeight: 700 }}>{currentLabel}</Tag>
-              </p>
-            </div>
-          }
-          extra={
+      <div className="page"><div className="app-container" style={{ maxWidth: 640 }}>
+        <EmptyState
+          title={`Trang này chỉ dành cho ${requiredLabels.toLowerCase()}`}
+          description={`Bạn đang đăng nhập bằng tài khoản ${currentLabel.toLowerCase()}. Chuyển sang trang của bạn, hoặc đăng xuất rồi đăng nhập bằng tài khoản khác.`}
+          action={
             <Space size="middle" wrap>
               {user?.role === 'company' && (
                 <Button type="primary" onClick={() => navigate('/company/dashboard')}>
-                  Đến Bảng Điều Khiển Doanh Nghiệp
+                  Đến trang doanh nghiệp
                 </Button>
               )}
               {user?.role === 'admin' && (
                 <Button type="primary" onClick={() => navigate('/admin/dashboard')}>
-                  Đến Bảng Điều Khiển Quản Trị
+                  Đến trang quản trị
                 </Button>
               )}
               {user?.role === 'candidate' && (
                 <Button type="primary" onClick={() => navigate('/jobs')}>
-                  Tìm Kiếm Việc Làm
+                  Tìm việc làm
                 </Button>
               )}
               <Button onClick={() => navigate('/')}>
-                Về Trang chủ
+                Về trang chủ
               </Button>
               <Button danger onClick={logout}>
                 Đăng xuất
@@ -74,7 +64,7 @@ export default function ProtectedRoute({ allowedRoles = [], children }) {
             </Space>
           }
         />
-      </div>
+      </div></div>
     );
   }
 

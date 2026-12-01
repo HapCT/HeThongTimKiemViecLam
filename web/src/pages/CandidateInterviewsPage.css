@@ -1,0 +1,142 @@
+.interviews-page__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.interview-card {
+  display: flex;
+  gap: 18px;
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  min-width: 0;
+}
+/* Lịch đã qua, đã huỷ, đã từ chối: lùi xuống nền giấy */
+.interview-card.is-dim { background: var(--paper); }
+.interview-card.is-dim .interview-card__time { color: var(--ink-2); }
+
+/* Giờ + ngày: chữ to nhất trên thẻ */
+.interview-card__when {
+  flex: 0 0 112px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 18px;
+  border-right: 1px solid var(--line-soft);
+}
+.interview-card__time {
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
+}
+.interview-card__date {
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.interview-card__weekday {
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.interview-card__weekday::first-letter { text-transform: uppercase; }
+
+.interview-card__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.interview-card__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.interview-card__titles {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.interview-card__job {
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.interview-card__company { font-size: 13.5px; color: var(--ink-2); }
+
+/* Nơi phỏng vấn / link họp: chữ lớn thứ hai */
+.interview-card__place {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  background: var(--paper);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-control);
+}
+.interview-card.is-dim .interview-card__place { background: var(--surface); }
+.interview-card__format {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.interview-card__location {
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.interview-card__location.is-link {
+  color: var(--pine);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--pine) 35%, transparent);
+  text-underline-offset: 3px;
+}
+.interview-card__location.is-link:hover { text-decoration-color: var(--pine); }
+
+.interview-card__note {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.interview-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.interview-card__actions .ant-btn { min-height: 38px; }
+
+@media (max-width: 1100px) {
+  .interviews-page__list { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 600px) {
+  .interview-card { flex-direction: column; gap: 14px; padding: 16px; }
+  .interview-card__when {
+    flex: none;
+    flex-direction: row;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    padding: 0 0 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .interview-card__date { flex-direction: row; gap: 6px; }
+  .interview-card__weekday::after { content: ','; }
+  .interview-card__head { flex-wrap: wrap; }
+  .interview-card__actions .ant-btn { flex: 1 1 auto; }
+}

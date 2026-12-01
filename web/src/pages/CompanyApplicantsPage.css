@@ -1,0 +1,115 @@
+/* Trang hồ sơ ứng viên của doanh nghiệp (nằm trong DashboardLayout) */
+.capp__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.capp__filter--job { width: 260px; max-width: 100%; }
+.capp__filter--status { width: 180px; max-width: 100%; }
+
+.capp__panel { padding: 16px 16px 8px; }
+
+.capp__candidate { display: flex; gap: 12px; align-items: center; min-width: 220px; }
+.capp__avatar.ant-avatar { background: var(--pine-tint); color: var(--pine-dark); flex-shrink: 0; }
+.capp__candidate-text { min-width: 0; }
+.capp__name { font-weight: 600; color: var(--ink); }
+.capp__meta { font-size: 12.5px; color: var(--ink-2); }
+.capp__meta--soft { color: var(--ink-3); }
+
+.capp__job { font-weight: 500; color: var(--ink); }
+.capp__date { color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.capp__cv-link.ant-btn { padding: 0; font-weight: 500; }
+
+/* Modal */
+.capp__form { margin-top: 16px; }
+.capp__current-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.capp__form-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+.capp__summary {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  background: var(--paper);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-control);
+  color: var(--ink);
+}
+.capp__summary-label {
+  display: inline-block;
+  min-width: 72px;
+  color: var(--ink-3);
+}
+.capp__full { width: 100%; }
+
+/* Xem CV */
+.capp__cv-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-right: 24px;
+}
+.capp__cv { padding: 8px 0; }
+.capp__cv-head {
+  padding-bottom: 16px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.capp__cv-name { margin: 0; font-size: 22px; font-weight: 700; color: var(--ink); }
+.capp__cv-title { margin-top: 2px; color: var(--pine); font-weight: 600; }
+.capp__cv-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.capp__cv-letter {
+  margin-bottom: 16px;
+  padding: 14px;
+  background: var(--paper);
+  border-radius: var(--r-control);
+}
+.capp__cv-letter p { margin-top: 6px; white-space: pre-line; color: var(--ink-2); }
+.capp__cv-file { margin-top: 14px; }
+.capp__cv-file iframe {
+  display: block;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+}
+.capp__cv-section { margin-bottom: 14px; }
+.capp__cv-section p { margin-top: 4px; color: var(--ink-2); }
+.capp__cv-section-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.capp__skills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.capp__skill {
+  padding: 2px 8px;
+  border-radius: var(--r-tag);
+  background: var(--line-soft);
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+
+@media (max-width: 600px) {
+  .capp__filter--job,
+  .capp__filter--status { width: 100%; }
+}

@@ -1,0 +1,14 @@
+/* Trang kiểm duyệt tin tuyển dụng (nằm trong DashboardLayout) */
+.ajob__panel { padding: 8px 16px 8px; }
+.ajob__panel .ant-tabs-nav { margin-bottom: 8px; }
+
+.ajob__job { min-width: 200px; max-width: 360px; }
+.ajob__title { font-weight: 600; color: var(--ink); line-height: 1.35; }
+.ajob__company { font-size: 13px; font-weight: 500; color: var(--pine); }
+.ajob__meta { font-size: 12.5px; color: var(--ink-3); }
+
+.ajob__nowrap { white-space: nowrap; color: var(--ink-2); }
+.ajob__date { white-space: nowrap; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+.ajob__reject-target { margin-bottom: 12px; color: var(--ink-2); }
+.ajob__reject-label { display: block; margin-bottom: 6px; font-weight: 600; color: var(--ink); }

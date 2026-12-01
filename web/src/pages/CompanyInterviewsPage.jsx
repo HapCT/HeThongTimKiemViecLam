@@ -1,9 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Card,
   Table,
-  Tag,
-  Typography,
   Select,
   message,
   Avatar
@@ -12,8 +9,12 @@ import {
   UserOutlined
 } from '@ant-design/icons';
 import api from '../api/client';
+import PageHeader from '../components/ui/PageHeader';
+import StatusTag from '../components/ui/StatusTag';
+import EmptyState from '../components/ui/EmptyState';
+import { statusText } from '../utils/statusLabels';
+import './CompanyInterviewsPage.css';
 
-const { Title, Text } = Typography;
 const { Option } = Select;
 
 export default function CompanyInterviewsPage() {
@@ -53,11 +54,11 @@ export default function CompanyInterviewsPage() {
       title: 'Ứng viên',
       key: 'candidate',
       render: (_, record) => (
-        <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-          <Avatar src={record.candidate_avatar} icon={<UserOutlined />} style={{ background: '#2563eb' }} />
-          <div>
-            <div style={{ fontWeight: 700, color: '#0f172a' }}>{record.candidate_name}</div>
-            <div style={{ fontSize: 12, color: '#64748b' }}>{record.candidate_phone}</div>
+        <div className="cint__candidate">
+          <Avatar src={record.candidate_avatar} icon={<UserOutlined />} className="cint__avatar" />
+          <div className="cint__candidate-text">
+            <div className="cint__name">{record.candidate_name}</div>
+            <div className="cint__meta">{record.candidate_phone}</div>
           </div>
         </div>
       )
@@ -66,30 +67,26 @@ export default function CompanyInterviewsPage() {
       title: 'Vị trí phỏng vấn',
       dataIndex: 'job_title',
       key: 'job_title',
-      render: (t) => <strong>{t}</strong>
+      render: (t) => <span className="cint__job">{t}</span>
     },
     {
       title: 'Thời gian',
       dataIndex: 'scheduled_at',
       key: 'scheduled_at',
-      render: (d) => (
-        <div>
-          <div style={{ fontWeight: 700, color: '#0f172a' }}>{new Date(d).toLocaleString('vi-VN')}</div>
-        </div>
-      )
+      render: (d) => <span className="cint__time">{new Date(d).toLocaleString('vi-VN')}</span>
     },
     {
-      title: 'Hình thức & Đường dẫn',
+      title: 'Hình thức',
       key: 'location',
       render: (_, record) => (
-        <div>
-          <Tag color="cyan">{record.format === 'online' ? 'Google Meet' : 'Trực tiếp'}</Tag>
+        <div className="cint__place">
+          <span className="cint__format">{record.format === 'online' ? 'Google Meet' : 'Trực tiếp'}</span>
           {record.location?.startsWith('http') ? (
-            <a href={record.location} target="_blank" rel="noreferrer" style={{ fontSize: 13, color: '#2563eb', fontWeight: 600 }}>
+            <a href={record.location} target="_blank" rel="noreferrer" className="cint__link">
               Vào phòng họp
             </a>
           ) : (
-            <span style={{ fontSize: 12, color: '#64748b' }}>{record.location}</span>
+            <span className="cint__address">{record.location}</span>
           )}
         </div>
       )
@@ -99,43 +96,52 @@ export default function CompanyInterviewsPage() {
       dataIndex: 'status',
       key: 'status',
       render: (status, record) => (
-        <Select
-          size="small"
-          value={status}
-          onChange={(newStatus) => updateStatus(record.id, newStatus)}
-          style={{ width: 140 }}
-        >
-          <Option value="scheduled">Chờ diễn ra</Option>
-          <Option value="confirmed">Đã xác nhận</Option>
-          <Option value="done">Hoàn thành</Option>
-          <Option value="cancelled">Hủy lịch</Option>
-        </Select>
+        <div className="cint__status">
+          <StatusTag kind="interview" status={status} />
+          <Select
+            size="small"
+            value={status}
+            onChange={(newStatus) => updateStatus(record.id, newStatus)}
+            className="cint__status-select"
+            aria-label="Đổi trạng thái phỏng vấn"
+          >
+            <Option value="scheduled">{statusText('interview', 'scheduled')}</Option>
+            <Option value="confirmed">{statusText('interview', 'confirmed')}</Option>
+            <Option value="done">{statusText('interview', 'done')}</Option>
+            <Option value="cancelled">{statusText('interview', 'cancelled')}</Option>
+          </Select>
+        </div>
       )
     }
   ];
 
   return (
-    <div style={{ background: '#f8fafc', minHeight: '85vh', padding: '36px 0 60px' }}>
+    <div className="cint">
       <div className="app-container">
-        <div style={{ marginBottom: 28 }}>
-          <Title level={2} style={{ margin: 0, color: '#0f172a', fontWeight: 800 }}>
-            Lịch phỏng vấn đã xếp
-          </Title>
-          <Text type="secondary">
-            Theo dõi danh sách các buổi phỏng vấn trực tuyến và trực tiếp cùng sinh viên
-          </Text>
-        </div>
+        <PageHeader
+          title="Lịch phỏng vấn"
+          description="Theo dõi các buổi phỏng vấn trực tuyến và trực tiếp với sinh viên, cập nhật kết quả sau mỗi buổi."
+        />
 
-        <Card style={{ borderRadius: 16, border: '1px solid #e2e8f0' }} bodyStyle={{ padding: 20 }}>
+        <section className="panel cint__panel">
           <Table
             columns={columns}
             dataSource={interviews}
             rowKey="id"
             loading={loading}
+            size="middle"
             pagination={{ pageSize: 8 }}
-            scroll={{ x: true }}
+            scroll={{ x: 'max-content' }}
+            locale={{
+              emptyText: (
+                <EmptyState
+                  title="Chưa có lịch phỏng vấn nào"
+                  description="Vào trang Hồ sơ ứng viên và bấm Hẹn PV để xếp lịch với sinh viên."
+                />
+              )
+            }}
           />
-        </Card>
+        </section>
       </div>
     </div>
   );

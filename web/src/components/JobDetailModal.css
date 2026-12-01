@@ -1,0 +1,110 @@
+.job-modal .ant-modal-body { padding-right: 4px; }
+
+.job-modal__head {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding-right: 28px; /* chừa chỗ nút đóng */
+}
+.job-modal__titles { min-width: 0; }
+.job-modal__title {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.22;
+  color: var(--ink);
+}
+.job-modal__company {
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--pine);
+  cursor: pointer;
+  text-align: left;
+}
+.job-modal__company:hover { text-decoration: underline; }
+.job-modal__company.is-static { display: inline-block; color: var(--ink-2); cursor: default; }
+.job-modal__company.is-static:hover { text-decoration: none; }
+
+.job-modal__key {
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line-soft);
+}
+.job-modal__facts {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px 18px;
+}
+.job-modal__facts dt { font-size: 12.5px; color: var(--ink-3); margin-bottom: 2px; }
+.job-modal__facts dd { font-size: 14px; font-weight: 600; color: var(--ink); }
+.job-modal__facts dd.is-expired { color: var(--brick); }
+.job-modal__facts .anticon { color: var(--ink-3); margin-right: 2px; }
+
+.job-modal__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 0 8px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.job-modal__applied {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border-radius: var(--r-control);
+  background: var(--pine-tint);
+  color: var(--pine-dark);
+  font-weight: 600;
+}
+.job-modal__heart { color: var(--brick); }
+
+.job-modal__section { margin-top: 20px; }
+.job-modal__section h3 {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+.job-modal__text {
+  max-width: 75ch;
+  white-space: pre-line;
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.job-modal__company-info {
+  padding-top: 18px;
+  border-top: 1px solid var(--line-soft);
+}
+.job-modal__contact {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.job-modal__contact li { overflow-wrap: anywhere; }
+.job-modal__contact .anticon { color: var(--ink-3); margin-right: 4px; }
+.job-modal__contact a { color: var(--pine); }
+.job-modal__company-desc { margin-top: 10px; max-width: 75ch; font-size: 13.5px; line-height: 1.6; color: var(--ink-3); }
+
+@media (max-width: 480px) {
+  .job-modal__title { font-size: 19px; }
+  .job-modal__key { gap: 12px; }
+  .job-modal__facts { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+}

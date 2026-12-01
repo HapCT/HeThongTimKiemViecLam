@@ -1,21 +1,9 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import {
-  Card,
-  Form,
-  Input,
-  Button,
-  Typography
-} from 'antd';
-import {
-  UserOutlined,
-  LockOutlined,
-  LoginOutlined
-} from '@ant-design/icons';
+import { Form, Input, Button } from 'antd';
+import { UserOutlined, LockOutlined } from '@ant-design/icons';
 import { useAuth } from '../context/AuthContext';
 import './LoginPage.css';
-
-const { Title, Text } = Typography;
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -45,46 +33,34 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="login-container">
-      <div className="login-box">
-        {/* Brand Header */}
-        <div className="login-brand-header">
-          <Title level={2} className="login-brand-title">
-            Job<span className="login-brand-accent">UTEHY</span>
-          </Title>
-          <Text className="login-brand-subtitle">
-            Cổng Đăng Nhập Hệ Thống Việc Làm & Thực Tập Sinh Viên
-          </Text>
+    <div className="login-page">
+      <div className="login-page__box">
+        <div className="login-page__head">
+          <h1 className="login-page__title display">Đăng nhập</h1>
+          <p className="login-page__desc">Dùng email và mật khẩu bạn đã đăng ký trên JobUTEHY.</p>
         </div>
 
-        <Card className="login-card">
-          <div className="login-card-header">
-            <Title level={3} className="login-card-title">
-              Đăng Nhập
-            </Title>
-            <Text type="secondary" className="login-card-desc">
-              Nhập email và mật khẩu để tiếp tục
-            </Text>
-          </div>
-
+        <div className="panel login-page__card">
           <Form
             form={form}
             layout="vertical"
             onFinish={onFinish}
-            className="login-form"
+            className="login-page__form"
+            requiredMark={false}
           >
             <Form.Item
               name="email"
-              label="Địa chỉ Email"
+              label="Email"
               rules={[
                 { required: true, message: 'Vui lòng nhập email!' },
                 { type: 'email', message: 'Email không đúng định dạng!' }
               ]}
             >
               <Input
-                prefix={<UserOutlined className="login-input-icon" />}
-                placeholder="Nhập email của bạn..."
+                prefix={<UserOutlined className="login-page__icon" />}
+                placeholder="ten@email.com"
                 size="large"
+                autoComplete="email"
               />
             </Form.Item>
 
@@ -94,32 +70,30 @@ export default function LoginPage() {
               rules={[{ required: true, message: 'Vui lòng nhập mật khẩu!' }]}
             >
               <Input.Password
-                prefix={<LockOutlined className="login-input-icon" />}
-                placeholder="••••••••"
+                prefix={<LockOutlined className="login-page__icon" />}
+                placeholder="Mật khẩu"
                 size="large"
+                autoComplete="current-password"
               />
             </Form.Item>
 
             <Button
               type="primary"
               htmlType="submit"
-              icon={<LoginOutlined />}
               loading={submitting}
               block
               size="large"
-              className="login-submit-btn"
+              className="login-page__submit"
             >
               Đăng nhập
             </Button>
           </Form>
+        </div>
 
-          <div className="login-footer">
-            Chưa có tài khoản?{' '}
-            <Link to="/register" className="login-footer-link">
-              Đăng ký tài khoản mới
-            </Link>
-          </div>
-        </Card>
+        <p className="login-page__footer">
+          Chưa có tài khoản?{' '}
+          <Link to="/register">Đăng ký tài khoản mới</Link>
+        </p>
       </div>
     </div>
   );

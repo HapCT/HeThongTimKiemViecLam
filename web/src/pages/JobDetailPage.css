@@ -1,0 +1,229 @@
+/* ---------- Thanh điều hướng ---------- */
+.job-detail__nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 20px;
+}
+.job-detail__crumbs { min-width: 0; }
+.job-detail__crumb-current { color: var(--ink); font-weight: 600; }
+.job-detail__back.ant-btn { padding-inline: 0; font-weight: 500; }
+
+/* ---------- Bố cục: nội dung trái, cột ứng tuyển dính bên phải ---------- */
+.job-detail__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 16px 24px;
+  align-items: start;
+}
+.job-detail__head,
+.job-detail__body,
+.job-detail__related { grid-column: 1; }
+.job-detail__aside {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  position: sticky;
+  top: 88px;
+}
+/* .panel + .panel đã có margin-top; trong lưới thì dùng gap */
+.job-detail__layout > .panel + .panel { margin-top: 0; }
+
+/* ---------- Đầu tin ---------- */
+.job-detail__head { padding: 24px; }
+.job-detail__title-row {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+.job-detail__logo {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  border-radius: var(--r-control);
+}
+.job-detail__logo:disabled { cursor: default; }
+.job-detail__titles { min-width: 0; }
+.job-detail__title {
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 700;
+  line-height: 1.18;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.job-detail__company { margin-top: 6px; font-size: 15px; color: var(--ink-2); }
+.job-detail__company a { color: var(--pine); font-weight: 600; }
+.job-detail__company a:hover { text-decoration: underline; }
+.job-detail__industry { color: var(--ink-3); font-size: 14px; }
+
+.job-detail__key {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line-soft);
+}
+.job-detail__facts {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px 20px;
+}
+.job-detail__facts dt { font-size: 12.5px; color: var(--ink-3); margin-bottom: 2px; }
+.job-detail__facts dd { font-size: 14.5px; font-weight: 600; color: var(--ink); }
+.job-detail__facts .anticon { color: var(--ink-3); margin-right: 2px; }
+
+.job-detail__stats {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+.job-detail__stats li + li::before {
+  content: '·';
+  margin: 0 8px;
+}
+
+/* ---------- Cột phải: ứng tuyển ---------- */
+.job-detail__deadline-line { font-size: 14px; color: var(--ink-2); margin-bottom: 12px; }
+.job-detail__deadline-line strong { color: var(--ink); }
+.job-detail__expired { color: var(--brick); font-weight: 600; }
+
+.job-detail__cta.ant-btn { height: 46px; font-weight: 600; }
+.job-detail__applied {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: var(--r-control);
+  background: var(--pine-tint);
+  color: var(--pine-dark);
+  font-weight: 600;
+}
+.job-detail__applied .anticon { margin-right: 4px; }
+
+.job-detail__secondary { display: flex; gap: 8px; margin-top: 10px; }
+.job-detail__save { flex: 1; }
+.job-detail__heart { color: var(--brick); }
+
+.job-detail__summary {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 13.5px;
+}
+.job-detail__summary > div { display: flex; justify-content: space-between; gap: 12px; }
+.job-detail__summary dt { color: var(--ink-3); }
+.job-detail__summary dd { font-weight: 600; color: var(--ink); text-align: right; }
+.job-detail__summary dd.is-expired { color: var(--brick); }
+
+/* ---------- Cột phải: công ty ---------- */
+.job-detail__company-head { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+.job-detail__company-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.job-detail__company-text strong { font-weight: 600; font-size: 15px; color: var(--ink); line-height: 1.3; }
+.job-detail__company-text span { font-size: 13px; color: var(--ink-3); }
+.job-detail__company-desc.ant-typography { color: var(--ink-2); font-size: 13.5px; line-height: 1.6; margin-bottom: 12px; }
+
+.job-detail__contact {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+.job-detail__contact li { overflow-wrap: anywhere; }
+.job-detail__contact .anticon { color: var(--ink-3); margin-right: 4px; }
+.job-detail__contact a { color: var(--pine); }
+.job-detail__contact-label { color: var(--ink-3); margin-right: 4px; }
+
+.job-detail__trust {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--ink-3);
+}
+.job-detail__trust .anticon { color: var(--pine); margin-top: 3px; }
+
+/* ---------- Nội dung tin ---------- */
+.job-detail__body { padding: 28px; }
+.job-detail__section + .job-detail__section { margin-top: 28px; }
+.job-detail__section h2 {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+.job-detail__text {
+  max-width: 75ch;
+  white-space: pre-line;
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.job-detail__howto {
+  max-width: 75ch;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px dashed var(--line);
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--ink-2);
+}
+.job-detail__howto h2 { font-size: 15px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+.job-detail__howto strong { color: var(--ink); }
+
+/* ---------- Tin tương tự ---------- */
+.job-detail__related { margin-top: 16px; }
+.job-detail__related-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+.job-detail__related-head h2 { font-size: 22px; font-weight: 700; color: var(--ink); }
+.job-detail__related-head a { color: var(--pine); font-weight: 500; font-size: 14px; white-space: nowrap; }
+
+/* ---------- Màn hình nhỏ: một cột, nút ứng tuyển ngay dưới đầu tin ---------- */
+@media (max-width: 960px) {
+  .job-detail__layout { grid-template-columns: minmax(0, 1fr); }
+  .job-detail__aside { display: contents; }
+  .job-detail__head { order: 1; }
+  .job-detail__apply { order: 2; }
+  .job-detail__body { order: 3; }
+  .job-detail__company-panel { order: 4; margin-top: 0; }
+  .job-detail__related { order: 5; margin-top: 8px; }
+  .job-detail__head,
+  .job-detail__body,
+  .job-detail__related,
+  .job-detail__apply,
+  .job-detail__company-panel { grid-column: 1; }
+}
+@media (max-width: 600px) {
+  .job-detail__head,
+  .job-detail__body { padding: 18px 16px; }
+  .job-detail__crumbs { display: none; }
+  .job-detail__key { align-items: flex-start; gap: 14px; }
+  .job-detail__facts { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .job-detail__related-head h2 { font-size: 19px; }
+}

@@ -1,12 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Card,
   Table,
-  Tag,
   Button,
   Select,
   Typography,
-  Space,
   Avatar,
   message,
   Popconfirm,
@@ -25,8 +22,13 @@ import {
   FileExcelOutlined
 } from '@ant-design/icons';
 import api from '../api/client';
+import PageHeader from '../components/ui/PageHeader';
+import StatusTag from '../components/ui/StatusTag';
+import EmptyState from '../components/ui/EmptyState';
+import { statusText } from '../utils/statusLabels';
+import './AdminUsersPage.css';
 
-const { Title, Text } = Typography;
+const { Text } = Typography;
 const { Option } = Select;
 
 export default function AdminUsersPage() {
@@ -105,35 +107,34 @@ export default function AdminUsersPage() {
     const nextStatus = user.status === 'locked' ? 'active' : 'locked';
     try {
       await api.patch(`/admin/users/${user.id}/status`, { status: nextStatus });
-      message.success(`Đã chuyển trạng thái tài khoản sang: ${nextStatus.toUpperCase()}`);
+      message.success(`Đã chuyển trạng thái tài khoản sang: ${statusText('user', nextStatus)}`);
       fetchUsers();
     } catch (err) {
       message.error(err.message);
     }
   };
 
+  const roleText = {
+    candidate: 'Sinh viên',
+    company: 'Doanh nghiệp',
+    admin: 'Quản trị viên'
+  };
+
   const columns = [
     {
-      title: 'Tài khoản & Email',
+      title: 'Tài khoản',
       key: 'user',
       render: (_, record) => (
-        <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+        <div className="ausers__account">
           <Avatar
             icon={record.role === 'company' ? <BankOutlined /> : <UserOutlined />}
-            style={{
-              background:
-                record.role === 'admin'
-                  ? '#ef4444'
-                  : record.role === 'company'
-                  ? '#0d9488'
-                  : '#2563eb'
-            }}
+            className={`ausers__avatar ausers__avatar--${record.role}`}
           />
-          <div>
-            <div style={{ fontWeight: 700, color: '#0f172a' }}>
+          <div className="ausers__account-text">
+            <div className="ausers__name">
               {record.candidate_name || record.company_name || 'Quản trị viên'}
             </div>
-            <div style={{ fontSize: 12, color: '#64748b' }}>{record.email}</div>
+            <div className="ausers__email">{record.email}</div>
           </div>
         </div>
       )
@@ -142,14 +143,9 @@ export default function AdminUsersPage() {
       title: 'Vai trò',
       dataIndex: 'role',
       key: 'role',
-      render: (role) => {
-        const conf = {
-          candidate: { color: 'blue', text: 'Sinh viên' },
-          company: { color: 'cyan', text: 'Doanh nghiệp' },
-          admin: { color: 'red', text: 'Quản trị viên' }
-        };
-        return <Tag color={conf[role]?.color}>{conf[role]?.text || role}</Tag>;
-      }
+      render: (role) => (
+        <span className={`ausers__role ausers__role--${role}`}>{roleText[role] || role}</span>
+      )
     },
     {
       title: 'Thông tin chi tiết',
@@ -157,79 +153,73 @@ export default function AdminUsersPage() {
       render: (_, record) => {
         if (record.role === 'candidate') {
           return (
-            <div style={{ fontSize: 12, color: '#475569' }}>
+            <div className="ausers__details">
               <div>Trường: {record.university || 'UTEHY'}</div>
-              <div>Ngành: {record.major || 'KTPM'} • SĐT: {record.candidate_phone || '---'}</div>
+              <div>Ngành: {record.major || 'KTPM'} · SĐT: {record.candidate_phone || '---'}</div>
             </div>
           );
         }
         if (record.role === 'company') {
           return (
-            <div style={{ fontSize: 12, color: '#475569', lineHeight: '1.6' }}>
-              <div>
-                <strong>MST:</strong>{' '}
+            <div className="ausers__details">
+              <div className="ausers__tax">
+                <span className="ausers__key">MST:</span>
                 {record.tax_code ? (
-                  <Space size={6} wrap>
-                    <code style={{ background: '#f1f5f9', padding: '2px 6px', borderRadius: 4, fontWeight: 700, color: '#0f172a' }}>
-                      {record.tax_code}
-                    </code>
+                  <>
+                    <code className="ausers__code">{record.tax_code}</code>
                     <Button
                       size="small"
                       type="link"
                       onClick={() => checkLiveTax(record.tax_code, record.company_name)}
-                      style={{ padding: 0, height: 'auto', fontSize: 11, color: '#0d9488', fontWeight: 700 }}
+                      className="ausers__tax-btn"
                     >
-                      Đối soát Realtime
+                      Đối soát realtime
                     </Button>
                     <a
                       href={`https://masothue.com/search?q=${record.tax_code}`}
                       target="_blank"
                       rel="noreferrer"
-                      style={{ fontSize: 11, color: '#2563eb', textDecoration: 'underline' }}
+                      className="ausers__link"
                     >
                       Cổng QG
                     </a>
-                  </Space>
+                  </>
                 ) : (
-                  <Tag color="warning" style={{ fontSize: 11, margin: 0 }}>Chưa có MST</Tag>
+                  <span className="ausers__missing">Chưa có MST</span>
                 )}
               </div>
               {record.website && (
                 <div>
-                  <strong>Website:</strong>{' '}
+                  <span className="ausers__key">Website:</span>{' '}
                   <a
                     href={record.website.startsWith('http') ? record.website : `https://${record.website}`}
                     target="_blank"
                     rel="noreferrer"
-                    style={{ color: '#0284c7' }}
+                    className="ausers__link"
                   >
                     {record.website}
                   </a>
                 </div>
               )}
-              {record.address && <div><strong>Trụ sở:</strong> {record.address}</div>}
-              {record.company_phone && <div><strong>SĐT:</strong> {record.company_phone}</div>}
+              {record.address && <div><span className="ausers__key">Trụ sở:</span> {record.address}</div>}
+              {record.company_phone && <div><span className="ausers__key">SĐT:</span> {record.company_phone}</div>}
             </div>
           );
         }
-        return <span style={{ color: '#94a3b8' }}>Hệ thống</span>;
+        return <span className="ausers__system">Hệ thống</span>;
       }
     },
     {
       title: 'Trạng thái',
       dataIndex: 'status',
       key: 'status',
-      render: (s) => (
-        <Tag color={s === 'active' ? 'green' : 'red'} style={{ borderRadius: 6, fontWeight: 700 }}>
-          {s === 'active' ? 'HOẠT ĐỘNG' : 'ĐÃ KHÓA'}
-        </Tag>
-      )
+      render: (s) => <StatusTag kind="user" status={s === 'active' ? 'active' : 'locked'} />
     },
     {
       title: 'Ngày tạo',
       dataIndex: 'created_at',
       key: 'created_at',
-      render: (d) => new Date(d).toLocaleDateString('vi-VN')
+      render: (d) => <span className="ausers__date">{new Date(d).toLocaleDateString('vi-VN')}</span>
     },
     {
       title: 'Thao tác',
@@ -239,22 +229,23 @@ export default function AdminUsersPage() {
         const isLocked = record.status === 'locked';
         return (
           <Popconfirm
-            title={isLocked ? 'Mở khóa tài khoản này?' : 'Khóa tài khoản này?'}
+            title={isLocked ? 'Mở khoá tài khoản này?' : 'Khoá tài khoản này?'}
             description={
               isLocked
                 ? 'Tài khoản sẽ được cấp quyền đăng nhập lại bình thường.'
-                : 'Tài khoản bị khóa sẽ không thể đăng nhập vào hệ thống.'
+                : 'Tài khoản bị khoá sẽ không thể đăng nhập vào hệ thống.'
             }
             onConfirm={() => toggleUserStatus(record)}
-            okText="Đồng ý"
-            cancelText="Hủy"
+            okText={isLocked ? 'Mở khoá' : 'Khoá tài khoản'}
+            cancelText="Huỷ"
+            okButtonProps={{ danger: !isLocked }}
           >
             <Button
               size="small"
               danger={!isLocked}
               icon={isLocked ? <UnlockOutlined /> : <LockOutlined />}
             >
-              {isLocked ? 'Mở khóa' : 'Khóa'}
+              {isLocked ? 'Mở khoá' : 'Khoá'}
             </Button>
           </Popconfirm>
         );
@@ -288,63 +279,67 @@ export default function AdminUsersPage() {
   };
 
   return (
-    <div style={{ background: '#f8fafc', minHeight: '85vh', padding: '36px 0 60px' }}>
+    <div className="ausers">
       <div className="app-container">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 28, flexWrap: 'wrap', gap: 16 }}>
-          <div>
-            <Title level={2} style={{ margin: 0, color: '#0f172a', fontWeight: 800 }}>
-              Quản lý tài khoản người dùng
-            </Title>
-            <Text type="secondary">
-              Xem danh sách và kiểm soát quyền truy cập của sinh viên & doanh nghiệp
-            </Text>
-          </div>
-
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
-            <Button
-              icon={<FileExcelOutlined />}
-              onClick={handleExportUsers}
-              style={{ color: '#059669', borderColor: '#059669', fontWeight: 600, height: 38, borderRadius: 8 }}
-            >
+        <PageHeader
+          title="Tài khoản người dùng"
+          description="Xem danh sách và kiểm soát quyền truy cập của sinh viên và doanh nghiệp."
+          actions={
+            <Button icon={<FileExcelOutlined />} onClick={handleExportUsers}>
               Xuất Excel
             </Button>
+          }
+        />
 
-            <Input
-              prefix={<SearchOutlined style={{ color: '#94a3b8' }} />}
-              placeholder="Tìm theo email hoặc tên..."
-              value={keyword}
-              onChange={(e) => setKeyword(e.target.value)}
-              style={{ width: 220, borderRadius: 8 }}
-              allowClear
-            />
+        <div className="ausers__filters">
+          <Input
+            prefix={<SearchOutlined className="ausers__search-icon" />}
+            placeholder="Tìm theo email hoặc tên..."
+            value={keyword}
+            onChange={(e) => setKeyword(e.target.value)}
+            className="ausers__search"
+            allowClear
+          />
 
-            <Select
-              value={roleFilter}
-              onChange={setRoleFilter}
-              style={{ width: 160 }}
-            >
-              <Option value="all">Tất cả vai trò</Option>
-              <Option value="candidate">Sinh viên</Option>
-              <Option value="company">Doanh nghiệp</Option>
-              <Option value="admin">Quản trị viên</Option>
-            </Select>
-          </div>
+          <Select
+            value={roleFilter}
+            onChange={setRoleFilter}
+            className="ausers__role-filter"
+          >
+            <Option value="all">Tất cả vai trò</Option>
+            <Option value="candidate">Sinh viên</Option>
+            <Option value="company">Doanh nghiệp</Option>
+            <Option value="admin">Quản trị viên</Option>
+          </Select>
         </div>
 
-        <Card style={{ borderRadius: 16, border: '1px solid #e2e8f0' }} bodyStyle={{ padding: 20 }}>
+        <section className="panel ausers__panel">
           <Table
             columns={columns}
             dataSource={users}
             rowKey="id"
             loading={loading}
+            size="middle"
             pagination={{ pageSize: 10 }}
-            scroll={{ x: true }}
+            scroll={{ x: 'max-content' }}
+            locale={{
+              emptyText: (
+                <EmptyState
+                  title="Không có tài khoản nào"
+                  description={
+                    keyword || roleFilter !== 'all'
+                      ? 'Không có tài khoản khớp bộ lọc. Thử từ khoá khác hoặc chọn "Tất cả vai trò".'
+                      : 'Tài khoản sinh viên và doanh nghiệp sẽ hiện ở đây sau khi đăng ký.'
+                  }
+                />
+              )
+            }}
           />
-        </Card>
+        </section>
 
         {/* Realtime Tax Verification Modal */}
         <Modal
-          title="Kết quả Đối soát Mã số thuế với Cục Thuế Quốc Gia"
+          title="Đối soát mã số thuế với Cục Thuế"
           open={taxModalOpen}
           onCancel={() => setTaxModalOpen(false)}
           footer={[
@@ -355,41 +350,41 @@ export default function AdminUsersPage() {
           width={620}
         >
           {taxModalLoading ? (
-            <div style={{ textAlign: 'center', padding: '36px 0' }}>
+            <div className="ausers__tax-loading">
               <Spin size="large" />
-              <div style={{ marginTop: 12, color: '#64748b' }}>Đang kết nối Cổng Dữ Liệu Thuế Quốc Gia...</div>
+              <div>Đang kết nối cổng dữ liệu thuế quốc gia...</div>
             </div>
           ) : taxData ? (
             taxData.success ? (
-              <div style={{ paddingTop: 8 }}>
+              <div className="ausers__tax-result">
                 <Alert
                   type="success"
                   showIcon
-                  message="MÃ SỐ THUẾ HỢP LỆ & DOANH NGHIỆP ĐANG HOẠT ĐỘNG"
+                  message="Mã số thuế hợp lệ, doanh nghiệp đang hoạt động"
                   description="Doanh nghiệp này đã được đăng ký và hoạt động hợp pháp theo dữ liệu Cục Thuế Việt Nam."
-                  style={{ marginBottom: 16 }}
+                  className="ausers__tax-alert"
                 />
                 <Descriptions bordered column={1} size="small">
                   <Descriptions.Item label="Mã số thuế">{taxData.id || taxData.inputTax}</Descriptions.Item>
                   <Descriptions.Item label="Tên pháp nhân (Thuế)"><strong>{taxData.name}</strong></Descriptions.Item>
                   <Descriptions.Item label="Tên khai báo">{taxData.declaredName}</Descriptions.Item>
                   <Descriptions.Item label="Tình trạng NNT">
-                    <Tag color="green" style={{ fontWeight: 700 }}>{taxData.status || 'NNT đang hoạt động'}</Tag>
+                    <StatusTag kind="user" status="active">{taxData.status || 'NNT đang hoạt động'}</StatusTag>
                   </Descriptions.Item>
                   <Descriptions.Item label="Địa chỉ trụ sở">{taxData.address}</Descriptions.Item>
                 </Descriptions>
               </div>
             ) : (
-              <div style={{ paddingTop: 8 }}>
+              <div className="ausers__tax-result">
                 <Alert
                   type="error"
                   showIcon
-                  message="CẢNH BÁO: MÃ SỐ THUẾ KHÔNG HỢP LỆ"
+                  message="Mã số thuế không hợp lệ"
                   description={taxData.error}
-                  style={{ marginBottom: 16 }}
+                  className="ausers__tax-alert"
                 />
                 <Text type="secondary">
-                  Mã số thuế khai báo: <strong>{taxData.inputTax}</strong> không tìm thấy trong cơ sở dữ liệu doanh nghiệp nhà nước hoặc đã bị đóng mã số thuế. Quản trị viên nên từ chối hoặc khóa tài khoản này.
+                  Mã số thuế khai báo: <strong>{taxData.inputTax}</strong> không tìm thấy trong cơ sở dữ liệu doanh nghiệp nhà nước hoặc đã bị đóng mã số thuế. Quản trị viên nên từ chối hoặc khoá tài khoản này.
                 </Text>
               </div>
             )

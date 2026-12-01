@@ -1,20 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Card,
   Button,
   Row,
   Col,
-  Tag,
   Modal,
   Form,
   Input,
   Typography,
-  Space,
   Popconfirm,
   message,
-  Alert,
   Checkbox,
-  Spin
+  Skeleton
 } from 'antd';
 import {
   FileTextOutlined,
@@ -24,14 +20,19 @@ import {
   DownloadOutlined,
   UploadOutlined,
   FilePdfOutlined,
-  EditOutlined
+  EditOutlined,
+  PaperClipOutlined,
+  CheckCircleOutlined
 } from '@ant-design/icons';
 import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { downloadCVAsPDF } from '../utils/cvExporter';
 import { fetchProtectedCvBlobUrl, openProtectedCvInNewTab } from '../api/fileHelper';
+import PageHeader from '../components/ui/PageHeader';
+import EmptyState from '../components/ui/EmptyState';
+import './CandidateCVPage.css';
 
-const { Title, Text, Paragraph } = Typography;
+const { Paragraph } = Typography;
 const { TextArea } = Input;
 
 export default function CandidateCVPage() {
@@ -278,221 +279,214 @@ export default function CandidateCVPage() {
     }
   };
 
+  const exportOwner = {
+    fullName: user?.candidate_name || user?.full_name,
+    email: user?.email,
+    phone: user?.phone
+  };
+
+  const openFile = (fileUrl) => openProtectedCvInNewTab(fileUrl).catch((err) => message.error(err.message));
+
+  // Hai biểu mẫu tạo và sửa CV dùng chung các ô nhập này
+  const renderCVFields = (labels) => (
+    <>
+      <Form.Item
+        name="title"
+        label="Tiêu đề CV"
+        rules={[{ required: true, message: 'Vui lòng nhập tên CV' }]}
+      >
+        <Input placeholder="VD: CV Lập trình viên Fullstack Developer" />
+      </Form.Item>
+
+      <Row gutter={16}>
+        <Col xs={24} sm={12}>
+          <Form.Item name="fullName" label="Họ tên hiển thị">
+            <Input placeholder={labels.fullNamePlaceholder} />
+          </Form.Item>
+        </Col>
+        <Col xs={24} sm={12}>
+          <Form.Item name="phone" label="Số điện thoại">
+            <Input placeholder={labels.phonePlaceholder} />
+          </Form.Item>
+        </Col>
+      </Row>
+
+      <Form.Item
+        name="objective"
+        label="Mục tiêu nghề nghiệp"
+        rules={[{ required: true, message: 'Vui lòng nhập mục tiêu' }]}
+        initialValue={labels.objectiveInitial}
+      >
+        <TextArea rows={3} />
+      </Form.Item>
+
+      <Row gutter={16}>
+        <Col xs={24} sm={12}>
+          <Form.Item name="school" label={labels.school}>
+            <Input />
+          </Form.Item>
+        </Col>
+        <Col xs={16} sm={8}>
+          <Form.Item name="major" label={labels.major}>
+            <Input />
+          </Form.Item>
+        </Col>
+        <Col xs={8} sm={4}>
+          <Form.Item name="gpa" label="GPA">
+            <Input />
+          </Form.Item>
+        </Col>
+      </Row>
+
+      <Form.Item name="skills" label="Kỹ năng chuyên môn (cách nhau bởi dấu phẩy)">
+        <Input placeholder={labels.skillsPlaceholder} />
+      </Form.Item>
+
+      <Row gutter={16}>
+        <Col xs={24} sm={12}>
+          <Form.Item name="projectName" label={labels.projectName}>
+            <Input />
+          </Form.Item>
+        </Col>
+        <Col xs={24} sm={12}>
+          <Form.Item name="projectTech" label="Công nghệ sử dụng">
+            <Input />
+          </Form.Item>
+        </Col>
+      </Row>
+    </>
+  );
+
   return (
-    <div style={{ background: '#f8fafc', minHeight: '85vh', padding: '36px 0 60px' }}>
+    <div className="page">
       <div className="app-container">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 28, flexWrap: 'wrap', gap: 16 }}>
-          <div>
-            <Title level={2} style={{ margin: 0, color: '#0f172a', fontWeight: 800 }}>
-              Quản lý CV ứng tuyển
-            </Title>
-            <Text type="secondary">
-              Tạo và quản lý các hồ sơ CV chuyên nghiệp để ứng tuyển nhanh vào các doanh nghiệp
-            </Text>
-          </div>
+        <PageHeader
+          title="CV của tôi"
+          description="Tạo CV ngay trên web hoặc tải lên tệp có sẵn. CV mặc định được chọn sẵn mỗi khi bạn ứng tuyển."
+          actions={
+            <>
+              <Button size="large" icon={<UploadOutlined />} onClick={() => setUploadModalOpen(true)}>
+                Tải lên CV (PDF/Word)
+              </Button>
+              <Button size="large" type="primary" icon={<PlusOutlined />} onClick={() => setCreateModalOpen(true)}>
+                Tạo CV trực tuyến
+              </Button>
+            </>
+          }
+        />
 
-          <Space wrap>
-            <Button
-              icon={<UploadOutlined />}
-              onClick={() => setUploadModalOpen(true)}
-              style={{ borderRadius: 8, height: 40, fontWeight: 600, borderColor: '#2563eb', color: '#2563eb' }}
-            >
-              Tải lên CV (PDF/Word)
-            </Button>
-            <Button
-              type="primary"
-              icon={<PlusOutlined />}
-              onClick={() => setCreateModalOpen(true)}
-              style={{ borderRadius: 8, background: '#2563eb', fontWeight: 600, height: 40 }}
-            >
-              Tạo CV trực tuyến
-            </Button>
-          </Space>
-        </div>
+        {loading && cvs.length === 0 && <Skeleton active paragraph={{ rows: 6 }} title={false} />}
 
-        {loading && (
-          <div style={{ textAlign: 'center', padding: 40 }}>
-            <Spin size="large" />
-          </div>
+        {!loading && cvs.length === 0 && (
+          <EmptyState
+            title="Bạn chưa có CV nào"
+            description="Cần ít nhất một CV để nộp hồ sơ. Tạo nhanh trên web từ thông tin hồ sơ sinh viên, hoặc tải lên tệp PDF/Word có sẵn."
+            action={
+              <div className="cv-page__empty-actions">
+                <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreateModalOpen(true)}>
+                  Tạo CV trực tuyến
+                </Button>
+                <Button icon={<UploadOutlined />} onClick={() => setUploadModalOpen(true)}>
+                  Tải lên CV có sẵn
+                </Button>
+              </div>
+            }
+          />
         )}
 
-        {/* CV Grid */}
-        <Row gutter={[20, 20]}>
-          {cvs.map((cv) => {
-            const isUploaded = cv.type === 'uploaded';
-            const content = !isUploaded ? parseCVContent(cv) : {};
-            return (
-              <Col xs={24} md={12} key={cv.id}>
-                <Card
-                  hoverable
-                  style={{
-                    borderRadius: 16,
-                    border: cv.is_default ? '2px solid #3b82f6' : '1px solid #e2e8f0',
-                    background: '#ffffff',
-                    position: 'relative'
-                  }}
-                  bodyStyle={{ padding: 24 }}
-                >
-                  {Boolean(cv.is_default) && (
-                    <div
-                      style={{
-                        position: 'absolute',
-                        top: 16,
-                        right: 16,
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 4,
-                        background: '#eff6ff',
-                        color: '#1d4ed8',
-                        padding: '4px 10px',
-                        borderRadius: 20,
-                        fontSize: 12,
-                        fontWeight: 700
-                      }}
-                    >
-                      CV Mặc định
+        {/* Danh sách CV */}
+        {cvs.length > 0 && (
+          <div className="cv-page__grid">
+            {cvs.map((cv) => {
+              const isUploaded = cv.type === 'uploaded';
+              const content = !isUploaded ? parseCVContent(cv) : {};
+              return (
+                <article key={cv.id} className={`cv-card${cv.is_default ? ' is-default' : ''}`}>
+                  <div className="cv-card__head">
+                    <span className="cv-card__icon" aria-hidden="true">
+                      {isUploaded ? <FilePdfOutlined /> : <FileTextOutlined />}
+                    </span>
+                    <div className="cv-card__titles">
+                      <span className="cv-card__type">
+                        {isUploaded ? 'Tệp CV đã tải lên (PDF/Word)' : 'CV tạo trực tuyến'}
+                      </span>
+                      <h3 className="cv-card__title display">{cv.title}</h3>
+                      <span className="cv-card__time">
+                        Cập nhật lúc {new Date(cv.updated_at || cv.created_at).toLocaleString('vi-VN')}
+                      </span>
                     </div>
-                  )}
-
-                  <div style={{ marginBottom: 14 }}>
-                    {isUploaded ? (
-                      <Tag color="green" icon={<FilePdfOutlined />} style={{ marginBottom: 8, padding: '3px 8px', fontWeight: 600 }}>
-                        Tệp CV đã tải lên (PDF/Word)
-                      </Tag>
-                    ) : (
-                      <Tag color="blue" icon={<FileTextOutlined />} style={{ marginBottom: 8, padding: '3px 8px', fontWeight: 600 }}>
-                        CV tạo trực tuyến (JSON)
-                      </Tag>
+                    {Boolean(cv.is_default) && (
+                      <span className="status-tag status-tag--good cv-card__default">CV mặc định</span>
                     )}
-                    <Title level={5} style={{ margin: 0, fontWeight: 700 }}>
-                      {cv.title}
-                    </Title>
-                    <div style={{ fontSize: 12, color: '#94a3b8', marginTop: 2 }}>
-                      Cập nhật lúc: {new Date(cv.updated_at || cv.created_at).toLocaleString('vi-VN')}
-                    </div>
                   </div>
 
                   {isUploaded ? (
-                    <div style={{ background: '#f8fafc', padding: '12px 16px', borderRadius: 8, marginBottom: 18, border: '1px dashed #cbd5e1' }}>
-                      <Text style={{ fontSize: 13, color: '#334155' }}>
-                        📎 Tệp đính kèm:{' '}
+                    <div className="cv-card__file">
+                      <span>
+                        <PaperClipOutlined /> Tệp đính kèm:{' '}
                         <a
                           href="#"
                           onClick={(e) => {
                             e.preventDefault();
-                            openProtectedCvInNewTab(cv.file_url).catch((err) => message.error(err.message));
+                            openFile(cv.file_url);
                           }}
-                          style={{ fontWeight: 600, color: '#2563eb' }}
                         >
                           {cv.file_url ? cv.file_url.split('/').pop() : 'Xem file CV'}
                         </a>
-                      </Text>
-                      <div style={{ fontSize: 12, color: '#64748b', marginTop: 4 }}>
+                      </span>
+                      <span className="cv-card__file-note">
                         Định dạng sẵn sàng để nộp hồ sơ trực tiếp tới nhà tuyển dụng.
-                      </div>
+                      </span>
                     </div>
                   ) : (
                     <>
                       {content.objective && (
-                        <Paragraph ellipsis={{ rows: 2 }} style={{ color: '#475569', fontSize: 13, marginBottom: 14 }}>
-                          "{content.objective}"
+                        <Paragraph ellipsis={{ rows: 2 }} className="cv-card__objective">
+                          {content.objective}
                         </Paragraph>
                       )}
 
                       {content.skills && content.skills.length > 0 && (
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 20 }}>
+                        <div className="cv-card__skills">
                           {content.skills.slice(0, 5).map((skill, idx) => (
-                            <Tag key={idx} color="blue" style={{ borderRadius: 4, fontSize: 11 }}>
-                              {skill}
-                            </Tag>
+                            <span key={idx} className="cv-chip">{skill}</span>
                           ))}
                           {content.skills.length > 5 && (
-                            <Tag style={{ borderRadius: 4, fontSize: 11 }}>+{content.skills.length - 5}</Tag>
+                            <span className="cv-chip cv-chip--more">+{content.skills.length - 5}</span>
                           )}
                         </div>
                       )}
                     </>
                   )}
 
-                  <div
-                    style={{
-                      borderTop: '1px solid #f1f5f9',
-                      paddingTop: 16,
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center'
-                    }}
-                  >
-                    <Space wrap>
-                      <Button
-                        type="default"
-                        size="small"
-                        icon={<EyeOutlined />}
-                        onClick={() => setPreviewCV(cv)}
-                      >
+                  <div className="cv-card__actions">
+                    <div className="cv-card__buttons">
+                      <Button icon={<EyeOutlined />} onClick={() => setPreviewCV(cv)}>
                         Xem chi tiết
                       </Button>
 
                       {isUploaded ? (
-                        <Button
-                          type="primary"
-                          size="small"
-                          icon={<DownloadOutlined />}
-                          onClick={() => openProtectedCvInNewTab(cv.file_url).catch((err) => message.error(err.message))}
-                          style={{
-                            background: '#059669',
-                            borderColor: '#059669',
-                            fontWeight: 600,
-                            borderRadius: 6
-                          }}
-                        >
+                        <Button icon={<DownloadOutlined />} onClick={() => openFile(cv.file_url)}>
                           Mở tệp PDF
                         </Button>
                       ) : (
-                        <Button
-                          type="primary"
-                          size="small"
-                          icon={<DownloadOutlined />}
-                          onClick={() =>
-                            downloadCVAsPDF(cv, {
-                              fullName: user?.candidate_name || user?.full_name,
-                              email: user?.email,
-                              phone: user?.phone
-                            })
-                          }
-                          style={{
-                            background: '#059669',
-                            borderColor: '#059669',
-                            fontWeight: 600,
-                            borderRadius: 6
-                          }}
-                        >
+                        <Button icon={<DownloadOutlined />} onClick={() => downloadCVAsPDF(cv, exportOwner)}>
                           Tải về PDF
                         </Button>
                       )}
 
                       {!isUploaded && (
-                        <Button
-                          type="default"
-                          size="small"
-                          icon={<EditOutlined />}
-                          onClick={() => openEditModal(cv)}
-                          style={{ borderColor: '#2563eb', color: '#2563eb' }}
-                        >
+                        <Button icon={<EditOutlined />} onClick={() => openEditModal(cv)}>
                           Sửa
                         </Button>
                       )}
 
                       {!cv.is_default && (
-                        <Button
-                          type="link"
-                          size="small"
-                          onClick={() => handleSetDefault(cv.id)}
-                        >
+                        <Button type="link" onClick={() => handleSetDefault(cv.id)}>
                           Đặt làm mặc định
                         </Button>
                       )}
-                    </Space>
+                    </div>
 
                     <Popconfirm
                       title="Xóa CV này?"
@@ -501,25 +495,20 @@ export default function CandidateCVPage() {
                       okText="Xóa"
                       cancelText="Hủy"
                     >
-                      <Button type="text" danger size="small" icon={<DeleteOutlined />} />
+                      <Button type="text" danger icon={<DeleteOutlined />} aria-label={`Xoá CV ${cv.title}`} />
                     </Popconfirm>
                   </div>
-                </Card>
-              </Col>
-            );
-          })}
-        </Row>
+                </article>
+              );
+            })}
+          </div>
+        )}
       </div>
 
-      {/* Create CV Modal */}
+      {/* Tạo CV */}
       <Modal
         open={createModalOpen}
-        title={
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <FileTextOutlined style={{ color: '#2563eb' }} />
-            <span>Tạo CV trực tuyến mới</span>
-          </div>
-        }
+        title={<span className="display cv-modal__title">Tạo CV trực tuyến mới</span>}
         onCancel={() => setCreateModalOpen(false)}
         footer={null}
         width={680}
@@ -540,91 +529,35 @@ export default function CandidateCVPage() {
             projectTech: 'React, Node.js, MySQL',
             is_default: true
           }}
-          style={{ marginTop: 16 }}
+          className="cv-modal__form"
         >
-          <Form.Item
-            name="title"
-            label="Tiêu đề CV"
-            rules={[{ required: true, message: 'Vui lòng nhập tên CV' }]}
-          >
-            <Input placeholder="VD: CV Lập trình viên Fullstack Developer" />
+          {renderCVFields({
+            objectiveInitial:
+              'Mong muốn tìm kiếm cơ hội thực tập vị trí Lập trình viên để áp dụng kiến thức Kỹ thuật phần mềm vào dự án doanh nghiệp thực tế.',
+            school: 'Trường đào tạo',
+            major: 'Ngành học',
+            projectName: 'Dự án tiêu biểu',
+            skillsPlaceholder: 'HTML, CSS, React, Node.js, MySQL...'
+          })}
+
+          {/* Phải có ô này thì onFinish mới nhận is_default (trước đây chỉ đặt trong initialValues nên luôn bị bỏ qua) */}
+          <Form.Item name="is_default" valuePropName="checked">
+            <Checkbox>Đặt làm CV mặc định</Checkbox>
           </Form.Item>
 
-          <Row gutter={16}>
-            <Col span={12}>
-              <Form.Item name="fullName" label="Họ tên hiển thị">
-                <Input />
-              </Form.Item>
-            </Col>
-            <Col span={12}>
-              <Form.Item name="phone" label="Số điện thoại">
-                <Input />
-              </Form.Item>
-            </Col>
-          </Row>
-
-          <Form.Item
-            name="objective"
-            label="Mục tiêu nghề nghiệp"
-            rules={[{ required: true, message: 'Vui lòng nhập mục tiêu' }]}
-            initialValue="Mong muốn tìm kiếm cơ hội thực tập vị trí Lập trình viên để áp dụng kiến thức Kỹ thuật phần mềm vào dự án doanh nghiệp thực tế."
-          >
-            <TextArea rows={3} />
-          </Form.Item>
-
-          <Row gutter={16}>
-            <Col span={12}>
-              <Form.Item name="school" label="Trường đào tạo">
-                <Input />
-              </Form.Item>
-            </Col>
-            <Col span={8}>
-              <Form.Item name="major" label="Ngành học">
-                <Input />
-              </Form.Item>
-            </Col>
-            <Col span={4}>
-              <Form.Item name="gpa" label="GPA">
-                <Input />
-              </Form.Item>
-            </Col>
-          </Row>
-
-          <Form.Item name="skills" label="Kỹ năng chuyên môn (cách nhau bởi dấu phẩy)">
-            <Input placeholder="HTML, CSS, React, Node.js, MySQL..." />
-          </Form.Item>
-
-          <Row gutter={16}>
-            <Col span={12}>
-              <Form.Item name="projectName" label="Dự án tiêu biểu">
-                <Input />
-              </Form.Item>
-            </Col>
-            <Col span={12}>
-              <Form.Item name="projectTech" label="Công nghệ sử dụng">
-                <Input />
-              </Form.Item>
-            </Col>
-          </Row>
-
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 20 }}>
+          <div className="cv-modal__footer">
             <Button onClick={() => setCreateModalOpen(false)}>Hủy</Button>
-            <Button type="primary" htmlType="submit" loading={submitting} style={{ background: '#2563eb' }}>
-              Tạo CV ngay
+            <Button type="primary" htmlType="submit" loading={submitting}>
+              Tạo CV
             </Button>
           </div>
         </Form>
       </Modal>
 
-      {/* Edit CV Modal */}
+      {/* Sửa CV */}
       <Modal
         open={editModalOpen}
-        title={
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <EditOutlined style={{ color: '#2563eb' }} />
-            <span>Chỉnh sửa CV trực tuyến</span>
-          </div>
-        }
+        title={<span className="display cv-modal__title">Chỉnh sửa CV trực tuyến</span>}
         onCancel={() => {
           setEditModalOpen(false);
           setEditingCV(null);
@@ -632,117 +565,32 @@ export default function CandidateCVPage() {
         footer={null}
         width={680}
       >
-        <Form
-          form={editForm}
-          layout="vertical"
-          onFinish={handleUpdateCV}
-          style={{ marginTop: 16 }}
-        >
-          <Form.Item
-            name="title"
-            label="Tiêu đề CV"
-            rules={[{ required: true, message: 'Vui lòng nhập tên CV' }]}
-          >
-            <Input placeholder="VD: CV Lập trình viên Fullstack Developer" />
-          </Form.Item>
-
-          <Row gutter={16}>
-            <Col span={12}>
-              <Form.Item name="fullName" label="Họ tên hiển thị">
-                <Input placeholder="Họ và tên..." />
-              </Form.Item>
-            </Col>
-            <Col span={12}>
-              <Form.Item name="phone" label="Số điện thoại">
-                <Input placeholder="Số điện thoại liên hệ..." />
-              </Form.Item>
-            </Col>
-          </Row>
-
-          <Form.Item
-            name="objective"
-            label="Mục tiêu nghề nghiệp"
-            rules={[{ required: true, message: 'Vui lòng nhập mục tiêu' }]}
-          >
-            <TextArea rows={3} />
-          </Form.Item>
-
-          <Row gutter={16}>
-            <Col span={12}>
-              <Form.Item name="school" label="Trường học">
-                <Input />
-              </Form.Item>
-            </Col>
-            <Col span={8}>
-              <Form.Item name="major" label="Chuyên ngành">
-                <Input />
-              </Form.Item>
-            </Col>
-            <Col span={4}>
-              <Form.Item name="gpa" label="GPA">
-                <Input />
-              </Form.Item>
-            </Col>
-          </Row>
-
-          <Form.Item name="skills" label="Kỹ năng chuyên môn (cách nhau bởi dấu phẩy)">
-            <Input />
-          </Form.Item>
-
-          <Row gutter={16}>
-            <Col span={12}>
-              <Form.Item name="projectName" label="Tên dự án nổi bật">
-                <Input />
-              </Form.Item>
-            </Col>
-            <Col span={12}>
-              <Form.Item name="projectTech" label="Công nghệ sử dụng">
-                <Input />
-              </Form.Item>
-            </Col>
-          </Row>
+        <Form form={editForm} layout="vertical" onFinish={handleUpdateCV} className="cv-modal__form">
+          {renderCVFields({
+            fullNamePlaceholder: 'Họ và tên...',
+            phonePlaceholder: 'Số điện thoại liên hệ...',
+            school: 'Trường học',
+            major: 'Chuyên ngành',
+            projectName: 'Tên dự án nổi bật'
+          })}
 
           <Form.Item name="is_default" valuePropName="checked">
             <Checkbox>Đặt làm CV mặc định</Checkbox>
           </Form.Item>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, marginTop: 24 }}>
+          <div className="cv-modal__footer">
             <Button onClick={() => { setEditModalOpen(false); setEditingCV(null); }}>Hủy</Button>
-            <Button type="primary" htmlType="submit" loading={updating} style={{ background: '#2563eb' }}>
+            <Button type="primary" htmlType="submit" loading={updating}>
               Lưu thay đổi
             </Button>
           </div>
         </Form>
       </Modal>
 
-      {/* CV Preview Modal */}
+      {/* Xem trước CV */}
       <Modal
         open={Boolean(previewCV)}
-        title={
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingRight: 24, flexWrap: 'wrap', gap: 8 }}>
-            <span style={{ fontWeight: 700, color: '#1e3a8a' }}>Xem trước CV hoàn chỉnh (Chuẩn TopCV)</span>
-            {previewCV && (
-              <Button
-                type="primary"
-                onClick={() =>
-                  downloadCVAsPDF(previewCV, {
-                    fullName: user?.candidate_name || user?.full_name,
-                    email: user?.email,
-                    phone: user?.phone
-                  })
-                }
-                style={{
-                  background: '#059669',
-                  borderColor: '#059669',
-                  fontWeight: 700,
-                  borderRadius: 8
-                }}
-              >
-                Tải CV về máy (PDF)
-              </Button>
-            )}
-          </div>
-        }
+        title={<span className="display cv-modal__title">Xem trước CV</span>}
         onCancel={() => setPreviewCV(null)}
         footer={[
           <Button key="close" onClick={() => setPreviewCV(null)}>
@@ -752,50 +600,30 @@ export default function CandidateCVPage() {
             <Button
               key="download"
               type="primary"
-              onClick={() =>
-                downloadCVAsPDF(previewCV, {
-                  fullName: user?.candidate_name || user?.full_name,
-                  email: user?.email,
-                  phone: user?.phone
-                })
-              }
-              style={{
-                background: '#059669',
-                borderColor: '#059669',
-                fontWeight: 700,
-                borderRadius: 8
-              }}
+              icon={<DownloadOutlined />}
+              onClick={() => downloadCVAsPDF(previewCV, exportOwner)}
             >
-              Tải CV về máy (PDF Chuẩn TopCV)
+              Tải CV về máy (PDF)
             </Button>
           )
         ]}
         width={820}
-        styles={{ body: { padding: '16px 28px 28px' } }}
+        className="cv-preview-modal"
       >
         {previewCV && previewCV.type === 'uploaded' ? (
-          <div style={{ textAlign: 'center', padding: '10px 0' }}>
-            <Alert
-              type="success"
-              showIcon
-              message={`Tệp CV tải lên: ${previewCV.title}`}
-              description="Hệ thống đã lưu tệp CV của bạn sẵn sàng để ứng tuyển trực tiếp tới doanh nghiệp."
-              style={{ marginBottom: 16, textAlign: 'left', borderRadius: 8 }}
-            />
+          <div className="cv-preview__file">
+            <div className="cv-preview__file-head">
+              <strong>Tệp CV tải lên: {previewCV.title}</strong>
+              <span>Hệ thống đã lưu tệp CV của bạn sẵn sàng để ứng tuyển trực tiếp tới doanh nghiệp.</span>
+            </div>
             <iframe
               src={cvBlobUrl || ''}
               title="Preview CV"
               width="100%"
-              height="550px"
-              style={{ border: '1px solid #e2e8f0', borderRadius: 8 }}
+              className="cv-preview__frame"
             />
-            <div style={{ marginTop: 16 }}>
-              <Button
-                type="primary"
-                icon={<DownloadOutlined />}
-                onClick={() => openProtectedCvInNewTab(previewCV.file_url).catch((err) => message.error(err.message))}
-                style={{ background: '#2563eb' }}
-              >
+            <div>
+              <Button icon={<DownloadOutlined />} onClick={() => openFile(previewCV.file_url)}>
                 Mở tệp PDF trong tab mới
               </Button>
             </div>
@@ -804,89 +632,60 @@ export default function CandidateCVPage() {
           previewCV && (() => {
             const content = parseCVContent(previewCV);
             return (
-              <div
-                style={{
-                  background: '#ffffff',
-                  border: '1px solid #e2e8f0',
-                  borderRadius: 12,
-                  padding: 32,
-                  boxShadow: '0 4px 12px rgba(0,0,0,0.04)'
-                }}
-              >
-                {/* CV Header */}
-                <div style={{ borderBottom: '2px solid #2563eb', paddingBottom: 20, marginBottom: 20 }}>
-                  <Title level={3} style={{ margin: 0, color: '#1e3a8a', textTransform: 'uppercase' }}>
-                    {content.fullName || 'PHẠM HUY ANH'}
-                  </Title>
-                  <div style={{ fontSize: 15, color: '#2563eb', fontWeight: 600, marginTop: 4 }}>
-                    {previewCV.title}
-                  </div>
-                  <div style={{ display: 'flex', gap: 24, marginTop: 10, fontSize: 13, color: '#475569', flexWrap: 'wrap' }}>
+              <div className="cv-sheet">
+                <header className="cv-sheet__head">
+                  <h2 className="cv-sheet__name display">{content.fullName || user?.candidate_name || 'Chưa có họ tên'}</h2>
+                  <div className="cv-sheet__role">{previewCV.title}</div>
+                  <div className="cv-sheet__contact">
                     <span>Email: <b>{content.email || user?.email}</b></span>
                     <span>SĐT: <b>{content.phone || user?.phone}</b></span>
                   </div>
-                </div>
+                </header>
 
-                {/* Objective */}
                 {content.objective && (
-                  <div style={{ marginBottom: 20 }}>
-                    <Title level={5} style={{ color: '#1e3a8a', textTransform: 'uppercase', marginBottom: 6 }}>
-                      Mục tiêu nghề nghiệp
-                    </Title>
-                    <Paragraph style={{ color: '#334155', lineHeight: 1.7, fontSize: 14 }}>
-                      "{content.objective}"
-                    </Paragraph>
-                  </div>
+                  <section className="cv-sheet__section">
+                    <h3 className="cv-sheet__heading display">Mục tiêu nghề nghiệp</h3>
+                    <p className="cv-sheet__text">{content.objective}</p>
+                  </section>
                 )}
 
-                {/* Education */}
                 {content.education && (
-                  <div style={{ marginBottom: 20 }}>
-                    <Title level={5} style={{ color: '#1e3a8a', textTransform: 'uppercase', marginBottom: 8 }}>
-                      Học vấn & Bằng cấp
-                    </Title>
+                  <section className="cv-sheet__section">
+                    <h3 className="cv-sheet__heading display">Học vấn & Bằng cấp</h3>
                     {content.education.map((edu, idx) => (
-                      <div key={idx} style={{ marginBottom: 6 }}>
-                        <div style={{ fontWeight: 700, color: '#0f172a' }}>{edu.school}</div>
-                        <div style={{ color: '#475569', fontSize: 13 }}>
+                      <div key={idx} className="cv-sheet__item">
+                        <div className="cv-sheet__item-title">{edu.school}</div>
+                        <div className="cv-sheet__item-sub">
                           Chuyên ngành: {edu.major} {edu.gpa ? `• GPA: ${edu.gpa}` : ''}
                         </div>
                       </div>
                     ))}
-                  </div>
+                  </section>
                 )}
 
-                {/* Skills */}
                 {content.skills && content.skills.length > 0 && (
-                  <div style={{ marginBottom: 20 }}>
-                    <Title level={5} style={{ color: '#1e3a8a', textTransform: 'uppercase', marginBottom: 8 }}>
-                      Kỹ năng chuyên môn
-                    </Title>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                  <section className="cv-sheet__section">
+                    <h3 className="cv-sheet__heading display">Kỹ năng chuyên môn</h3>
+                    <div className="cv-card__skills">
                       {content.skills.map((s, idx) => (
-                        <Tag key={idx} color="blue" style={{ borderRadius: 4, padding: '4px 10px', fontSize: 13 }}>
-                          {s}
-                        </Tag>
+                        <span key={idx} className="cv-chip">{s}</span>
                       ))}
                     </div>
-                  </div>
+                  </section>
                 )}
 
-                {/* Projects */}
                 {content.projects && (
-                  <div>
-                    <Title level={5} style={{ color: '#1e3a8a', textTransform: 'uppercase', marginBottom: 8 }}>
-                      Dự án tiêu biểu
-                    </Title>
+                  <section className="cv-sheet__section">
+                    <h3 className="cv-sheet__heading display">Dự án tiêu biểu</h3>
                     {content.projects.map((proj, idx) => (
-                      <div key={idx} style={{ marginBottom: 10, background: '#f8fafc', padding: 12, borderRadius: 8 }}>
-                        <div style={{ fontWeight: 700, color: '#0f172a' }}>{proj.name}</div>
-                        <div style={{ color: '#64748b', fontSize: 13 }}>
-                          Vai trò: {proj.role} • Công nghệ: <span style={{ color: '#2563eb' }}>{proj.tech}</span>
+                      <div key={idx} className="cv-sheet__item cv-sheet__item--boxed">
+                        <div className="cv-sheet__item-title">{proj.name}</div>
+                        <div className="cv-sheet__item-sub">
+                          Vai trò: {proj.role} • Công nghệ: <span className="cv-sheet__tech">{proj.tech}</span>
                         </div>
                       </div>
                     ))}
-                  </div>
+                  </section>
                 )}
               </div>
             );
@@ -894,72 +693,56 @@ export default function CandidateCVPage() {
         )}
       </Modal>
 
-      {/* Upload CV Modal */}
+      {/* Tải lên CV */}
       <Modal
         open={uploadModalOpen}
-        title={
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <UploadOutlined style={{ color: '#2563eb' }} />
-            <span>Tải lên CV có sẵn (PDF / Word)</span>
-          </div>
-        }
+        title={<span className="display cv-modal__title">Tải lên CV có sẵn (PDF / Word)</span>}
         onCancel={() => setUploadModalOpen(false)}
         footer={[
           <Button key="cancel" onClick={() => setUploadModalOpen(false)}>Hủy</Button>,
-          <Button
-            key="submit"
-            type="primary"
-            loading={uploading}
-            onClick={handleUploadCV}
-            style={{ background: '#2563eb' }}
-          >
-            Tải lên ngay
+          <Button key="submit" type="primary" loading={uploading} onClick={handleUploadCV}>
+            Tải lên CV
           </Button>
         ]}
       >
-        <div style={{ padding: '10px 0' }}>
-          <div style={{ marginBottom: 16 }}>
-            <Text strong>Tên / Tiêu đề hồ sơ CV:</Text>
+        <div className="cv-upload">
+          <label className="cv-upload__field">
+            <span className="cv-upload__label">Tên / tiêu đề CV</span>
             <Input
               placeholder="Ví dụ: CV Frontend Developer"
               value={uploadTitle}
               onChange={(e) => setUploadTitle(e.target.value)}
-              style={{ marginTop: 6 }}
             />
-          </div>
+          </label>
 
-          <div style={{ marginBottom: 16 }}>
-            <Text strong>Chọn tệp từ máy tính (PDF, DOC, DOCX - tối đa 15MB):</Text>
-            <div style={{ marginTop: 8 }}>
-              <input
-                type="file"
-                accept=".pdf,.doc,.docx"
-                onChange={(e) => {
-                  if (e.target.files?.[0]) {
-                    setUploadFile(e.target.files[0]);
-                    if (!uploadTitle) {
-                      setUploadTitle(e.target.files[0].name.replace(/\.[^/.]+$/, ''));
-                    }
+          <label className="cv-upload__field">
+            <span className="cv-upload__label">Chọn tệp từ máy tính (PDF, DOC, DOCX, tối đa 15MB)</span>
+            <input
+              type="file"
+              accept=".pdf,.doc,.docx"
+              className="cv-upload__input"
+              onChange={(e) => {
+                if (e.target.files?.[0]) {
+                  setUploadFile(e.target.files[0]);
+                  if (!uploadTitle) {
+                    setUploadTitle(e.target.files[0].name.replace(/\.[^/.]+$/, ''));
                   }
-                }}
-                style={{ width: '100%', padding: '8px', border: '1px dashed #cbd5e1', borderRadius: 6 }}
-              />
-            </div>
+                }
+              }}
+            />
             {uploadFile && (
-              <div style={{ marginTop: 8, color: '#059669', fontSize: 13, fontWeight: 600 }}>
-                ✓ Đã chọn: {uploadFile.name} ({(uploadFile.size / 1024 / 1024).toFixed(2)} MB)
-              </div>
+              <span className="cv-upload__picked">
+                <CheckCircleOutlined /> Đã chọn: {uploadFile.name} ({(uploadFile.size / 1024 / 1024).toFixed(2)} MB)
+              </span>
             )}
-          </div>
+          </label>
 
-          <div>
-            <Checkbox
-              checked={uploadIsDefault}
-              onChange={(e) => setUploadIsDefault(e.target.checked)}
-            >
-              Đặt làm CV mặc định khi ứng tuyển việc làm
-            </Checkbox>
-          </div>
+          <Checkbox
+            checked={uploadIsDefault}
+            onChange={(e) => setUploadIsDefault(e.target.checked)}
+          >
+            Đặt làm CV mặc định khi ứng tuyển việc làm
+          </Checkbox>
         </div>
       </Modal>
     </div>

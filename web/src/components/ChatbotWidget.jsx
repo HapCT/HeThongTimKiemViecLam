@@ -1,10 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, Card, FloatButton, Input, Space, Tag, Typography } from 'antd';
-import { CloseOutlined, EnvironmentOutlined, RobotOutlined, SendOutlined } from '@ant-design/icons';
+import { Button, FloatButton, Input } from 'antd';
+import { CloseOutlined, EnvironmentOutlined, RobotOutlined, SendOutlined, WalletOutlined } from '@ant-design/icons';
 import api from '../api/client';
-
-const { Text } = Typography;
+import './ChatbotWidget.css';
 
 // Server nhận tối đa 20 tin mỗi lần gọi
 const MAX_HISTORY = 20;
@@ -26,32 +25,24 @@ function formatSalary(job) {
 
 function ChatJobCard({ job, onOpen }) {
   return (
-    <Card size="small" hoverable onClick={() => onOpen(job.id)} style={{ marginTop: 8 }} styles={{ body: { padding: 10 } }}>
-      <Text strong style={{ display: 'block', lineHeight: 1.35 }}>{job.title}</Text>
-      <Text type="secondary" style={{ fontSize: 12 }}>{job.company_name}</Text>
-      <Space size={4} wrap style={{ marginTop: 6 }}>
-        <Tag color="blue" style={{ margin: 0 }}>{jobTypeLabels[job.job_type] || job.job_type}</Tag>
-        <Tag style={{ margin: 0 }}><EnvironmentOutlined /> {job.location}</Tag>
-        <Tag color="green" style={{ margin: 0 }}>{formatSalary(job)}</Tag>
-      </Space>
-    </Card>
+    <button type="button" className="chatbot__job" onClick={() => onOpen(job.id)}>
+      <strong className="chatbot__job-title">{job.title}</strong>
+      <span className="chatbot__job-company">{job.company_name}</span>
+      <span className="chatbot__job-meta">
+        <span className="chatbot__chip">{jobTypeLabels[job.job_type] || job.job_type}</span>
+        <span><EnvironmentOutlined /> {job.location}</span>
+        <span><WalletOutlined /> {formatSalary(job)}</span>
+      </span>
+    </button>
   );
 }
 
 function MessageBubble({ message, onOpenJob }) {
   const isUser = message.role === 'user';
   return (
-    <div style={{ display: 'flex', justifyContent: isUser ? 'flex-end' : 'flex-start', marginBottom: 10 }}>
-      <div style={{ maxWidth: '88%' }}>
-        <div
-          style={{
-            padding: '8px 12px',
-            borderRadius: 12,
-            whiteSpace: 'pre-wrap',
-            background: message.error ? '#fef2f2' : isUser ? '#2563eb' : '#f1f5f9',
-            color: message.error ? '#b91c1c' : isUser ? '#ffffff' : '#0f172a'
-          }}
-        >
+    <div className={`chatbot__row${isUser ? ' is-user' : ''}`}>
+      <div className="chatbot__row-inner">
+        <div className={`chatbot__bubble${message.error ? ' is-error' : isUser ? ' is-user' : ''}`}>
           {message.text}
         </div>
         {message.jobs?.map((job) => (
@@ -111,49 +102,34 @@ export default function ChatbotWidget() {
   }
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        right: 16,
-        bottom: 16,
-        zIndex: 1000,
-        width: 'min(380px, calc(100vw - 32px))',
-        height: 'min(560px, calc(100vh - 96px))',
-        display: 'flex',
-        flexDirection: 'column',
-        background: '#ffffff',
-        borderRadius: 12,
-        boxShadow: '0 12px 32px rgba(15, 23, 42, 0.18)',
-        overflow: 'hidden'
-      }}
-    >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '12px 16px', background: '#2563eb', color: '#ffffff' }}>
-        <RobotOutlined style={{ fontSize: 18 }} />
-        <span style={{ fontWeight: 700, flex: 1 }}>Trợ lý tìm việc</span>
-        <Button type="text" size="small" icon={<CloseOutlined style={{ color: '#ffffff' }} />} onClick={() => setOpen(false)} aria-label="Đóng" />
+    <div className="chatbot" role="dialog" aria-label="Trợ lý tìm việc">
+      <div className="chatbot__head">
+        <RobotOutlined className="chatbot__head-icon" />
+        <span className="chatbot__head-title display">Trợ lý tìm việc</span>
+        <Button type="text" size="small" icon={<CloseOutlined />} onClick={() => setOpen(false)} aria-label="Đóng" />
       </div>
 
-      <div ref={listRef} style={{ flex: 1, overflowY: 'auto', padding: 12 }}>
+      <div ref={listRef} className="chatbot__list">
         <MessageBubble
           message={{ role: 'model', text: 'Chào bạn! Mình giúp bạn tìm việc làm, thực tập trên hệ thống. Bạn muốn tìm vị trí gì, ở đâu?' }}
           onOpenJob={openJob}
         />
         {messages.length === 0 && (
-          <Space direction="vertical" size={6} style={{ width: '100%' }}>
+          <div className="chatbot__suggestions">
             {SUGGESTIONS.map((s) => (
-              <Button key={s} size="small" onClick={() => send(s)} style={{ textAlign: 'left', height: 'auto', whiteSpace: 'normal' }}>
+              <button key={s} type="button" className="chatbot__suggestion" onClick={() => send(s)}>
                 {s}
-              </Button>
+              </button>
             ))}
-          </Space>
+          </div>
         )}
         {messages.map((m, i) => (
           <MessageBubble key={i} message={m} onOpenJob={openJob} />
         ))}
-        {sending && <Text type="secondary" style={{ fontSize: 13 }}>Đang tìm...</Text>}
+        {sending && <p className="chatbot__pending">Đang tìm...</p>}
       </div>
 
-      <div style={{ display: 'flex', gap: 8, padding: 12, borderTop: '1px solid #e2e8f0' }}>
+      <div className="chatbot__input">
         <Input
           value={input}
           onChange={(e) => setInput(e.target.value)}

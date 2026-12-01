@@ -1,28 +1,29 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import {
-  Row,
-  Col,
   Input,
   Select,
-  Card,
   Radio,
+  Segmented,
   Pagination,
-  Spin,
-  Empty,
-  Typography,
+  Skeleton,
   Button,
   message
 } from 'antd';
-import {
-  SearchOutlined,
-  FilterOutlined
-} from '@ant-design/icons';
+import { SearchOutlined } from '@ant-design/icons';
 import api from '../api/client';
 import JobCard from '../components/JobCard';
+import PageHeader from '../components/ui/PageHeader';
+import EmptyState from '../components/ui/EmptyState';
+import { JOB_TYPE_LABELS } from '../utils/jobFormat';
+import './JobsPage.css';
 
-const { Title, Text } = Typography;
 const { Option } = Select;
+
+const SORT_OPTIONS = [
+  { value: 'newest', label: 'Mới nhất' },
+  { value: 'deadline', label: 'Sắp hết hạn' }
+];
 
 export default function JobsPage() {
   const navigate = useNavigate();
@@ -33,6 +34,7 @@ export default function JobsPage() {
   const [location, setLocation] = useState(searchParams.get('location') || '');
   const [jobType, setJobType] = useState(searchParams.get('job_type') || '');
   const [salaryFilter, setSalaryFilter] = useState('');
+  const [sort, setSort] = useState(searchParams.get('sort') === 'deadline' ? 'deadline' : 'newest');
   const [page, setPage] = useState(1);
 
   const [jobs, setJobs] = useState([]);
@@ -71,6 +73,8 @@ export default function JobsPage() {
         params.append('min_salary', 10000000);
       }
 
+      if (sort === 'deadline') params.append('sort', 'deadline');
+
       params.append('page', page);
       params.append('limit', 8);
 
@@ -89,7 +93,17 @@ export default function JobsPage() {
 
   useEffect(() => {
     fetchJobs();
-  }, [keyword, categoryId, location, jobType, salaryFilter, page]);
+  }, [keyword, categoryId, location, jobType, salaryFilter, sort, page]);
+
+  // Thứ tự sắp xếp ghi lên URL để chia sẻ/quay lại vẫn giữ
+  const handleSortChange = (value) => {
+    setSort(value);
+    setPage(1);
+    const next = new URLSearchParams(searchParams);
+    if (value === 'deadline') next.set('sort', 'deadline');
+    else next.delete('sort');
+    setSearchParams(next, { replace: true });
+  };
 
   const handleResetFilters = () => {
     setKeyword('');
@@ -98,139 +112,131 @@ export default function JobsPage() {
     setJobType('');
     setSalaryFilter('');
     setPage(1);
-    setSearchParams({});
+    // Đặt lại bộ lọc, giữ nguyên cách sắp xếp
+    setSearchParams(sort === 'deadline' ? { sort: 'deadline' } : {});
   };
 
   return (
-    <div style={{ background: '#f8fafc', minHeight: '85vh', padding: '36px 0 60px' }}>
+    <div className="page jobs-page">
       <div className="app-container">
-        {/* Header Breadcrumb / Title */}
-        <div style={{ marginBottom: 24 }}>
-          <Title level={2} style={{ margin: 0, color: '#0f172a', fontWeight: 800 }}>
-            Tìm kiếm việc làm & thực tập sinh
-          </Title>
-          <Text type="secondary">
-            Tìm thấy <strong>{total}</strong> vị trí tuyển dụng phù hợp với tiêu chí của bạn
-          </Text>
-        </div>
+        <PageHeader
+          title="Tìm việc làm và thực tập"
+          description="Lọc theo ngành, địa điểm, hình thức và mức lương."
+        />
 
-        <Row gutter={[24, 24]}>
-          {/* Left Filter Sidebar */}
-          <Col xs={24} md={8} lg={7}>
-            <Card
-              style={{
-                borderRadius: 16,
-                border: '1px solid #e2e8f0',
-                position: 'sticky',
-                top: 80
-              }}
-              bodyStyle={{ padding: 20 }}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700, fontSize: 16 }}>
-                  <FilterOutlined style={{ color: '#2563eb' }} /> Bộ lọc tìm kiếm
-                </div>
-                <Button type="link" size="small" onClick={handleResetFilters} style={{ padding: 0 }}>
-                  Đặt lại
-                </Button>
-              </div>
+        <div className="jobs-page__layout">
+          <aside className="panel jobs-page__filters" aria-label="Bộ lọc tìm kiếm">
+            <div className="jobs-page__filters-head">
+              <h2 className="panel__title">Bộ lọc</h2>
+              <Button type="link" size="small" onClick={handleResetFilters} className="jobs-page__reset">
+                Đặt lại
+              </Button>
+            </div>
 
-              {/* Keyword */}
-              <div style={{ marginBottom: 20 }}>
-                <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 6 }}>Từ khóa tìm kiếm</div>
-                <Input
-                  prefix={<SearchOutlined style={{ color: '#94a3b8' }} />}
-                  placeholder="Tiêu đề, kỹ năng..."
-                  value={keyword}
-                  onChange={(e) => setKeyword(e.target.value)}
-                  allowClear
-                  style={{ borderRadius: 8 }}
-                />
-              </div>
+            <div className="jobs-page__field">
+              <label className="jobs-page__label" htmlFor="jobs-keyword">Từ khoá</label>
+              <Input
+                id="jobs-keyword"
+                prefix={<SearchOutlined className="jobs-page__icon" />}
+                placeholder="Tiêu đề, kỹ năng..."
+                value={keyword}
+                onChange={(e) => setKeyword(e.target.value)}
+                allowClear
+              />
+            </div>
 
-              {/* Category */}
-              <div style={{ marginBottom: 20 }}>
-                <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 6 }}>Ngành nghề</div>
-                <Select
-                  placeholder="Tất cả ngành nghề"
-                  value={categoryId || undefined}
-                  onChange={setCategoryId}
-                  allowClear
-                  style={{ width: '100%' }}
-                >
-                  {categories.map((c) => (
-                    <Option key={c.id} value={c.id}>
-                      {c.name}
-                    </Option>
-                  ))}
-                </Select>
-              </div>
+            <div className="jobs-page__field">
+              <span className="jobs-page__label">Ngành nghề</span>
+              <Select
+                placeholder="Tất cả ngành nghề"
+                value={categoryId || undefined}
+                onChange={setCategoryId}
+                allowClear
+                aria-label="Ngành nghề"
+                className="jobs-page__select"
+              >
+                {categories.map((c) => (
+                  <Option key={c.id} value={c.id}>
+                    {c.name}
+                  </Option>
+                ))}
+              </Select>
+            </div>
 
-              {/* Location */}
-              <div style={{ marginBottom: 20 }}>
-                <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 6 }}>Địa điểm</div>
-                <Select
-                  placeholder="Tất cả địa điểm"
-                  value={location || undefined}
-                  onChange={setLocation}
-                  allowClear
-                  style={{ width: '100%' }}
-                >
-                  <Option value="Hà Nội">Hà Nội</Option>
-                  <Option value="Hưng Yên">Hưng Yên</Option>
-                  <Option value="TP. Hồ Chí Minh">TP. Hồ Chí Minh</Option>
-                  <Option value="Đà Nẵng">Đà Nẵng</Option>
-                </Select>
-              </div>
+            <div className="jobs-page__field">
+              <span className="jobs-page__label">Địa điểm</span>
+              <Select
+                placeholder="Tất cả địa điểm"
+                value={location || undefined}
+                onChange={setLocation}
+                allowClear
+                aria-label="Địa điểm"
+                className="jobs-page__select"
+              >
+                <Option value="Hà Nội">Hà Nội</Option>
+                <Option value="Hưng Yên">Hưng Yên</Option>
+                <Option value="TP. Hồ Chí Minh">TP. Hồ Chí Minh</Option>
+                <Option value="Đà Nẵng">Đà Nẵng</Option>
+              </Select>
+            </div>
 
-              {/* Job Type */}
-              <div style={{ marginBottom: 20 }}>
-                <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 6 }}>Hình thức làm việc</div>
-                <Radio.Group
-                  value={jobType}
-                  onChange={(e) => setJobType(e.target.value)}
-                  style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
-                >
-                  <Radio value="">Tất cả hình thức</Radio>
-                  <Radio value="internship">Thực tập sinh (Internship)</Radio>
-                  <Radio value="full_time">Toàn thời gian (Full-time)</Radio>
-                  <Radio value="part_time">Bán thời gian (Part-time)</Radio>
-                </Radio.Group>
-              </div>
+            <div className="jobs-page__field">
+              <span className="jobs-page__label">Hình thức làm việc</span>
+              <Radio.Group
+                value={jobType}
+                onChange={(e) => setJobType(e.target.value)}
+                className="jobs-page__radios"
+              >
+                <Radio value="">Tất cả hình thức</Radio>
+                <Radio value="internship">{JOB_TYPE_LABELS.internship}</Radio>
+                <Radio value="full_time">{JOB_TYPE_LABELS.full_time}</Radio>
+                <Radio value="part_time">{JOB_TYPE_LABELS.part_time}</Radio>
+              </Radio.Group>
+            </div>
 
-              {/* Salary range */}
-              <div style={{ marginBottom: 12 }}>
-                <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 6 }}>Mức lương / Trợ cấp</div>
-                <Radio.Group
-                  value={salaryFilter}
-                  onChange={(e) => setSalaryFilter(e.target.value)}
-                  style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
-                >
-                  <Radio value="">Tất cả mức lương</Radio>
-                  <Radio value="under_5m">Dưới 5 triệu</Radio>
-                  <Radio value="5m_10m">Từ 5 - 10 triệu</Radio>
-                  <Radio value="above_10m">Trên 10 triệu</Radio>
-                </Radio.Group>
-              </div>
-            </Card>
-          </Col>
+            <div className="jobs-page__field">
+              <span className="jobs-page__label">Mức lương, trợ cấp</span>
+              <Radio.Group
+                value={salaryFilter}
+                onChange={(e) => setSalaryFilter(e.target.value)}
+                className="jobs-page__radios"
+              >
+                <Radio value="">Tất cả mức lương</Radio>
+                <Radio value="under_5m">Dưới 5 triệu</Radio>
+                <Radio value="5m_10m">Từ 5 đến 10 triệu</Radio>
+                <Radio value="above_10m">Trên 10 triệu</Radio>
+              </Radio.Group>
+            </div>
+          </aside>
 
-          {/* Right Job List */}
-          <Col xs={24} md={16} lg={17}>
+          <section className="jobs-page__results" aria-label="Kết quả tìm kiếm">
+            <div className="jobs-page__toolbar">
+              <p className="jobs-page__count" aria-live="polite">
+                {loading ? 'Đang tìm...' : <><strong>{total}</strong> tin phù hợp</>}
+              </p>
+              <Segmented
+                options={SORT_OPTIONS}
+                value={sort}
+                onChange={handleSortChange}
+                aria-label="Sắp xếp"
+              />
+            </div>
+
             {loading ? (
-              <div style={{ textAlign: 'center', padding: '80px 0' }}>
-                <Spin size="large" />
-              </div>
+              <Skeleton active paragraph={{ rows: 8 }} title={false} />
             ) : jobs.length === 0 ? (
-              <Card style={{ borderRadius: 16, textAlign: 'center', padding: '40px 0' }}>
-                <Empty description="Không tìm thấy việc làm nào khớp với bộ lọc." />
-                <Button type="primary" onClick={handleResetFilters} style={{ marginTop: 16 }}>
-                  Xóa bộ lọc và thử lại
-                </Button>
-              </Card>
+              <EmptyState
+                title="Không có tin nào khớp bộ lọc"
+                description="Bỏ bớt điều kiện lọc hoặc thử từ khoá ngắn hơn, ví dụ tên một kỹ năng."
+                action={
+                  <Button type="primary" onClick={handleResetFilters}>
+                    Xoá bộ lọc
+                  </Button>
+                }
+              />
             ) : (
-              <div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <>
+                <div className="jobs-page__list">
                   {jobs.map((job) => (
                     <JobCard
                       key={job.id}
@@ -240,8 +246,7 @@ export default function JobsPage() {
                   ))}
                 </div>
 
-                {/* Pagination */}
-                <div style={{ textAlign: 'center', marginTop: 32 }}>
+                <div className="jobs-page__pagination">
                   <Pagination
                     current={page}
                     total={total}
@@ -250,10 +255,10 @@ export default function JobsPage() {
                     showSizeChanger={false}
                   />
                 </div>
-              </div>
+              </>
             )}
-          </Col>
-        </Row>
+          </section>
+        </div>
       </div>
     </div>
   );

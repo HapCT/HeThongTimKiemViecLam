@@ -1,23 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  Modal,
-  Tag,
-  Typography,
-  Button,
-  Divider,
-  Row,
-  Col,
-  message
-} from 'antd';
+import { Modal, Button, message } from 'antd';
 import {
   EnvironmentOutlined,
+  WalletOutlined,
   GlobalOutlined,
   PhoneOutlined,
   SendOutlined,
   HeartOutlined,
   HeartFilled,
-  BankOutlined,
   CheckCircleFilled,
   ExportOutlined
 } from '@ant-design/icons';
@@ -25,9 +16,11 @@ import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import ApplyModal from './ApplyModal';
 import { isDeadlinePassed } from '../utils/jobDeadline';
-
-const { Title } = Typography;
-
+import { formatSalary, JOB_TYPE_LABELS } from '../utils/jobFormat';
+import DeadlineStamp from './ui/DeadlineStamp';
+import CompanyMark from './ui/CompanyMark';
+import StatusTag from './ui/StatusTag';
+import './JobDetailModal.css';
 export default function JobDetailModal({ visible, job: initialJob, onClose, onRefresh }) {
   const navigate = useNavigate();
   const { isCandidate } = useAuth();
@@ -59,16 +52,6 @@ export default function JobDetailModal({ visible, job: initialJob, onClose, onRe
 
   if (!job) return null;
 
-  const formatSalary = () => {
-    if (job.salary_negotiable) return 'Thỏa thuận';
-    if (job.salary_min && job.salary_max) {
-      return `${(job.salary_min / 1000000).toLocaleString()} - ${(job.salary_max / 1000000).toLocaleString()} triệu VNĐ / tháng`;
-    }
-    if (job.salary_min) return `Từ ${(job.salary_min / 1000000).toLocaleString()} triệu VNĐ`;
-    if (job.salary_max) return `Tới ${(job.salary_max / 1000000).toLocaleString()} triệu VNĐ`;
-    return 'Thỏa thuận';
-  };
-
   const handleToggleSave = async () => {
     if (!isCandidate) {
       message.warning('Vui lòng chọn vai trò Sinh viên để lưu việc làm');
@@ -86,6 +69,8 @@ export default function JobDetailModal({ visible, job: initialJob, onClose, onRe
     }
   };
 
+  const closed = job.status === 'closed' || isDeadlinePassed(job.deadline);
+
   return (
     <>
       <Modal
@@ -94,228 +79,132 @@ export default function JobDetailModal({ visible, job: initialJob, onClose, onRe
         footer={null}
         width={820}
         style={{ top: 24 }}
-        bodyStyle={{ maxHeight: '82vh', overflowY: 'auto', padding: 28 }}
+        className="job-modal"
+        styles={{ body: { maxHeight: '82vh', overflowY: 'auto' } }}
       >
-        {/* Header Header Info */}
-        <div style={{ display: 'flex', gap: 20, alignItems: 'flex-start', marginBottom: 20 }}>
-          <div
-            style={{
-              width: 72,
-              height: 72,
-              borderRadius: 16,
-              border: '1px solid #e2e8f0',
-              overflow: 'hidden',
-              flexShrink: 0,
-              background: '#ffffff',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: 6
-            }}
-          >
-            {job.company_logo ? (
-              <img
-                src={job.company_logo}
-                alt={job.company_name}
-                style={{ width: '100%', height: '100%', objectFit: 'contain' }}
-              />
-            ) : (
-              <BankOutlined style={{ fontSize: 32, color: '#2563eb' }} />
-            )}
-          </div>
-
-          <div style={{ flex: 1 }}>
-            <Title level={4} style={{ margin: 0, color: '#0f172a', fontWeight: 800 }}>
-              {job.title}
-            </Title>
-            <div
-              onClick={() => {
-                if (job.company_id) {
+        {/* Đầu tin */}
+        <div className="job-modal__head">
+          <CompanyMark name={job.company_name} logoUrl={job.company_logo} size={56} />
+          <div className="job-modal__titles">
+            <h2 className="job-modal__title display">{job.title}</h2>
+            {job.company_id ? (
+              <button
+                type="button"
+                className="job-modal__company"
+                onClick={() => {
                   handleClose();
                   navigate(`/companies/${job.company_id}`);
-                }
-              }}
-              style={{
-                fontSize: 15,
-                color: '#2563eb',
-                fontWeight: 600,
-                marginTop: 4,
-                cursor: job.company_id ? 'pointer' : 'default',
-                display: 'inline-block'
-              }}
-            >
-              {job.company_name}
-            </div>
-
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
-              <Tag color="blue" style={{ borderRadius: 6, fontWeight: 600 }}>
-                {job.job_type === 'internship' ? 'Thực tập sinh' : job.job_type === 'full_time' ? 'Toàn thời gian' : 'Bán thời gian'}
-              </Tag>
-              {job.category_name && (
-                <Tag color="purple" style={{ borderRadius: 6, fontWeight: 600 }}>
-                  {job.category_name}
-                </Tag>
-              )}
-              <Tag color="green" style={{ borderRadius: 6, fontWeight: 700 }}>
-                {formatSalary()}
-              </Tag>
-              <Tag icon={<EnvironmentOutlined />} style={{ borderRadius: 6 }}>
-                {job.location}
-              </Tag>
-            </div>
-          </div>
-        </div>
-
-        {/* Quick highlight bar */}
-        <div
-          style={{
-            background: '#f8fafc',
-            borderRadius: 12,
-            padding: '14px 20px',
-            marginBottom: 24,
-            border: '1px solid #e2e8f0',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: 12
-          }}
-        >
-          <div>
-            <div style={{ fontSize: 12, color: '#64748b' }}>Hạn nộp hồ sơ</div>
-            <div style={{ fontWeight: 700, color: '#0f172a' }}>
-              {job.deadline ? (
-                (job.status === 'closed' || isDeadlinePassed(job.deadline)) ? (
-                  <Tag color="error" style={{ borderRadius: 4, fontWeight: 700, margin: 0 }}>
-                    Đã hết hạn ({new Date(job.deadline).toLocaleDateString('vi-VN')})
-                  </Tag>
-                ) : (
-                  new Date(job.deadline).toLocaleDateString('vi-VN')
-                )
-              ) : 'Tuyển liên tục'}
-            </div>
-          </div>
-
-          <div>
-            <div style={{ fontSize: 12, color: '#64748b' }}>Số lượng tuyển</div>
-            <div style={{ fontWeight: 700, color: '#0f172a' }}>{job.quantity || 1} người</div>
-          </div>
-
-          <div>
-            <div style={{ fontSize: 12, color: '#64748b' }}>Lượt xem</div>
-            <div style={{ fontWeight: 700, color: '#0f172a' }}>{job.view_count || 1} lượt</div>
-          </div>
-
-          {/* Action buttons */}
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-            <Button
-              icon={<ExportOutlined />}
-              onClick={() => {
-                handleClose();
-                navigate(`/jobs/${job.id}`);
-              }}
-            >
-              Xem trang riêng
-            </Button>
-
-            <Button
-              icon={saved ? <HeartFilled style={{ color: '#ef4444' }} /> : <HeartOutlined />}
-              onClick={handleToggleSave}
-            >
-              {saved ? 'Đã lưu' : 'Lưu tin'}
-            </Button>
-
-            {job.application_status ? (
-              <Button type="primary" disabled style={{ background: '#059669', borderColor: '#059669' }}>
-                <CheckCircleFilled /> Đã ứng tuyển ({job.application_status})
-              </Button>
-            ) : (job.status === 'closed' || isDeadlinePassed(job.deadline)) ? (
-              <Button disabled style={{ background: '#f1f5f9', color: '#94a3b8', borderColor: '#cbd5e1', fontWeight: 600 }}>
-                Đã hết hạn nộp hồ sơ
-              </Button>
-            ) : (
-              <Button
-                type="primary"
-                icon={<SendOutlined />}
-                style={{ background: '#2563eb' }}
-                onClick={() => setApplyModalOpen(true)}
+                }}
               >
-                Ứng tuyển ngay
-              </Button>
+                {job.company_name}
+              </button>
+            ) : (
+              <span className="job-modal__company is-static">{job.company_name}</span>
             )}
           </div>
         </div>
 
-        {/* Job Description */}
-        <div style={{ marginBottom: 20 }}>
-          <Title level={5} style={{ color: '#1e3a8a', borderLeft: '4px solid #2563eb', paddingLeft: 10 }}>
-            Mô tả công việc
-          </Title>
-          <div style={{ whiteSpace: 'pre-line', color: '#334155', lineHeight: 1.8, fontSize: 14 }}>
-            {job.description}
-          </div>
+        {/* Hạn nộp và thông tin chính */}
+        <div className="job-modal__key">
+          <DeadlineStamp deadline={job.deadline} />
+          <dl className="job-modal__facts">
+            <div><dt>Lương</dt><dd><WalletOutlined /> {formatSalary(job)}</dd></div>
+            <div><dt>Địa điểm</dt><dd><EnvironmentOutlined /> {job.location}</dd></div>
+            <div><dt>Hình thức</dt><dd>{JOB_TYPE_LABELS[job.job_type] || job.job_type}</dd></div>
+            {job.category_name && <div><dt>Ngành</dt><dd>{job.category_name}</dd></div>}
+            <div>
+              <dt>Hạn nộp</dt>
+              <dd className={closed ? 'is-expired' : ''}>
+                {job.deadline
+                  ? `${closed ? 'Đã hết hạn, ' : ''}${new Date(job.deadline).toLocaleDateString('vi-VN')}`
+                  : 'Tuyển liên tục'}
+              </dd>
+            </div>
+            <div><dt>Số lượng tuyển</dt><dd>{job.quantity || 1} người</dd></div>
+            <div><dt>Lượt xem</dt><dd>{job.view_count || 1} lượt</dd></div>
+          </dl>
         </div>
 
-        {/* Requirements */}
+        {/* Action buttons */}
+        <div className="job-modal__actions">
+          {job.application_status ? (
+            <span className="job-modal__applied">
+              <CheckCircleFilled /> Bạn đã ứng tuyển
+              <StatusTag kind="application" status={job.application_status} />
+            </span>
+          ) : closed ? (
+            <Button disabled>Đã hết hạn nộp hồ sơ</Button>
+          ) : (
+            <Button
+              type="primary"
+              icon={<SendOutlined />}
+              onClick={() => setApplyModalOpen(true)}
+            >
+              Ứng tuyển ngay
+            </Button>
+          )}
+
+          <Button
+            icon={saved ? <HeartFilled className="job-modal__heart" /> : <HeartOutlined />}
+            onClick={handleToggleSave}
+          >
+            {saved ? 'Đã lưu' : 'Lưu tin'}
+          </Button>
+
+          <Button
+            icon={<ExportOutlined />}
+            onClick={() => {
+              handleClose();
+              navigate(`/jobs/${job.id}`);
+            }}
+          >
+            Xem trang riêng
+          </Button>
+        </div>
+
+        {/* Nội dung tin */}
+        <section className="job-modal__section">
+          <h3 className="display">Mô tả công việc</h3>
+          <div className="job-modal__text">{job.description}</div>
+        </section>
+
         {job.requirements && (
-          <div style={{ marginBottom: 20 }}>
-            <Title level={5} style={{ color: '#1e3a8a', borderLeft: '4px solid #2563eb', paddingLeft: 10 }}>
-              Yêu cầu ứng viên
-            </Title>
-            <div style={{ whiteSpace: 'pre-line', color: '#334155', lineHeight: 1.8, fontSize: 14 }}>
-              {job.requirements}
-            </div>
-          </div>
+          <section className="job-modal__section">
+            <h3 className="display">Yêu cầu ứng viên</h3>
+            <div className="job-modal__text">{job.requirements}</div>
+          </section>
         )}
 
-        {/* Benefits */}
         {job.benefits && (
-          <div style={{ marginBottom: 24 }}>
-            <Title level={5} style={{ color: '#1e3a8a', borderLeft: '4px solid #2563eb', paddingLeft: 10 }}>
-              Quyền lợi được hưởng
-            </Title>
-            <div style={{ whiteSpace: 'pre-line', color: '#334155', lineHeight: 1.8, fontSize: 14 }}>
-              {job.benefits}
-            </div>
-          </div>
+          <section className="job-modal__section">
+            <h3 className="display">Quyền lợi được hưởng</h3>
+            <div className="job-modal__text">{job.benefits}</div>
+          </section>
         )}
-
-        <Divider />
 
         {/* Company Info */}
-        <div>
-          <Title level={5} style={{ color: '#0f172a', marginBottom: 12 }}>
-            Về công ty {job.company_name}
-          </Title>
-          <Row gutter={[16, 12]} style={{ fontSize: 14 }}>
+        <section className="job-modal__section job-modal__company-info">
+          <h3 className="display">Về {job.company_name}</h3>
+          <ul className="job-modal__contact">
             {job.company_address && (
-              <Col span={24}>
-                <EnvironmentOutlined style={{ color: '#2563eb', marginRight: 8 }} />
-                <strong>Địa chỉ:</strong> {job.company_address}
-              </Col>
+              <li><EnvironmentOutlined /> <span>{job.company_address}</span></li>
             )}
             {job.company_website && (
-              <Col xs={24} md={12}>
-                <GlobalOutlined style={{ color: '#2563eb', marginRight: 8 }} />
-                <strong>Website:</strong>{' '}
-                <a href={job.company_website} target="_blank" rel="noreferrer" style={{ color: '#2563eb' }}>
+              <li>
+                <GlobalOutlined />{' '}
+                <a href={job.company_website} target="_blank" rel="noreferrer">
                   {job.company_website}
                 </a>
-              </Col>
+              </li>
             )}
             {job.company_phone && (
-              <Col xs={24} md={12}>
-                <PhoneOutlined style={{ color: '#2563eb', marginRight: 8 }} />
-                <strong>Điện thoại:</strong> {job.company_phone}
-              </Col>
+              <li><PhoneOutlined /> <span>{job.company_phone}</span></li>
             )}
-            {job.company_description && (
-              <Col span={24} style={{ marginTop: 8, color: '#64748b', lineHeight: 1.6 }}>
-                {job.company_description}
-              </Col>
-            )}
-          </Row>
-        </div>
+          </ul>
+          {job.company_description && (
+            <p className="job-modal__company-desc">{job.company_description}</p>
+          )}
+        </section>
       </Modal>
 
       {/* Apply Modal */}

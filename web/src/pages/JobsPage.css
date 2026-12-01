@@ -1,0 +1,63 @@
+.jobs-page__layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+/* ---------- Bộ lọc ---------- */
+.jobs-page__filters {
+  position: sticky;
+  top: 88px;
+}
+.jobs-page__filters-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 4px;
+}
+.jobs-page__filters-head .panel__title { margin-bottom: 0; }
+.jobs-page__reset.ant-btn { padding: 0; height: auto; }
+
+.jobs-page__field { padding: 14px 0; border-top: 1px solid var(--line-soft); }
+.jobs-page__filters-head + .jobs-page__field { border-top: 0; }
+.jobs-page__field:last-child { padding-bottom: 0; }
+
+.jobs-page__label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.jobs-page__icon { color: var(--ink-3); }
+.jobs-page__select { width: 100%; }
+.jobs-page__radios.ant-radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.jobs-page__radios .ant-radio-wrapper { color: var(--ink-2); }
+
+/* ---------- Kết quả ---------- */
+.jobs-page__toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.jobs-page__count { font-size: 14.5px; color: var(--ink-2); }
+.jobs-page__count strong { color: var(--ink); font-weight: 700; }
+
+.jobs-page__pagination {
+  display: flex;
+  justify-content: center;
+  margin-top: 24px;
+}
+
+@media (max-width: 900px) {
+  .jobs-page__layout { grid-template-columns: minmax(0, 1fr); }
+  .jobs-page__filters { position: static; }
+}

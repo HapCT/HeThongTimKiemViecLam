@@ -1,9 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
-  Card,
   Table,
-  Tag,
   Button,
   Select,
   Typography,
@@ -28,8 +26,13 @@ import { downloadCVAsPDF } from '../utils/cvExporter';
 import { useAuth } from '../context/AuthContext';
 import { fetchProtectedCvBlobUrl, openProtectedCvInNewTab } from '../api/fileHelper';
 import { getNextStatuses, canScheduleInterview } from '../utils/applicationStatus';
+import { statusText } from '../utils/statusLabels';
+import PageHeader from '../components/ui/PageHeader';
+import StatusTag from '../components/ui/StatusTag';
+import EmptyState from '../components/ui/EmptyState';
+import './CompanyApplicantsPage.css';
 
-const { Title, Text } = Typography;
+const { Text } = Typography;
 const { TextArea } = Input;
 const { Option } = Select;
 
@@ -175,14 +178,6 @@ export default function CompanyApplicantsPage() {
     setCvModalOpen(true);
   };
 
-  const statusConfig = {
-    submitted: { color: 'gold', text: 'Chờ duyệt' },
-    viewed: { color: 'blue', text: 'Đã xem' },
-    interview: { color: 'purple', text: 'Mời phỏng vấn' },
-    accepted: { color: 'green', text: 'Tiếp nhận' },
-    rejected: { color: 'red', text: 'Từ chối' }
-  };
-
   const statusOptionLabels = {
     viewed: 'Đã xem hồ sơ',
     interview: 'Mời phỏng vấn',
@@ -195,19 +190,19 @@ export default function CompanyApplicantsPage() {
       title: 'Ứng viên',
       key: 'candidate',
       render: (_, record) => (
-        <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+        <div className="capp__candidate">
           <Avatar
-            size={42}
+            size={40}
             src={record.candidate_avatar}
             icon={<UserOutlined />}
-            style={{ background: '#2563eb' }}
+            className="capp__avatar"
           />
-          <div>
-            <div style={{ fontWeight: 700, color: '#0f172a' }}>{record.candidate_name}</div>
-            <div style={{ fontSize: 12, color: '#64748b' }}>
-              {record.university} {record.gpa ? `• GPA: ${record.gpa}` : ''}
+          <div className="capp__candidate-text">
+            <div className="capp__name">{record.candidate_name}</div>
+            <div className="capp__meta">
+              {record.university} {record.gpa ? `· GPA ${record.gpa}` : ''}
             </div>
-            <div style={{ fontSize: 12, color: '#94a3b8' }}>{record.candidate_email}</div>
+            <div className="capp__meta capp__meta--soft">{record.candidate_email}</div>
           </div>
         </div>
       )
@@ -216,7 +211,7 @@ export default function CompanyApplicantsPage() {
       title: 'Vị trí ứng tuyển',
       dataIndex: 'job_title',
       key: 'job_title',
-      render: (t) => <strong style={{ color: '#0f172a' }}>{t}</strong>
+      render: (t) => <span className="capp__job">{t}</span>
     },
     {
       title: 'Hồ sơ CV',
@@ -226,7 +221,7 @@ export default function CompanyApplicantsPage() {
           type="link"
           icon={<FileTextOutlined />}
           onClick={() => openCvView(record)}
-          style={{ padding: 0, fontWeight: 600 }}
+          className="capp__cv-link"
         >
           {record.cv_title}
         </Button>
@@ -236,23 +231,19 @@ export default function CompanyApplicantsPage() {
       title: 'Ngày nộp',
       dataIndex: 'applied_at',
       key: 'applied_at',
-      render: (d) => new Date(d).toLocaleDateString('vi-VN')
+      render: (d) => <span className="capp__date">{new Date(d).toLocaleDateString('vi-VN')}</span>
     },
     {
       title: 'Trạng thái',
       dataIndex: 'status',
       key: 'status',
-      render: (status) => (
-        <Tag color={statusConfig[status]?.color || 'blue'} style={{ borderRadius: 6, fontWeight: 700 }}>
-          {statusConfig[status]?.text || status}
-        </Tag>
-      )
+      render: (status) => <StatusTag kind="application" status={status} />
     },
     {
       title: 'Thao tác',
       key: 'actions',
       render: (_, record) => (
-        <Space size={8}>
+        <Space size={6}>
           <Button
             size="small"
             disabled={getNextStatuses(record.status).length === 0}
@@ -268,7 +259,6 @@ export default function CompanyApplicantsPage() {
             disabled={!canScheduleInterview(record.status)}
             title={!canScheduleInterview(record.status) ? 'Hồ sơ đã có kết quả cuối cùng' : undefined}
             onClick={() => openInterviewModal(record)}
-            style={canScheduleInterview(record.status) ? { background: '#7c3aed', borderColor: '#7c3aed' } : undefined}
           >
             Hẹn PV
           </Button>
@@ -306,81 +296,82 @@ export default function CompanyApplicantsPage() {
   };
 
   return (
-    <div style={{ background: '#f8fafc', minHeight: '85vh', padding: '36px 0 60px' }}>
+    <div className="capp">
       <div className="app-container">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 28, flexWrap: 'wrap', gap: 16 }}>
-          <div>
-            <Title level={2} style={{ margin: 0, color: '#0f172a', fontWeight: 800 }}>
-              Quản lý hồ sơ ứng viên
-            </Title>
-            <Text type="secondary">
-              Xem xét hồ sơ, tiếp nhận sinh viên và xếp lịch phỏng vấn
-            </Text>
-          </div>
-
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
-            <Button
-              icon={<FileExcelOutlined />}
-              onClick={handleExportExcel}
-              style={{ color: '#059669', borderColor: '#059669', fontWeight: 600, height: 38, borderRadius: 8 }}
-            >
+        <PageHeader
+          title="Hồ sơ ứng viên"
+          description="Xem hồ sơ, cập nhật kết quả và xếp lịch phỏng vấn cho sinh viên đã ứng tuyển."
+          actions={
+            <Button icon={<FileExcelOutlined />} onClick={handleExportExcel}>
               Xuất Excel danh sách
             </Button>
+          }
+        />
 
-            <Select
-              placeholder="Lọc theo tin tuyển dụng"
-              value={selectedJobId || undefined}
-              onChange={setSelectedJobId}
-              allowClear
-              style={{ width: 220 }}
-            >
-              {jobs.map((j) => (
-                <Option key={j.id} value={j.id}>{j.title}</Option>
-              ))}
-            </Select>
+        <div className="capp__filters">
+          <Select
+            placeholder="Lọc theo tin tuyển dụng"
+            value={selectedJobId || undefined}
+            onChange={setSelectedJobId}
+            allowClear
+            className="capp__filter capp__filter--job"
+          >
+            {jobs.map((j) => (
+              <Option key={j.id} value={j.id}>{j.title}</Option>
+            ))}
+          </Select>
 
-            <Select
-              value={selectedStatus}
-              onChange={setSelectedStatus}
-              style={{ width: 160 }}
-            >
-              <Option value="all">Tất cả trạng thái</Option>
-              <Option value="submitted">Chờ duyệt</Option>
-              <Option value="viewed">Đã xem</Option>
-              <Option value="interview">Mời phỏng vấn</Option>
-              <Option value="accepted">Đã tiếp nhận</Option>
-              <Option value="rejected">Từ chối</Option>
-            </Select>
-          </div>
+          <Select
+            value={selectedStatus}
+            onChange={setSelectedStatus}
+            className="capp__filter capp__filter--status"
+          >
+            <Option value="all">Tất cả trạng thái</Option>
+            <Option value="submitted">{statusText('application', 'submitted')}</Option>
+            <Option value="viewed">{statusText('application', 'viewed')}</Option>
+            <Option value="interview">{statusText('application', 'interview')}</Option>
+            <Option value="accepted">{statusText('application', 'accepted')}</Option>
+            <Option value="rejected">{statusText('application', 'rejected')}</Option>
+          </Select>
         </div>
 
-        <Card
-          style={{ borderRadius: 16, border: '1px solid #e2e8f0' }}
-          bodyStyle={{ padding: 20 }}
-        >
+        <section className="panel capp__panel">
           <Table
             columns={columns}
             dataSource={applicants}
             rowKey="id"
             loading={loading}
+            size="middle"
             pagination={{ pageSize: 8 }}
-            scroll={{ x: true }}
+            scroll={{ x: 'max-content' }}
+            locale={{
+              emptyText: (
+                <EmptyState
+                  title="Chưa có hồ sơ nào"
+                  description={
+                    selectedJobId || selectedStatus !== 'all'
+                      ? 'Không có hồ sơ khớp bộ lọc. Bỏ bớt bộ lọc để xem tất cả hồ sơ.'
+                      : 'Khi sinh viên ứng tuyển vào tin của bạn, hồ sơ sẽ hiện ở đây.'
+                  }
+                />
+              )
+            }}
           />
-        </Card>
+        </section>
       </div>
 
       {/* Status Update Modal */}
       <Modal
         open={statusModalOpen}
-        title="Cập nhật trạng thái duyệt hồ sơ"
+        title="Cập nhật trạng thái hồ sơ"
         onCancel={() => setStatusModalOpen(false)}
         footer={null}
       >
-        <Form form={statusForm} layout="vertical" onFinish={handleUpdateStatus} style={{ marginTop: 16 }}>
+        <Form form={statusForm} layout="vertical" onFinish={handleUpdateStatus} className="capp__form">
           {selectedApp && (
-            <div style={{ marginBottom: 12 }}>
+            <div className="capp__current-status">
               <Text type="secondary">Trạng thái hiện tại: </Text>
-              <Tag color={statusConfig[selectedApp.status]?.color}>{statusConfig[selectedApp.status]?.text || selectedApp.status}</Tag>
+              <StatusTag kind="application" status={selectedApp.status} />
             </div>
           )}
           <Form.Item
@@ -399,9 +390,9 @@ export default function CompanyApplicantsPage() {
             <TextArea rows={4} placeholder="Nhập nhận xét hoặc thông tin bổ sung cho ứng viên..." />
           </Form.Item>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 20 }}>
-            <Button onClick={() => setStatusModalOpen(false)}>Hủy</Button>
-            <Button type="primary" htmlType="submit" style={{ background: '#2563eb' }}>
+          <div className="capp__form-actions">
+            <Button onClick={() => setStatusModalOpen(false)}>Huỷ</Button>
+            <Button type="primary" htmlType="submit">
               Lưu trạng thái
             </Button>
           </div>
@@ -411,26 +402,26 @@ export default function CompanyApplicantsPage() {
       {/* Schedule Interview Modal */}
       <Modal
         open={interviewModalOpen}
-        title={<span style={{ fontWeight: 700, fontSize: 16 }}>Xếp lịch phỏng vấn cho ứng viên</span>}
+        title="Xếp lịch phỏng vấn"
         onCancel={() => setInterviewModalOpen(false)}
         footer={null}
         width={560}
       >
-        <Form form={interviewForm} layout="vertical" onFinish={handleScheduleInterview} style={{ marginTop: 16 }}>
-          <div style={{ background: '#f8fafc', padding: 12, borderRadius: 8, marginBottom: 16 }}>
-            <div><strong>Ứng viên:</strong> {selectedApp?.candidate_name}</div>
-            <div><strong>Vị trí:</strong> {selectedApp?.job_title}</div>
+        <Form form={interviewForm} layout="vertical" onFinish={handleScheduleInterview} className="capp__form">
+          <div className="capp__summary">
+            <div><span className="capp__summary-label">Ứng viên</span> {selectedApp?.candidate_name}</div>
+            <div><span className="capp__summary-label">Vị trí</span> {selectedApp?.job_title}</div>
           </div>
 
           <Form.Item
             name="scheduled_at"
-            label={<span style={{ fontWeight: 600 }}>Thời gian phỏng vấn</span>}
+            label="Thời gian phỏng vấn"
             rules={[{ required: true, message: 'Vui lòng chọn thời gian' }]}
           >
-            <DatePicker showTime format="DD/MM/YYYY HH:mm" style={{ width: '100%' }} size="large" />
+            <DatePicker showTime format="DD/MM/YYYY HH:mm" className="capp__full" size="large" />
           </Form.Item>
 
-          <Form.Item name="format" label={<span style={{ fontWeight: 600 }}>Hình thức phỏng vấn</span>}>
+          <Form.Item name="format" label="Hình thức phỏng vấn">
             <Radio.Group
               onChange={(e) => {
                 const isOff = e.target.value === 'offline';
@@ -450,31 +441,31 @@ export default function CompanyApplicantsPage() {
           {interviewFormat === 'online' ? (
             <Form.Item
               name="location"
-              label={<span style={{ fontWeight: 600 }}>Đường dẫn cuộc họp trực tuyến (Google Meet / Zoom)</span>}
+              label="Đường dẫn cuộc họp trực tuyến (Google Meet / Zoom)"
               rules={[{ required: true, message: 'Vui lòng cung cấp link họp trực tuyến' }]}
               extra="Link phòng họp online gửi tới sinh viên."
             >
-              <Input placeholder="https://meet.google.com/abc-defg-hij" size="large" style={{ borderRadius: 8 }} />
+              <Input placeholder="https://meet.google.com/abc-defg-hij" size="large" />
             </Form.Item>
           ) : (
             <Form.Item
               name="location"
-              label={<span style={{ fontWeight: 600 }}>Địa chỉ phỏng vấn trực tiếp</span>}
+              label="Địa chỉ phỏng vấn trực tiếp"
               rules={[{ required: true, message: 'Vui lòng cung cấp địa chỉ trụ sở phỏng vấn' }]}
               extra="Đã tự động điền địa chỉ trụ sở công ty. Bạn có thể bổ sung số phòng họp cụ thể."
             >
-              <Input placeholder="Tòa nhà FPT Cầu Giấy, Phố Duy Tân, Cầu Giấy, Hà Nội (Phòng họp 302)" size="large" style={{ borderRadius: 8 }} />
+              <Input placeholder="Tòa nhà FPT Cầu Giấy, Phố Duy Tân, Cầu Giấy, Hà Nội (Phòng họp 302)" size="large" />
             </Form.Item>
           )}
 
-          <Form.Item name="note" label={<span style={{ fontWeight: 600 }}>Ghi chú chuẩn bị cho ứng viên</span>}>
+          <Form.Item name="note" label="Ghi chú chuẩn bị cho ứng viên">
             <TextArea rows={3} placeholder="Mang theo CV in, bản trình bày đồ án, bảng điểm..." />
           </Form.Item>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 20 }}>
-            <Button onClick={() => setInterviewModalOpen(false)}>Hủy</Button>
-            <Button type="primary" htmlType="submit" loading={scheduling} style={{ background: '#7c3aed', borderColor: '#7c3aed' }}>
-              Xác nhận và gửi lịch
+          <div className="capp__form-actions">
+            <Button onClick={() => setInterviewModalOpen(false)}>Huỷ</Button>
+            <Button type="primary" htmlType="submit" loading={scheduling}>
+              Gửi lịch phỏng vấn
             </Button>
           </div>
         </Form>
@@ -484,11 +475,10 @@ export default function CompanyApplicantsPage() {
       <Modal
         open={cvModalOpen}
         title={
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingRight: 24 }}>
-            <span>Hồ sơ CV của ứng viên (Chuẩn TopCV)</span>
+          <div className="capp__cv-modal-head">
+            <span>Hồ sơ CV của ứng viên</span>
             {viewingCv && (
               <Button
-                type="primary"
                 onClick={() =>
                   downloadCVAsPDF(viewingCv, {
                     fullName: viewingCv.candidate_name,
@@ -500,7 +490,6 @@ export default function CompanyApplicantsPage() {
                     cover_letter: viewingCv.cover_letter
                   })
                 }
-                style={{ background: '#059669', borderColor: '#059669', fontWeight: 700, borderRadius: 8 }}
               >
                 Tải CV (PDF)
               </Button>
@@ -517,7 +506,6 @@ export default function CompanyApplicantsPage() {
               key="open-pdf"
               type="primary"
               onClick={() => openProtectedCvInNewTab(viewingCv.cv_file_url).catch((err) => message.error(err.message))}
-              style={{ background: '#059669', borderColor: '#059669', fontWeight: 700, borderRadius: 8 }}
             >
               Mở tệp PDF gốc của ứng viên
             </Button>
@@ -536,22 +524,19 @@ export default function CompanyApplicantsPage() {
                   cover_letter: viewingCv.cover_letter
                 })
               }
-              style={{ background: '#059669', borderColor: '#059669', fontWeight: 700, borderRadius: 8 }}
             >
-              Tải CV về máy (PDF Chuẩn TopCV)
+              Tải CV về máy (PDF)
             </Button>
           )
         ]}
         width={750}
       >
         {viewingCv && (
-          <div style={{ padding: '10px 0' }}>
-            <div style={{ borderBottom: '2px solid #2563eb', paddingBottom: 16, marginBottom: 16 }}>
-              <Title level={4} style={{ margin: 0, color: '#1e3a8a' }}>
-                {viewingCv.candidate_name}
-              </Title>
-              <div style={{ color: '#2563eb', fontWeight: 600 }}>{viewingCv.cv_title}</div>
-              <div style={{ display: 'flex', gap: 20, fontSize: 13, color: '#64748b', marginTop: 8 }}>
+          <div className="capp__cv">
+            <div className="capp__cv-head">
+              <h3 className="capp__cv-name display">{viewingCv.candidate_name}</h3>
+              <div className="capp__cv-title">{viewingCv.cv_title}</div>
+              <div className="capp__cv-contact">
                 <span>Email: <b>{viewingCv.candidate_email}</b></span>
                 <span>SĐT: <b>{viewingCv.candidate_phone}</b></span>
                 <span>Trường: <b>{viewingCv.university}</b> (GPA: {viewingCv.gpa})</span>
@@ -559,22 +544,19 @@ export default function CompanyApplicantsPage() {
             </div>
 
             {viewingCv.cover_letter && (
-              <div style={{ marginBottom: 16, background: '#f8fafc', padding: 14, borderRadius: 8 }}>
-                <strong>Thư giới thiệu / Lời nhắn:</strong>
-                <p style={{ marginTop: 6, whiteSpace: 'pre-line', color: '#334155' }}>
-                  {viewingCv.cover_letter}
-                </p>
+              <div className="capp__cv-letter">
+                <strong>Thư giới thiệu / Lời nhắn</strong>
+                <p>{viewingCv.cover_letter}</p>
               </div>
             )}
 
             {viewingCv.cv_file_url ? (
-              <div style={{ marginTop: 14 }}>
+              <div className="capp__cv-file">
                 <iframe
                   src={cvBlobUrl || ''}
                   title="PDF Preview"
                   width="100%"
                   height="500px"
-                  style={{ border: '1px solid #e2e8f0', borderRadius: 8 }}
                 />
               </div>
             ) : (
@@ -587,18 +569,18 @@ export default function CompanyApplicantsPage() {
                 return (
                   <div>
                     {parsed.objective && (
-                      <div style={{ marginBottom: 14 }}>
-                        <strong style={{ color: '#1e3a8a' }}>MỤC TIÊU NGHỀ NGHIỆP:</strong>
-                        <p style={{ marginTop: 4, color: '#475569' }}>{parsed.objective}</p>
+                      <div className="capp__cv-section">
+                        <h4 className="capp__cv-section-title">Mục tiêu nghề nghiệp</h4>
+                        <p>{parsed.objective}</p>
                       </div>
                     )}
 
                     {parsed.skills && (
-                      <div style={{ marginBottom: 14 }}>
-                        <strong style={{ color: '#1e3a8a' }}>KỸ NĂNG:</strong>
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
+                      <div className="capp__cv-section">
+                        <h4 className="capp__cv-section-title">Kỹ năng</h4>
+                        <div className="capp__skills">
                           {parsed.skills.map((s, i) => (
-                            <Tag key={i} color="blue">{s}</Tag>
+                            <span key={i} className="capp__skill">{s}</span>
                           ))}
                         </div>
                       </div>

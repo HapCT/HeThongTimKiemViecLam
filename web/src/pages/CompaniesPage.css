@@ -1,0 +1,75 @@
+.companies-page__search { width: 280px; max-width: 100%; }
+.companies-page__icon { color: var(--ink-3); }
+
+.companies-page__grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.companies-page__card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  color: var(--ink);
+}
+
+.companies-page__head { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; }
+.companies-page__titles { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.companies-page__name {
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.companies-page__card:hover .companies-page__name { color: var(--pine); }
+.companies-page__industry { font-size: 13px; color: var(--ink-3); }
+
+.companies-page__desc {
+  margin-bottom: 14px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--ink-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.companies-page__foot {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+  font-size: 13px;
+}
+.companies-page__place {
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.companies-page__jobs {
+  flex-shrink: 0;
+  font-weight: 600;
+  color: var(--pine-dark);
+}
+.companies-page__jobs.is-empty { font-weight: 400; color: var(--ink-3); }
+
+@media (max-width: 600px) {
+  .companies-page__grid { grid-template-columns: minmax(0, 1fr); }
+  .companies-page__search { width: 100%; }
+  .companies-page .page-header__actions { width: 100%; }
+}

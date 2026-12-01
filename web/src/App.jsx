@@ -8,6 +8,7 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ChatbotWidget from './components/ChatbotWidget';
 import ProtectedRoute from './components/ProtectedRoute';
+import DashboardLayout from './layouts/DashboardLayout';
 
 // Lazy load pages for optimized bundle splitting
 const HomePage = lazy(() => import('./pages/HomePage'));
@@ -134,73 +135,33 @@ export default function App() {
                     }
                   />
 
-                  {/* Company Protected Routes */}
+                  {/* Doanh nghiệp: chung một khung dashboard, kiểm quyền một lần ở route cha */}
                   <Route
-                    path="/company/dashboard"
                     element={
                       <ProtectedRoute allowedRoles={['company']}>
-                        <CompanyDashboardPage />
+                        <DashboardLayout area="company" />
                       </ProtectedRoute>
                     }
-                  />
-                  <Route
-                    path="/company/applicants"
-                    element={
-                      <ProtectedRoute allowedRoles={['company']}>
-                        <CompanyApplicantsPage />
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route
-                    path="/company/candidates"
-                    element={
-                      <ProtectedRoute allowedRoles={['company']}>
-                        <CompanyCandidateSearchPage />
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route
-                    path="/company/interviews"
-                    element={
-                      <ProtectedRoute allowedRoles={['company']}>
-                        <CompanyInterviewsPage />
-                      </ProtectedRoute>
-                    }
-                  />
+                  >
+                    <Route path="/company/dashboard" element={<CompanyDashboardPage />} />
+                    <Route path="/company/applicants" element={<CompanyApplicantsPage />} />
+                    <Route path="/company/candidates" element={<CompanyCandidateSearchPage />} />
+                    <Route path="/company/interviews" element={<CompanyInterviewsPage />} />
+                  </Route>
 
-                  {/* Admin Protected Routes */}
+                  {/* Quản trị */}
                   <Route
-                    path="/admin/dashboard"
                     element={
                       <ProtectedRoute allowedRoles={['admin']}>
-                        <AdminDashboardPage />
+                        <DashboardLayout area="admin" />
                       </ProtectedRoute>
                     }
-                  />
-                  <Route
-                    path="/admin/jobs"
-                    element={
-                      <ProtectedRoute allowedRoles={['admin']}>
-                        <AdminJobApprovalPage />
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route
-                    path="/admin/users"
-                    element={
-                      <ProtectedRoute allowedRoles={['admin']}>
-                        <AdminUsersPage />
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route
-                    path="/admin/categories"
-                    element={
-                      <ProtectedRoute allowedRoles={['admin']}>
-                        <AdminCategoriesPage />
-                      </ProtectedRoute>
-                    }
-                  />
+                  >
+                    <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
+                    <Route path="/admin/jobs" element={<AdminJobApprovalPage />} />
+                    <Route path="/admin/users" element={<AdminUsersPage />} />
+                    <Route path="/admin/categories" element={<AdminCategoriesPage />} />
+                  </Route>
 
                   {/* Real 404 Fallback */}
                   <Route path="*" element={<NotFoundPage />} />

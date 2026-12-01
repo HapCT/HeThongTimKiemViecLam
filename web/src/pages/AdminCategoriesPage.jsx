@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Card,
   Table,
   Button,
   Input,
@@ -8,14 +7,13 @@ import {
   Form,
   Space,
   Popconfirm,
-  Typography,
-  message,
-  Tag
+  message
 } from 'antd';
 import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import api from '../api/client';
-
-const { Title, Text } = Typography;
+import PageHeader from '../components/ui/PageHeader';
+import EmptyState from '../components/ui/EmptyState';
+import './AdminCategoriesPage.css';
 
 export default function AdminCategoriesPage() {
   const [categories, setCategories] = useState([]);
@@ -77,7 +75,7 @@ export default function AdminCategoriesPage() {
   const handleDelete = async (id) => {
     try {
       await api.delete(`/categories/${id}`);
-      message.success('Đã xóa ngành nghề');
+      message.success('Đã xoá ngành nghề');
       fetchCategories();
     } catch (err) {
       message.error(err.message);
@@ -86,38 +84,45 @@ export default function AdminCategoriesPage() {
 
   const columns = [
     {
-      title: 'Mã ID',
+      title: 'Mã',
       dataIndex: 'id',
       key: 'id',
-      width: 80
+      width: 72,
+      render: (id) => <span className="acat__id">{id}</span>
     },
     {
-      title: 'Tên ngành nghề / Danh mục',
+      title: 'Tên ngành nghề',
       dataIndex: 'name',
       key: 'name',
-      render: (text) => <strong>{text}</strong>
+      render: (text) => <span className="acat__name">{text}</span>
     },
     {
-      title: 'Số lượng tin tuyển dụng đang mở',
+      title: 'Tin đang mở',
       dataIndex: 'job_count',
       key: 'job_count',
-      render: (count) => <Tag color="blue">{count || 0} tin tuyển dụng</Tag>
+      render: (count) => <span className="acat__count">{count || 0} tin</span>
     },
     {
       title: 'Thao tác',
       key: 'actions',
-      width: 140,
+      width: 120,
       render: (_, record) => (
-        <Space>
-          <Button size="small" icon={<EditOutlined />} onClick={() => openEditModal(record)} />
+        <Space size={6}>
+          <Button
+            size="small"
+            icon={<EditOutlined />}
+            onClick={() => openEditModal(record)}
+            aria-label="Sửa ngành nghề"
+          />
           <Popconfirm
-            title="Xóa ngành nghề này?"
+            title="Xoá ngành nghề này?"
             description="Các tin thuộc ngành này sẽ chuyển về Chưa phân loại."
             onConfirm={() => handleDelete(record.id)}
-            okText="Xóa"
-            cancelText="Hủy"
+            okText="Xoá ngành"
+            cancelText="Huỷ"
+            okButtonProps={{ danger: true }}
           >
-            <Button size="small" danger icon={<DeleteOutlined />} />
+            <Button size="small" danger icon={<DeleteOutlined />} aria-label="Xoá ngành nghề" />
           </Popconfirm>
         </Space>
       )
@@ -125,47 +130,51 @@ export default function AdminCategoriesPage() {
   ];
 
   return (
-    <div style={{ background: '#f8fafc', minHeight: '85vh', padding: '36px 0 60px' }}>
+    <div className="acat">
       <div className="app-container">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 28 }}>
-          <div>
-            <Title level={2} style={{ margin: 0, color: '#0f172a', fontWeight: 800 }}>
-              Quản lý danh mục ngành nghề
-            </Title>
-            <Text type="secondary">
-              Danh mục các lĩnh vực việc làm và thực tập trên hệ thống
-            </Text>
-          </div>
+        <PageHeader
+          title="Ngành nghề"
+          description="Danh mục lĩnh vực việc làm và thực tập dùng để phân loại tin tuyển dụng."
+          actions={
+            <Button type="primary" icon={<PlusOutlined />} onClick={openCreateModal}>
+              Thêm ngành nghề
+            </Button>
+          }
+        />
 
-          <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={openCreateModal}
-            style={{ borderRadius: 8, background: '#2563eb', fontWeight: 600 }}
-          >
-            Thêm ngành nghề mới
-          </Button>
-        </div>
-
-        <Card style={{ borderRadius: 16, border: '1px solid #e2e8f0' }} bodyStyle={{ padding: 20 }}>
+        <section className="panel acat__panel">
           <Table
             columns={columns}
             dataSource={categories}
             rowKey="id"
             loading={loading}
+            size="middle"
             pagination={false}
-            scroll={{ x: true }}
+            scroll={{ x: 'max-content' }}
+            locale={{
+              emptyText: (
+                <EmptyState
+                  title="Chưa có ngành nghề nào"
+                  description="Thêm ngành nghề để doanh nghiệp chọn khi đăng tin."
+                  action={
+                    <Button type="primary" icon={<PlusOutlined />} onClick={openCreateModal}>
+                      Thêm ngành nghề
+                    </Button>
+                  }
+                />
+              )
+            }}
           />
-        </Card>
+        </section>
       </div>
 
       <Modal
         open={modalOpen}
-        title={editingCategory ? 'Chỉnh sửa ngành nghề' : 'Thêm mới ngành nghề'}
+        title={editingCategory ? 'Sửa ngành nghề' : 'Thêm ngành nghề'}
         onCancel={() => setModalOpen(false)}
         footer={null}
       >
-        <Form form={form} layout="vertical" onFinish={handleFinish} style={{ marginTop: 16 }}>
+        <Form form={form} layout="vertical" onFinish={handleFinish} className="acat__form">
           <Form.Item
             name="name"
             label="Tên ngành nghề"
@@ -174,9 +183,9 @@ export default function AdminCategoriesPage() {
             <Input placeholder="VD: Trí tuệ nhân tạo (AI), An toàn thông tin..." />
           </Form.Item>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 20 }}>
-            <Button onClick={() => setModalOpen(false)}>Hủy</Button>
-            <Button type="primary" htmlType="submit" loading={submitting} style={{ background: '#2563eb' }}>
+          <div className="acat__form-actions">
+            <Button onClick={() => setModalOpen(false)}>Huỷ</Button>
+            <Button type="primary" htmlType="submit" loading={submitting}>
               {editingCategory ? 'Lưu thay đổi' : 'Thêm ngành nghề'}
             </Button>
           </div>

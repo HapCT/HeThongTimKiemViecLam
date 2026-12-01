@@ -1,0 +1,15 @@
+.saved-jobs__count {
+  font-size: 14px;
+  color: var(--ink-3);
+  margin-bottom: 12px;
+}
+
+.saved-jobs__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 16px;
+}
+
+@media (max-width: 960px) {
+  .saved-jobs__grid { grid-template-columns: minmax(0, 1fr); }
+}

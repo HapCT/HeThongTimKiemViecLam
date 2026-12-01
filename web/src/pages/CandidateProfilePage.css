@@ -1,0 +1,77 @@
+.profile-page__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+/* ---------- Tóm tắt ---------- */
+.profile-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  position: sticky;
+  top: 92px;
+}
+.profile-summary__avatar.ant-avatar {
+  background: var(--pine-tint);
+  color: var(--pine-dark);
+  border: 1px solid var(--line);
+}
+.profile-summary__name {
+  margin-top: 6px;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.profile-summary__major { font-size: 14px; color: var(--ink-2); }
+
+.profile-summary__facts {
+  list-style: none;
+  width: 100%;
+  margin-top: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+.profile-summary__facts li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+}
+.profile-summary__facts .anticon { margin-top: 3px; color: var(--ink-3); }
+.profile-summary__facts span { min-width: 0; overflow-wrap: anywhere; }
+.profile-summary__facts strong { color: var(--ink); }
+
+/* ---------- Biểu mẫu ---------- */
+.profile-form { padding: 24px; }
+.profile-form__section {
+  margin-top: 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line-soft);
+}
+.profile-form__full { width: 100%; }
+.profile-form__footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+@media (max-width: 860px) {
+  .profile-page__grid { grid-template-columns: minmax(0, 1fr); }
+  .profile-summary { position: static; }
+}
+
+@media (max-width: 600px) {
+  .profile-form { padding: 16px; }
+  .profile-form__footer .ant-btn { width: 100%; }
+}

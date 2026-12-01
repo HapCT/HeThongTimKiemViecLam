@@ -1,10 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Card,
   Table,
-  Tag,
   Button,
-  Typography,
   Space,
   Modal,
   Input,
@@ -18,8 +15,11 @@ import {
 } from '@ant-design/icons';
 import api from '../api/client';
 import JobDetailModal from '../components/JobDetailModal';
+import PageHeader from '../components/ui/PageHeader';
+import StatusTag from '../components/ui/StatusTag';
+import EmptyState from '../components/ui/EmptyState';
+import './AdminJobApprovalPage.css';
 
-const { Title, Text } = Typography;
 const { TextArea } = Input;
 
 export default function AdminJobApprovalPage() {
@@ -85,14 +85,14 @@ export default function AdminJobApprovalPage() {
 
   const columns = [
     {
-      title: 'Tiêu đề tin tuyển dụng',
+      title: 'Tin tuyển dụng',
       key: 'title',
       render: (_, record) => (
-        <div>
-          <div style={{ fontWeight: 700, color: '#0f172a', fontSize: 14 }}>{record.title}</div>
-          <div style={{ fontSize: 12, color: '#2563eb', fontWeight: 600 }}>{record.company_name}</div>
-          <div style={{ fontSize: 12, color: '#64748b' }}>
-            {record.category_name} • {record.location}
+        <div className="ajob__job">
+          <div className="ajob__title">{record.title}</div>
+          <div className="ajob__company">{record.company_name}</div>
+          <div className="ajob__meta">
+            {record.category_name} · {record.location}
           </div>
         </div>
       )
@@ -101,38 +101,30 @@ export default function AdminJobApprovalPage() {
       title: 'Mức lương',
       key: 'salary',
       render: (_, record) => {
-        if (record.salary_negotiable) return 'Thỏa thuận';
-        if (record.salary_min && record.salary_max) {
-          return `${record.salary_min / 1000000} - ${record.salary_max / 1000000} tr`;
+        let text = 'Thoả thuận';
+        if (!record.salary_negotiable && record.salary_min && record.salary_max) {
+          text = `${record.salary_min / 1000000} - ${record.salary_max / 1000000} tr`;
         }
-        return 'Thỏa thuận';
+        return <span className="ajob__nowrap">{text}</span>;
       }
     },
     {
       title: 'Ngày gửi duyệt',
       dataIndex: 'created_at',
       key: 'created_at',
-      render: (d) => new Date(d).toLocaleDateString('vi-VN')
+      render: (d) => <span className="ajob__date">{new Date(d).toLocaleDateString('vi-VN')}</span>
     },
     {
       title: 'Trạng thái',
       dataIndex: 'status',
       key: 'status',
-      render: (status) => {
-        const conf = {
-          pending: { color: 'gold', text: 'Chờ duyệt' },
-          approved: { color: 'green', text: 'Đã duyệt' },
-          rejected: { color: 'red', text: 'Đã từ chối' },
-          closed: { color: 'default', text: 'Đã đóng' }
-        };
-        return <Tag color={conf[status]?.color || 'blue'}>{conf[status]?.text || status}</Tag>;
-      }
+      render: (status) => <StatusTag kind="job" status={status} />
     },
     {
-      title: 'Thao tác kiểm duyệt',
+      title: 'Kiểm duyệt',
       key: 'actions',
       render: (_, record) => (
-        <Space size={8}>
+        <Space size={6}>
           <Button
             size="small"
             icon={<EyeOutlined />}
@@ -151,7 +143,6 @@ export default function AdminJobApprovalPage() {
                 type="primary"
                 icon={<CheckOutlined />}
                 onClick={() => handleApprove(record)}
-                style={{ background: '#059669', borderColor: '#059669' }}
               >
                 Duyệt
               </Button>
@@ -173,26 +164,41 @@ export default function AdminJobApprovalPage() {
     }
   ];
 
-  return (
-    <div style={{ background: '#f8fafc', minHeight: '85vh', padding: '36px 0 60px' }}>
-      <div className="app-container">
-        <div style={{ marginBottom: 28 }}>
-          <Title level={2} style={{ margin: 0, color: '#0f172a', fontWeight: 800 }}>
-            Kiểm duyệt tin tuyển dụng
-          </Title>
-          <Text type="secondary">
-            Đảm bảo các tin tuyển dụng đúng định hướng thực tập, minh bạch và an toàn cho sinh viên
-          </Text>
-        </div>
+  const emptyCopy = {
+    pending: {
+      title: 'Không còn tin nào chờ duyệt',
+      description: 'Tin doanh nghiệp mới gửi sẽ hiện ở đây.'
+    },
+    approved: {
+      title: 'Chưa có tin nào được duyệt',
+      description: 'Duyệt tin ở thẻ "Chờ duyệt" để tin hiện lên trang việc làm.'
+    },
+    rejected: {
+      title: 'Chưa từ chối tin nào',
+      description: 'Tin bị từ chối kèm lý do sẽ hiện ở đây.'
+    },
+    all: {
+      title: 'Chưa có tin tuyển dụng nào',
+      description: 'Khi doanh nghiệp đăng tin, tin sẽ hiện ở đây để kiểm duyệt.'
+    }
+  }[statusFilter] || { title: 'Không có tin nào' };
 
-        <Card style={{ borderRadius: 16, border: '1px solid #e2e8f0' }} bodyStyle={{ padding: 20 }}>
+  return (
+    <div className="ajob">
+      <div className="app-container">
+        <PageHeader
+          title="Kiểm duyệt tin tuyển dụng"
+          description="Đảm bảo tin tuyển dụng đúng định hướng thực tập, minh bạch và an toàn cho sinh viên."
+        />
+
+        <section className="panel ajob__panel">
           <Tabs
             activeKey={statusFilter}
             onChange={setStatusFilter}
             items={[
-              { key: 'pending', label: 'Tin đang chờ duyệt' },
-              { key: 'approved', label: 'Tin đã phê duyệt' },
-              { key: 'rejected', label: 'Tin đã từ chối' },
+              { key: 'pending', label: 'Chờ duyệt' },
+              { key: 'approved', label: 'Đã duyệt' },
+              { key: 'rejected', label: 'Đã từ chối' },
               { key: 'all', label: 'Tất cả tin' }
             ]}
           />
@@ -202,10 +208,12 @@ export default function AdminJobApprovalPage() {
             dataSource={jobs}
             rowKey="id"
             loading={loading}
+            size="middle"
             pagination={{ pageSize: 8 }}
-            scroll={{ x: true }}
+            scroll={{ x: 'max-content' }}
+            locale={{ emptyText: <EmptyState title={emptyCopy.title} description={emptyCopy.description} /> }}
           />
-        </Card>
+        </section>
       </div>
 
       {/* Reject Reason Modal */}
@@ -215,14 +223,18 @@ export default function AdminJobApprovalPage() {
         onCancel={() => setRejectModalOpen(false)}
         onOk={handleRejectConfirm}
         confirmLoading={reviewing}
-        okText="Xác nhận từ chối"
+        okText="Từ chối tin"
+        cancelText="Huỷ"
         okButtonProps={{ danger: true }}
       >
-        <div style={{ marginBottom: 12 }}>
+        <p className="ajob__reject-target">
           Bạn đang từ chối tin: <strong>{selectedJob?.title}</strong>
-        </div>
-        <div style={{ marginBottom: 6, fontWeight: 600 }}>Nhập lý do từ chối gửi tới Doanh nghiệp:</div>
+        </p>
+        <label className="ajob__reject-label" htmlFor="ajob-reject-reason">
+          Lý do từ chối gửi tới doanh nghiệp
+        </label>
         <TextArea
+          id="ajob-reject-reason"
           rows={4}
           value={rejectReason}
           onChange={(e) => setRejectReason(e.target.value)}

@@ -1,16 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import {
-  Row,
-  Col,
-  Card,
-  Tag,
-  Typography,
   Button,
   Breadcrumb,
-  Spin,
-  Empty,
-  Divider,
+  Skeleton,
   message,
   Tooltip,
   Rate,
@@ -28,16 +21,15 @@ import {
   ArrowLeftOutlined,
   CheckCircleFilled,
   SafetyCertificateOutlined,
-  TeamOutlined,
-  AppstoreOutlined,
-  StarFilled,
   CommentOutlined
 } from '@ant-design/icons';
 import api from '../api/client';
 import JobCard from '../components/JobCard';
+import CompanyMark from '../components/ui/CompanyMark';
+import EmptyState from '../components/ui/EmptyState';
 import { useAuth } from '../context/AuthContext';
+import './CompanyDetailPage.css';
 
-const { Title, Text } = Typography;
 const { TextArea } = Input;
 
 export default function CompanyDetailPage() {
@@ -113,21 +105,27 @@ export default function CompanyDetailPage() {
 
   if (loading) {
     return (
-      <div style={{ background: '#f8fafc', minHeight: '85vh', padding: '100px 0', textAlign: 'center' }}>
-        <Spin size="large" />
-        <div style={{ marginTop: 16, color: '#64748b' }}>Đang tải thông tin doanh nghiệp...</div>
+      <div className="page company-detail">
+        <div className="app-container">
+          <Skeleton active paragraph={{ rows: 12 }} />
+        </div>
       </div>
     );
   }
 
   if (!company) {
     return (
-      <div style={{ background: '#f8fafc', minHeight: '85vh', padding: '80px 0' }}>
-        <div className="app-container" style={{ textAlign: 'center' }}>
-          <Empty description="Không tìm thấy doanh nghiệp này hoặc đã bị xóa." />
-          <Button type="primary" onClick={() => navigate('/companies')} style={{ marginTop: 20 }}>
-            Quay lại danh sách doanh nghiệp
-          </Button>
+      <div className="page company-detail">
+        <div className="app-container">
+          <EmptyState
+            title="Không tìm thấy doanh nghiệp này"
+            description="Doanh nghiệp có thể đã bị xoá hoặc đường dẫn không đúng."
+            action={
+              <Button type="primary" onClick={() => navigate('/companies')}>
+                Quay lại danh sách doanh nghiệp
+              </Button>
+            }
+          />
         </div>
       </div>
     );
@@ -136,277 +134,134 @@ export default function CompanyDetailPage() {
   const jobs = company.jobs || [];
 
   return (
-    <div style={{ background: '#f8fafc', minHeight: '85vh', padding: '24px 0 60px' }}>
+    <div className="page company-detail">
       <div className="app-container">
         {/* Breadcrumb & Navigation */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, flexWrap: 'wrap', gap: 12 }}>
+        <div className="company-detail__nav">
           <Breadcrumb
+            className="company-detail__crumbs"
             items={[
               { title: <Link to="/">Trang chủ</Link> },
               { title: <Link to="/companies">Doanh nghiệp</Link> },
-              { title: <span style={{ color: '#0f172a', fontWeight: 600 }}>{company.name}</span> }
+              { title: <span className="company-detail__crumb-current">{company.name}</span> }
             ]}
           />
           <Button
-            type="text"
+            type="link"
             icon={<ArrowLeftOutlined />}
             onClick={() => navigate('/companies')}
-            style={{ fontWeight: 600, color: '#2563eb' }}
+            className="company-detail__back"
           >
             Quay lại danh sách doanh nghiệp
           </Button>
         </div>
 
-        {/* Company Header Banner */}
-        <div
-          style={{
-            background: 'linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #2563eb 100%)',
-            borderRadius: 20,
-            padding: '36px 32px 32px',
-            color: '#ffffff',
-            marginBottom: 24,
-            boxShadow: '0 8px 24px rgba(15, 23, 42, 0.12)',
-            position: 'relative',
-            overflow: 'hidden'
-          }}
-        >
-          {/* Subtle background decoration */}
-          <div
-            style={{
-              position: 'absolute',
-              right: -40,
-              top: -40,
-              width: 220,
-              height: 220,
-              borderRadius: '50%',
-              background: 'rgba(255, 255, 255, 0.05)',
-              pointerEvents: 'none'
-            }}
-          />
-
-          <div style={{ display: 'flex', gap: 24, alignItems: 'center', flexWrap: 'wrap', position: 'relative', zIndex: 1 }}>
-            {/* Logo */}
-            <div
-              style={{
-                width: 100,
-                height: 100,
-                borderRadius: 18,
-                background: '#ffffff',
-                border: '3px solid rgba(255, 255, 255, 0.2)',
-                padding: 6,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
-                boxShadow: '0 4px 14px rgba(0,0,0,0.1)'
-              }}
-            >
-              <img
-                src={company.logo_url}
-                alt={company.name}
-                style={{ width: '100%', height: '100%', objectFit: 'contain' }}
-                onError={(e) => {
-                  e.target.onerror = null;
-                  e.target.src = 'https://placehold.co/120x120?text=Company';
-                }}
-              />
-            </div>
-
-            {/* Title & Info */}
-            <div style={{ flex: '1 1 360px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                <Title level={1} style={{ margin: 0, color: '#ffffff', fontSize: 28, fontWeight: 800 }}>
-                  {company.name}
-                </Title>
-                <Tag color="success" style={{ borderRadius: 6, fontWeight: 700, padding: '2px 8px' }}>
-                  <CheckCircleFilled style={{ marginRight: 4 }} /> Đối tác UTEHY
-                </Tag>
-              </div>
-
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 12, alignItems: 'center', fontSize: 14, color: '#e2e8f0' }}>
-                {company.industry && (
-                  <Tag color="cyan" style={{ borderRadius: 6, fontWeight: 600, padding: '2px 8px' }}>
-                    <AppstoreOutlined style={{ marginRight: 4 }} />
-                    {company.industry}
-                  </Tag>
-                )}
-                {company.size && (
-                  <span>
-                    <TeamOutlined style={{ marginRight: 6 }} /> Quy mô: {company.size}
-                  </span>
-                )}
+        {/* Đầu trang doanh nghiệp */}
+        <header className="panel company-detail__head">
+          <div className="company-detail__identity">
+            <CompanyMark name={company.name} logoUrl={company.logo_url} size={72} />
+            <div className="company-detail__titles">
+              <h1 className="company-detail__name display">{company.name}</h1>
+              <p className="company-detail__meta">
+                <span className="company-detail__partner"><CheckCircleFilled /> Đối tác UTEHY</span>
+                {company.industry && <span>{company.industry}</span>}
                 {company.address && (
-                  <span>
-                    <EnvironmentOutlined style={{ marginRight: 6 }} />
-                    {company.address.split(',').pop() || company.address}
-                  </span>
+                  <span><EnvironmentOutlined /> {company.address.split(',').pop() || company.address}</span>
                 )}
-              </div>
-            </div>
-
-            {/* Action buttons */}
-            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-              {company.website && (
-                <Button
-                  type="primary"
-                  ghost
-                  icon={<GlobalOutlined />}
-                  href={company.website}
-                  target="_blank"
-                  rel="noreferrer"
-                  style={{
-                    color: '#ffffff',
-                    borderColor: 'rgba(255, 255, 255, 0.6)',
-                    borderRadius: 10,
-                    fontWeight: 600,
-                    height: 42
-                  }}
-                >
-                  Truy cập Website
-                </Button>
-              )}
-              {company.phone && (
-                <Button
-                  ghost
-                  icon={<PhoneOutlined />}
-                  href={`tel:${company.phone}`}
-                  style={{
-                    color: '#ffffff',
-                    borderColor: 'rgba(255, 255, 255, 0.6)',
-                    borderRadius: 10,
-                    fontWeight: 600,
-                    height: 42
-                  }}
-                >
-                  Hotline
-                </Button>
-              )}
-              <Tooltip title="Chia sẻ trang doanh nghiệp">
-                <Button
-                  ghost
-                  icon={<ShareAltOutlined />}
-                  onClick={handleShare}
-                  style={{
-                    color: '#ffffff',
-                    borderColor: 'rgba(255, 255, 255, 0.6)',
-                    borderRadius: 10,
-                    height: 42
-                  }}
-                />
-              </Tooltip>
+              </p>
             </div>
           </div>
-        </div>
 
-        {/* Quick Metrics Bar */}
-        <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
-          <Col xs={12} sm={6}>
-            <Card style={{ borderRadius: 14, border: '1px solid #e2e8f0', textAlign: 'center' }} bodyStyle={{ padding: 18 }}>
-              <div style={{ fontSize: 13, color: '#64748b' }}>Vị trí đang tuyển dụng</div>
-              <div style={{ fontSize: 24, fontWeight: 800, color: '#2563eb', marginTop: 4 }}>
-                {jobs.length}
-              </div>
-            </Card>
-          </Col>
-          <Col xs={12} sm={6}>
-            <Card style={{ borderRadius: 14, border: '1px solid #e2e8f0', textAlign: 'center' }} bodyStyle={{ padding: 18 }}>
-              <div style={{ fontSize: 13, color: '#64748b' }}>Lĩnh vực chuyên môn</div>
-              <div style={{ fontSize: 15, fontWeight: 700, color: '#0f172a', marginTop: 8, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                {company.industry || 'Công nghệ thông tin'}
-              </div>
-            </Card>
-          </Col>
-          <Col xs={12} sm={6}>
-            <Card style={{ borderRadius: 14, border: '1px solid #e2e8f0', textAlign: 'center' }} bodyStyle={{ padding: 18 }}>
-              <div style={{ fontSize: 13, color: '#64748b' }}>Quy mô nhân sự</div>
-              <div style={{ fontSize: 15, fontWeight: 700, color: '#0f172a', marginTop: 8 }}>
-                {company.size || '50 - 200 nhân viên'}
-              </div>
-            </Card>
-          </Col>
-          <Col xs={12} sm={6}>
-            <Card style={{ borderRadius: 14, border: '1px solid #e2e8f0', textAlign: 'center' }} bodyStyle={{ padding: 18 }}>
-              <div style={{ fontSize: 13, color: '#64748b' }}>Thỏa thuận hợp tác</div>
-              <div style={{ fontSize: 15, fontWeight: 700, color: '#059669', marginTop: 8 }}>
-                Đã ký kết UTEHY
-              </div>
-            </Card>
-          </Col>
-        </Row>
+          <div className="company-detail__actions">
+            {company.website && (
+              <Button
+                icon={<GlobalOutlined />}
+                href={company.website}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Truy cập website
+              </Button>
+            )}
+            {company.phone && (
+              <Button icon={<PhoneOutlined />} href={`tel:${company.phone}`}>
+                Gọi hotline
+              </Button>
+            )}
+            <Tooltip title="Chia sẻ trang doanh nghiệp">
+              <Button icon={<ShareAltOutlined />} onClick={handleShare} aria-label="Sao chép liên kết" />
+            </Tooltip>
+          </div>
 
-        {/* Main Content Layout */}
-        <Row gutter={[24, 24]}>
-          {/* Left Column: About & Jobs */}
-          <Col xs={24} lg={16}>
+          <dl className="company-detail__facts">
+            <div>
+              <dt>Vị trí đang tuyển</dt>
+              <dd className="display company-detail__count">{jobs.length}</dd>
+            </div>
+            <div>
+              <dt>Lĩnh vực</dt>
+              <dd>{company.industry || 'Chưa cập nhật'}</dd>
+            </div>
+            <div>
+              <dt>Quy mô nhân sự</dt>
+              <dd>{company.size || 'Chưa cập nhật'}</dd>
+            </div>
+            <div>
+              <dt>Thoả thuận hợp tác</dt>
+              <dd>Đã ký kết với UTEHY</dd>
+            </div>
+          </dl>
+        </header>
+
+        <div className="company-detail__layout">
+          <div className="company-detail__main">
             {/* About Section */}
-            <Card
-              style={{
-                borderRadius: 16,
-                border: '1px solid #e2e8f0',
-                marginBottom: 24,
-                boxShadow: '0 2px 8px rgba(0,0,0,0.02)'
-              }}
-              bodyStyle={{ padding: 28 }}
-            >
-              <Title level={4} style={{ color: '#0f172a', borderLeft: '4px solid #2563eb', paddingLeft: 12, marginBottom: 16 }}>
-                Giới thiệu về doanh nghiệp
-              </Title>
-              <div style={{ whiteSpace: 'pre-line', color: '#334155', lineHeight: 1.85, fontSize: 15 }}>
+            <section className="panel company-detail__about">
+              <h2 className="panel__title">Giới thiệu</h2>
+              <div className="company-detail__text">
                 {company.description || 'Doanh nghiệp đối tác tuyển dụng của Trường Đại học Sư phạm Kỹ thuật Hưng Yên.'}
               </div>
-            </Card>
+            </section>
 
             {/* Active Recruitment Jobs */}
-            <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-                <Title level={3} style={{ margin: 0, color: '#0f172a', fontWeight: 800 }}>
-                  Vị trí đang tuyển dụng ({jobs.length})
-                </Title>
-                <Text type="secondary">Cơ hội thực tập & làm việc tại {company.name}</Text>
+            <section className="company-detail__jobs">
+              <div className="company-detail__section-head">
+                <h2 className="display">Vị trí đang tuyển ({jobs.length})</h2>
               </div>
 
               {jobs.length === 0 ? (
-                <Card style={{ borderRadius: 16, textAlign: 'center', padding: '40px 0', border: '1px solid #e2e8f0' }}>
-                  <Empty description="Hiện doanh nghiệp chưa có vị trí tuyển dụng mới nào đang mở." />
-                  <Button type="primary" onClick={() => navigate('/jobs')} style={{ marginTop: 16 }}>
-                    Xem việc làm từ doanh nghiệp khác
-                  </Button>
-                </Card>
+                <EmptyState
+                  title="Doanh nghiệp chưa có tin nào đang mở"
+                  description="Lưu lại trang này để quay lại sau, hoặc xem tin của các doanh nghiệp khác."
+                  action={
+                    <Button type="primary" onClick={() => navigate('/jobs')}>
+                      Xem việc làm từ doanh nghiệp khác
+                    </Button>
+                  }
+                />
               ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                  {jobs.map((job) => (
-                    <JobCard
-                      key={job.id}
-                      job={{
-                        ...job,
-                        company_name: company.name,
-                        company_logo: company.logo_url
-                      }}
-                      onSelect={(targetJob) => navigate(`/jobs/${targetJob.id}`)}
-                    />
-                  ))}
-                </div>
+                jobs.map((job) => (
+                  <JobCard
+                    key={job.id}
+                    job={{
+                      ...job,
+                      company_name: company.name,
+                      company_logo: company.logo_url
+                    }}
+                    onSelect={(targetJob) => navigate(`/jobs/${targetJob.id}`)}
+                  />
+                ))
               )}
-            </div>
+            </section>
 
             {/* Student Reviews & Ratings */}
-            <Card
-              style={{
-                borderRadius: 16,
-                border: '1px solid #e2e8f0',
-                marginTop: 24,
-                boxShadow: '0 2px 8px rgba(0,0,0,0.02)'
-              }}
-              bodyStyle={{ padding: 24 }}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 12 }}>
+            <section className="panel company-detail__reviews">
+              <div className="company-detail__reviews-head">
                 <div>
-                  <Title level={4} style={{ margin: 0, fontWeight: 800, color: '#0f172a' }}>
-                    ⭐ Đánh giá từ Thực tập sinh ({reviewsData.total_reviews})
-                  </Title>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4 }}>
-                    <Rate disabled allowHalf value={reviewsData.avg_rating} style={{ fontSize: 16 }} />
-                    <span style={{ fontWeight: 800, color: '#0f172a', fontSize: 16 }}>{reviewsData.avg_rating} / 5.0</span>
+                  <h2 className="panel__title">Đánh giá của thực tập sinh ({reviewsData.total_reviews})</h2>
+                  <div className="company-detail__rating">
+                    <Rate disabled allowHalf value={reviewsData.avg_rating} />
+                    <span>{reviewsData.avg_rating} / 5</span>
                   </div>
                 </div>
 
@@ -418,49 +273,44 @@ export default function CompanyDetailPage() {
                       reviewForm.resetFields();
                       setReviewModalOpen(true);
                     }}
-                    style={{ background: '#2563eb', borderRadius: 8, fontWeight: 600 }}
                   >
                     Viết đánh giá
                   </Button>
                 )}
               </div>
 
-              <Divider style={{ margin: '14px 0' }} />
-
               {reviewsData.reviews.length === 0 ? (
-                <div style={{ textAlign: 'center', padding: '24px 0', color: '#94a3b8' }}>
-                  Chưa có nhận xét nào từ sinh viên. Hãy là người đầu tiên chia sẻ cảm nhận thực tập tại {company.name}!
-                </div>
+                <p className="company-detail__no-reviews">
+                  Chưa có nhận xét nào từ sinh viên. Nếu bạn từng thực tập tại {company.name}, hãy chia sẻ cảm nhận để các bạn khoá sau tham khảo.
+                </p>
               ) : (
                 <List
+                  className="company-detail__review-list"
                   itemLayout="horizontal"
                   dataSource={reviewsData.reviews}
                   renderItem={(rev) => (
-                    <List.Item style={{ padding: '14px 0' }}>
+                    <List.Item>
                       <List.Item.Meta
                         avatar={
-                          <Avatar
-                            src={rev.candidate_avatar}
-                            style={{ backgroundColor: '#2563eb', fontWeight: 700 }}
-                          >
+                          <Avatar src={rev.candidate_avatar} className="company-detail__avatar">
                             {rev.candidate_name ? rev.candidate_name.charAt(0).toUpperCase() : 'S'}
                           </Avatar>
                         }
                         title={
-                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap' }}>
+                          <div className="company-detail__review-title">
                             <div>
-                              <span style={{ fontWeight: 700, color: '#0f172a', marginRight: 8 }}>{rev.candidate_name}</span>
-                              <Tag color="cyan" style={{ borderRadius: 4, fontSize: 11 }}>{rev.university || 'UTEHY'}</Tag>
+                              <span className="company-detail__reviewer">{rev.candidate_name}</span>
+                              <span className="company-detail__chip">{rev.university || 'UTEHY'}</span>
                             </div>
-                            <div style={{ fontSize: 12, color: '#94a3b8' }}>
+                            <span className="company-detail__review-date">
                               {new Date(rev.created_at).toLocaleDateString('vi-VN')}
-                            </div>
+                            </span>
                           </div>
                         }
                         description={
-                          <div style={{ marginTop: 4 }}>
-                            <Rate disabled value={rev.rating} style={{ fontSize: 13, marginBottom: 6 }} />
-                            <div style={{ color: '#334155', fontSize: 14, lineHeight: 1.6 }}>{rev.comment}</div>
+                          <div>
+                            <Rate disabled value={rev.rating} className="company-detail__review-rate" />
+                            <div className="company-detail__review-text">{rev.comment}</div>
                           </div>
                         }
                       />
@@ -468,112 +318,72 @@ export default function CompanyDetailPage() {
                   )}
                 />
               )}
-            </Card>
-          </Col>
+            </section>
+          </div>
 
           {/* Right Column: Contact Details & Partnership Notes */}
-          <Col xs={24} lg={8}>
-            {/* Contact Card */}
-            <Card
-              title={<span style={{ fontWeight: 700, fontSize: 15 }}>Thông tin liên hệ</span>}
-              style={{
-                borderRadius: 16,
-                border: '1px solid #e2e8f0',
-                marginBottom: 20,
-                boxShadow: '0 2px 8px rgba(0,0,0,0.02)'
-              }}
-              bodyStyle={{ padding: 22 }}
-            >
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 16, fontSize: 14 }}>
+          <aside className="company-detail__aside">
+            <div className="panel">
+              <h2 className="panel__title">Thông tin liên hệ</h2>
+              <dl className="company-detail__contact">
                 {company.address && (
                   <div>
-                    <div style={{ color: '#64748b', fontSize: 12, marginBottom: 2 }}>Trụ sở chính:</div>
-                    <div style={{ color: '#0f172a', fontWeight: 600, display: 'flex', gap: 8, alignItems: 'flex-start' }}>
-                      <EnvironmentOutlined style={{ color: '#2563eb', marginTop: 3, flexShrink: 0 }} />
-                      <span>{company.address}</span>
-                    </div>
+                    <dt>Trụ sở chính</dt>
+                    <dd><EnvironmentOutlined /> <span>{company.address}</span></dd>
                   </div>
                 )}
 
                 {company.website && (
                   <div>
-                    <div style={{ color: '#64748b', fontSize: 12, marginBottom: 2 }}>Website chính thức:</div>
-                    <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                      <GlobalOutlined style={{ color: '#2563eb', flexShrink: 0 }} />
-                      <a href={company.website} target="_blank" rel="noreferrer" style={{ color: '#2563eb', fontWeight: 600 }}>
+                    <dt>Website</dt>
+                    <dd>
+                      <GlobalOutlined />{' '}
+                      <a href={company.website} target="_blank" rel="noreferrer">
                         {company.website}
                       </a>
-                    </div>
+                    </dd>
                   </div>
                 )}
 
                 {company.phone && (
                   <div>
-                    <div style={{ color: '#64748b', fontSize: 12, marginBottom: 2 }}>Hotline liên hệ:</div>
-                    <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                      <PhoneOutlined style={{ color: '#2563eb', flexShrink: 0 }} />
-                      <a href={`tel:${company.phone}`} style={{ color: '#0f172a', fontWeight: 600 }}>
-                        {company.phone}
-                      </a>
-                    </div>
+                    <dt>Hotline</dt>
+                    <dd>
+                      <PhoneOutlined /> <a href={`tel:${company.phone}`}>{company.phone}</a>
+                    </dd>
                   </div>
                 )}
 
                 {company.industry && (
                   <div>
-                    <div style={{ color: '#64748b', fontSize: 12, marginBottom: 2 }}>Lĩnh vực hoạt động:</div>
-                    <div style={{ color: '#0f172a', fontWeight: 600 }}>{company.industry}</div>
+                    <dt>Lĩnh vực hoạt động</dt>
+                    <dd>{company.industry}</dd>
                   </div>
                 )}
-              </div>
-            </Card>
+              </dl>
+            </div>
 
-            {/* UTEHY Partnership Info */}
-            <Card
-              style={{
-                borderRadius: 16,
-                border: '1px solid #dbeafe',
-                background: '#eff6ff',
-                marginBottom: 20
-              }}
-              bodyStyle={{ padding: 20 }}
-            >
-              <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-                <SafetyCertificateOutlined style={{ fontSize: 26, color: '#2563eb', flexShrink: 0, marginTop: 2 }} />
-                <div>
-                  <div style={{ fontWeight: 700, color: '#1e3a8a', fontSize: 15, marginBottom: 6 }}>
-                    Thỏa thuận hợp tác Khoa CNTT
-                  </div>
-                  <div style={{ fontSize: 13, color: '#334155', lineHeight: 1.6 }}>
-                    {company.name} là đơn vị thường niên tiếp nhận sinh viên Đại học Sư phạm Kỹ thuật Hưng Yên tham gia kỳ thực tập doanh nghiệp.
-                    Sinh viên được cử chuyên gia kèm cặp, đánh giá phiếu nhận xét thực tập và ưu tiên tuyển dụng chính thức.
-                  </div>
-                </div>
-              </div>
-            </Card>
+            <div className="panel company-detail__partnership">
+              <h2 className="company-detail__partnership-title">
+                <SafetyCertificateOutlined /> Thoả thuận hợp tác với Khoa CNTT
+              </h2>
+              <p>
+                {company.name} là đơn vị thường niên tiếp nhận sinh viên Đại học Sư phạm Kỹ thuật Hưng Yên tham gia kỳ thực tập doanh nghiệp.
+                Sinh viên được cử người hướng dẫn, nhận phiếu đánh giá thực tập và được ưu tiên khi doanh nghiệp tuyển chính thức.
+              </p>
+            </div>
 
-            {/* Other Companies Button */}
-            <Button
-              block
-              size="large"
-              style={{ borderRadius: 10, fontWeight: 600 }}
-              onClick={() => navigate('/companies')}
-            >
-              Khám phá thêm các công ty khác →
+            <Button block size="large" className="company-detail__more" onClick={() => navigate('/companies')}>
+              Xem các doanh nghiệp khác
             </Button>
-          </Col>
-        </Row>
+          </aside>
+        </div>
       </div>
 
       {/* Review Modal */}
       <Modal
         open={reviewModalOpen}
-        title={
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <StarFilled style={{ color: '#f59e0b' }} />
-            <span>Đánh giá kỳ thực tập tại {company?.name}</span>
-          </div>
-        }
+        title={<span className="display company-detail__modal-title">Đánh giá kỳ thực tập tại {company?.name}</span>}
         onCancel={() => setReviewModalOpen(false)}
         footer={null}
         destroyOnClose
@@ -583,19 +393,19 @@ export default function CompanyDetailPage() {
           layout="vertical"
           initialValues={{ rating: 5 }}
           onFinish={handleReviewSubmit}
-          style={{ marginTop: 16 }}
+          className="company-detail__review-form"
         >
           <Form.Item
             name="rating"
             label="Mức độ hài lòng của bạn"
             rules={[{ required: true, message: 'Vui lòng chọn số sao' }]}
           >
-            <Rate style={{ fontSize: 24 }} />
+            <Rate className="company-detail__rate-input" />
           </Form.Item>
 
           <Form.Item
             name="comment"
-            label="Cảm nhận & Đánh giá chi tiết"
+            label="Cảm nhận chi tiết"
             rules={[
               { required: true, message: 'Vui lòng nhập nhận xét' },
               { min: 5, message: 'Nhận xét phải có ít nhất 5 ký tự' }
@@ -603,18 +413,13 @@ export default function CompanyDetailPage() {
           >
             <TextArea
               rows={4}
-              placeholder="Chia sẻ về môi trường làm việc, sự nhiệt tình hỗ trợ của mentor/đồng nghiệp, dự án được tham gia, chế độ phụ cấp..."
+              placeholder="Chia sẻ về môi trường làm việc, sự hỗ trợ của người hướng dẫn, dự án được tham gia, phụ cấp..."
             />
           </Form.Item>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 20 }}>
-            <Button onClick={() => setReviewModalOpen(false)}>Hủy</Button>
-            <Button
-              type="primary"
-              htmlType="submit"
-              loading={reviewSubmitting}
-              style={{ background: '#2563eb' }}
-            >
+          <div className="company-detail__modal-actions">
+            <Button onClick={() => setReviewModalOpen(false)}>Huỷ</Button>
+            <Button type="primary" htmlType="submit" loading={reviewSubmitting}>
               Gửi đánh giá
             </Button>
           </div>

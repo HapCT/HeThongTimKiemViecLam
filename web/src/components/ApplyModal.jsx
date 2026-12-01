@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Modal, Form, Input, Button, message, Alert, Radio, Card, Spin } from 'antd';
+import { Modal, Form, Input, Button, message, Alert, Radio, Spin } from 'antd';
 import { SendOutlined, FileTextOutlined } from '@ant-design/icons';
 import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import './ApplyModal.css';
 
 const { TextArea } = Input;
 
@@ -65,42 +66,26 @@ export default function ApplyModal({ visible, job, onClose, onSuccess }) {
     <Modal
       open={visible}
       title={
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, paddingBottom: 6 }}>
-          <div
-            style={{
-              width: 32,
-              height: 32,
-              borderRadius: 8,
-              background: '#2563eb',
-              color: '#ffffff',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center'
-            }}
-          >
-            <SendOutlined />
-          </div>
-          <div>
-            <div style={{ fontSize: 16, fontWeight: 700 }}>Nộp đơn ứng tuyển</div>
-            <div style={{ fontSize: 13, color: '#64748b', fontWeight: 500 }}>
-              {job?.title} - {job?.company_name}
-            </div>
+        <div className="apply-modal__head">
+          <div className="apply-modal__title display">Nộp hồ sơ ứng tuyển</div>
+          <div className="apply-modal__job">
+            {job?.title} · {job?.company_name}
           </div>
         </div>
       }
       onCancel={onClose}
       footer={null}
       width={560}
+      className="apply-modal"
       destroyOnClose
     >
       {!user ? (
-        <div style={{ padding: '20px 0', textAlign: 'center' }}>
+        <div className="apply-modal__notice">
           <Alert
             type="info"
             showIcon
             message="Yêu cầu đăng nhập"
             description="Bạn cần đăng nhập tài khoản Sinh viên (Ứng viên) để nộp hồ sơ ứng tuyển."
-            style={{ marginBottom: 20 }}
           />
           <Button
             type="primary"
@@ -113,13 +98,12 @@ export default function ApplyModal({ visible, job, onClose, onSuccess }) {
           </Button>
         </div>
       ) : !isCandidate ? (
-        <div style={{ padding: '20px 0', textAlign: 'center' }}>
+        <div className="apply-modal__notice">
           <Alert
             type="warning"
             showIcon
             message="Yêu cầu vai trò Sinh viên"
             description="Tài khoản hiện tại của bạn không phải vai trò Sinh viên (Ứng viên). Vui lòng đăng nhập bằng tài khoản Sinh viên để nộp hồ sơ."
-            style={{ marginBottom: 20 }}
           />
         </div>
       ) : (
@@ -130,7 +114,7 @@ export default function ApplyModal({ visible, job, onClose, onSuccess }) {
           initialValues={{
             cover_letter: `Kính gửi Ban tuyển dụng ${job?.company_name || 'Quý Công ty'},\nEm là ${user?.candidate_name || user?.full_name || 'Ứng viên'}, sinh viên ${user?.university || 'chuyên ngành Công nghệ thông tin'}. Em rất quan tâm đến vị trí ${job?.title || 'thực tập'} và tin rằng các kỹ năng của mình sẽ đáp ứng tốt yêu cầu công việc. Rất mong có cơ hội trao đổi trực tiếp cùng Quý công ty.`
           }}
-          style={{ marginTop: 16 }}
+          className="apply-modal__form"
         >
           <Form.Item
             name="cv_id"
@@ -146,35 +130,27 @@ export default function ApplyModal({ visible, job, onClose, onSuccess }) {
                 description="Hệ thống đã chuẩn bị sẵn CV mẫu cho bạn trong mục Quản lý CV. Bạn có thể nhấn nộp và hệ thống sẽ tự động liên kết."
               />
             ) : (
-              <Radio.Group style={{ width: '100%' }}>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <Radio.Group className="apply-modal__cv-group">
+                <div className="apply-modal__cv-list">
                   {cvs.map((cv) => (
-                    <Card
+                    <div
                       key={cv.id}
-                      size="small"
-                      style={{
-                        borderRadius: 10,
-                        border: '1px solid #cbd5e1',
-                        cursor: 'pointer'
-                      }}
-                      bodyStyle={{ padding: 12 }}
+                      className="apply-modal__cv"
                       onClick={() => form.setFieldsValue({ cv_id: cv.id })}
                     >
-                      <Radio value={cv.id} style={{ width: '100%' }}>
-                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                          <FileTextOutlined style={{ color: cv.type === 'uploaded' ? '#059669' : '#2563eb', fontSize: 16 }} />
-                          <span style={{ fontWeight: 600 }}>{cv.title}</span>
-                          <span style={{ fontSize: 11, background: cv.type === 'uploaded' ? '#ecfdf5' : '#eff6ff', color: cv.type === 'uploaded' ? '#047857' : '#1d4ed8', padding: '2px 6px', borderRadius: 4, fontWeight: 700 }}>
+                      <Radio value={cv.id} className="apply-modal__cv-radio">
+                        <span className="apply-modal__cv-body">
+                          <FileTextOutlined className="apply-modal__cv-icon" />
+                          <span className="apply-modal__cv-title">{cv.title}</span>
+                          <span className="apply-modal__chip">
                             {cv.type === 'uploaded' ? 'Tệp PDF tải lên' : 'CV trực tuyến'}
                           </span>
                           {Boolean(cv.is_default) && (
-                            <span style={{ fontSize: 11, background: '#fef3c7', color: '#b45309', padding: '2px 6px', borderRadius: 4, fontWeight: 700 }}>
-                              Mặc định
-                            </span>
+                            <span className="apply-modal__chip is-default">Mặc định</span>
                           )}
-                        </div>
+                        </span>
                       </Radio>
-                    </Card>
+                    </div>
                   ))}
                 </div>
               </Radio.Group>
@@ -183,7 +159,7 @@ export default function ApplyModal({ visible, job, onClose, onSuccess }) {
 
           <Form.Item
             name="cover_letter"
-            label="Thư giới thiệu / Lời nhắn tới nhà tuyển dụng"
+            label="Lời nhắn tới nhà tuyển dụng"
             rules={[{ required: true, message: 'Vui lòng nhập lời nhắn' }]}
           >
             <TextArea
@@ -192,16 +168,15 @@ export default function ApplyModal({ visible, job, onClose, onSuccess }) {
             />
           </Form.Item>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, marginTop: 24 }}>
-            <Button onClick={onClose}>Hủy</Button>
+          <div className="apply-modal__actions">
+            <Button onClick={onClose}>Huỷ</Button>
             <Button
               type="primary"
               htmlType="submit"
               icon={<SendOutlined />}
               loading={submitting}
-              style={{ background: '#2563eb' }}
             >
-              Gửi hồ sơ ngay
+              Gửi hồ sơ
             </Button>
           </div>
         </Form>

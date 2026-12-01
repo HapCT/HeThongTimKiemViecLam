@@ -3,10 +3,8 @@ import { useSearchParams, useNavigate } from 'react-router-dom';
 import {
   Row,
   Col,
-  Card,
   Table,
   Button,
-  Tag,
   Typography,
   Modal,
   Form,
@@ -17,7 +15,6 @@ import {
   message,
   Space,
   Popconfirm,
-  Statistic,
   Divider
 } from 'antd';
 import {
@@ -29,8 +26,15 @@ import {
 import dayjs from 'dayjs';
 import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import PageHeader from '../components/ui/PageHeader';
+import StatCard from '../components/ui/StatCard';
+import StatusTag from '../components/ui/StatusTag';
+import EmptyState from '../components/ui/EmptyState';
+import DeadlineStamp from '../components/ui/DeadlineStamp';
+import { statusText } from '../utils/statusLabels';
+import './CompanyDashboardPage.css';
 
-const { Title, Text } = Typography;
+const { Text } = Typography;
 const { TextArea } = Input;
 const { Option } = Select;
 
@@ -174,7 +178,7 @@ export default function CompanyDashboardPage() {
     const nextStatus = job.status === 'closed' ? 'approved' : 'closed';
     try {
       await api.patch(`/jobs/${job.id}/status`, { status: nextStatus });
-      message.success(`Đã chuyển trạng thái tin sang: ${nextStatus}`);
+      message.success(`Đã chuyển trạng thái tin sang: ${statusText('job', nextStatus)}`);
       fetchData();
     } catch (err) {
       message.error(err.message);
@@ -184,7 +188,7 @@ export default function CompanyDashboardPage() {
   const handleDeleteJob = async (id) => {
     try {
       await api.delete(`/jobs/${id}`);
-      message.success('Đã xóa tin tuyển dụng');
+      message.success('Đã xoá tin tuyển dụng');
       fetchData();
     } catch (err) {
       message.error(err.message);
@@ -193,15 +197,34 @@ export default function CompanyDashboardPage() {
 
   const columns = [
     {
-      title: 'Tiêu đề tin tuyển dụng',
+      title: 'Tin tuyển dụng',
       dataIndex: 'title',
       key: 'title',
       render: (text, record) => (
-        <div>
-          <div style={{ fontWeight: 700, color: '#0f172a', fontSize: 14 }}>{text}</div>
-          <div style={{ fontSize: 12, color: '#64748b' }}>
-            {record.category_name} • {record.location}
+        <div className="cdash__job">
+          <div className="cdash__job-title">{text}</div>
+          <div className="cdash__job-meta">
+            {record.category_name} · {record.location}
           </div>
+        </div>
+      )
+    },
+    {
+      title: 'Hạn nộp',
+      dataIndex: 'deadline',
+      key: 'deadline',
+      render: (d) => <DeadlineStamp deadline={d} size="sm" />
+    },
+    {
+      title: 'Trạng thái',
+      dataIndex: 'status',
+      key: 'status',
+      render: (status, record) => (
+        <div>
+          <StatusTag kind="job" status={status} />
+          {status === 'rejected' && record.reject_reason && (
+            <div className="cdash__reject-reason">Lý do: {record.reject_reason}</div>
+          )}
         </div>
       )
     },
@@ -209,93 +232,43 @@ export default function CompanyDashboardPage() {
       title: 'Lượt xem',
       dataIndex: 'view_count',
       key: 'view_count',
-      render: (v) => <span>{v || 0} lượt</span>
+      render: (v) => <span className="cdash__num">{v || 0}</span>
     },
     {
-      title: 'Ứng viên nộp',
+      title: 'Ứng viên',
       key: 'applicants',
       render: (_, record) => (
         <Button
           type="link"
           icon={<TeamOutlined />}
           onClick={() => navigate(`/company/applicants?job_id=${record.id}`)}
-          style={{ fontWeight: 700, padding: 0 }}
+          className="cdash__applicants-link"
         >
           {record.applicant_count || 0} ứng viên
         </Button>
       )
     },
     {
-      title: 'Trạng thái',
-      dataIndex: 'status',
-      key: 'status',
-      render: (status, record) => {
-        let color = 'default';
-        let label = 'Đã đóng';
-        if (status === 'approved') {
-          color = 'green';
-          label = 'Đang tuyển';
-        } else if (status === 'pending') {
-          color = 'gold';
-          label = 'Chờ duyệt';
-        } else if (status === 'rejected') {
-          color = 'red';
-          label = 'Bị từ chối';
-        }
-        return (
-          <div>
-            <Tag color={color} style={{ borderRadius: 6, fontWeight: 700 }}>{label}</Tag>
-            {status === 'rejected' && record.reject_reason && (
-              <div style={{ fontSize: 11, color: '#ef4444', marginTop: 4, maxWidth: 160 }}>
-                Lý do: {record.reject_reason}
-              </div>
-            )}
-          </div>
-        );
-      }
-    },
-    {
-      title: 'Hạn nộp',
-      dataIndex: 'deadline',
-      key: 'deadline',
-      render: (d) => {
-        if (!d) return <span style={{ color: '#64748b' }}>Không giới hạn</span>;
-        const isExpired = dayjs(d).isBefore(dayjs(), 'day');
-        return isExpired ? (
-          <Tag color="error" style={{ borderRadius: 6, fontWeight: 700 }}>
-            Hết hạn ({dayjs(d).format('DD/MM/YYYY')})
-          </Tag>
-        ) : (
-          <span style={{ color: '#0f172a', fontWeight: 600 }}>
-            {dayjs(d).format('DD/MM/YYYY')}
-          </span>
-        );
-      }
-    },
-    {
-      title: 'Hành động',
+      title: 'Thao tác',
       key: 'actions',
       render: (_, record) => (
-        <Space size={8}>
+        <Space size={6}>
           <Button
             size="small"
             icon={<EditOutlined />}
             onClick={() => openEditModal(record)}
+            aria-label="Sửa tin"
           />
-          <Button
-            size="small"
-            onClick={() => handleToggleJobStatus(record)}
-            style={{ fontSize: 12 }}
-          >
+          <Button size="small" onClick={() => handleToggleJobStatus(record)}>
             {record.status === 'closed' ? 'Mở lại' : 'Đóng tin'}
           </Button>
           <Popconfirm
-            title="Xóa tin này?"
+            title="Xoá tin này?"
             onConfirm={() => handleDeleteJob(record.id)}
-            okText="Xóa"
-            cancelText="Hủy"
+            okText="Xoá tin"
+            cancelText="Huỷ"
           >
-            <Button size="small" danger icon={<DeleteOutlined />} />
+            <Button size="small" danger icon={<DeleteOutlined />} aria-label="Xoá tin" />
           </Popconfirm>
         </Space>
       )
@@ -303,84 +276,66 @@ export default function CompanyDashboardPage() {
   ];
 
   return (
-    <div style={{ background: '#f8fafc', minHeight: '85vh', padding: '36px 0 60px' }}>
+    <div className="cdash">
       <div className="app-container">
-        {/* Header Title */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 28, flexWrap: 'wrap', gap: 16 }}>
-          <div>
-            <Title level={2} style={{ margin: 0, color: '#0f172a', fontWeight: 800 }}>
-              Bảng điều khiển Nhà tuyển dụng
-            </Title>
-            <Text type="secondary">
-              Quản lý các chiến dịch tuyển dụng thực tập sinh và ứng viên của {user?.company_name}
-            </Text>
-          </div>
+        <PageHeader
+          title="Tin tuyển dụng"
+          description={`Quản lý tin đăng và hồ sơ ứng viên của ${user?.company_name || 'doanh nghiệp'}.`}
+          actions={
+            <Button type="primary" size="large" icon={<PlusOutlined />} onClick={openCreateModal}>
+              Đăng tin mới
+            </Button>
+          }
+        />
 
-          <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={openCreateModal}
-            style={{ borderRadius: 8, background: '#2563eb', fontWeight: 700, height: 42, padding: '0 20px' }}
-          >
-            Đăng tin tuyển dụng mới
-          </Button>
+        <div className="stat-grid">
+          <StatCard
+            label="Tổng tin đã đăng"
+            value={stats?.summary?.total_jobs || jobs.length}
+            loading={loading && !stats}
+          />
+          <StatCard
+            label="Tin đang tuyển"
+            value={stats?.summary?.active_jobs || jobs.filter(j => j.status === 'approved').length}
+            loading={loading && !stats}
+          />
+          <StatCard
+            label="Hồ sơ ứng viên nộp"
+            value={stats?.summary?.total_applications || 0}
+            loading={loading && !stats}
+          />
+          <StatCard
+            label="Lịch phỏng vấn đã xếp"
+            value={stats?.summary?.total_interviews || 0}
+            loading={loading && !stats}
+          />
         </div>
 
-        {/* Metrics Row */}
-        <Row gutter={[20, 20]} style={{ marginBottom: 28 }}>
-          <Col xs={12} md={6}>
-            <Card style={{ borderRadius: 14, border: '1px solid #e2e8f0' }}>
-              <Statistic
-                title="Tổng tin đã đăng"
-                value={stats?.summary?.total_jobs || jobs.length}
-                valueStyle={{ color: '#0f172a', fontWeight: 800 }}
-              />
-            </Card>
-          </Col>
-          <Col xs={12} md={6}>
-            <Card style={{ borderRadius: 14, border: '1px solid #e2e8f0' }}>
-              <Statistic
-                title="Tin đang hoạt động"
-                value={stats?.summary?.active_jobs || jobs.filter(j => j.status === 'approved').length}
-                valueStyle={{ color: '#059669', fontWeight: 800 }}
-              />
-            </Card>
-          </Col>
-          <Col xs={12} md={6}>
-            <Card style={{ borderRadius: 14, border: '1px solid #e2e8f0' }}>
-              <Statistic
-                title="Hồ sơ ứng viên nộp"
-                value={stats?.summary?.total_applications || 0}
-                valueStyle={{ color: '#2563eb', fontWeight: 800 }}
-              />
-            </Card>
-          </Col>
-          <Col xs={12} md={6}>
-            <Card style={{ borderRadius: 14, border: '1px solid #e2e8f0' }}>
-              <Statistic
-                title="Lịch phỏng vấn đã xếp"
-                value={stats?.summary?.total_interviews || 0}
-                valueStyle={{ color: '#7c3aed', fontWeight: 800 }}
-              />
-            </Card>
-          </Col>
-        </Row>
-
-        {/* Jobs Table */}
-        <Card
-          title={<span style={{ fontWeight: 800, fontSize: 16 }}>Danh sách tin tuyển dụng ({jobs.length})</span>}
-          style={{ borderRadius: 16, border: '1px solid #e2e8f0' }}
-          bodyStyle={{ padding: 20 }}
-        >
+        <section className="panel cdash__panel">
+          <h2 className="panel__title">Danh sách tin ({jobs.length})</h2>
           <Table
             columns={columns}
             dataSource={jobs}
             rowKey="id"
             loading={loading}
+            size="middle"
             pagination={{ pageSize: 8 }}
-            scroll={{ x: true }}
+            scroll={{ x: 'max-content' }}
+            locale={{
+              emptyText: (
+                <EmptyState
+                  title="Chưa có tin tuyển dụng nào"
+                  description="Đăng tin đầu tiên để sinh viên UTEHY tìm thấy vị trí thực tập của bạn."
+                  action={
+                    <Button type="primary" icon={<PlusOutlined />} onClick={openCreateModal}>
+                      Đăng tin mới
+                    </Button>
+                  }
+                />
+              )
+            }}
           />
-        </Card>
+        </section>
       </div>
 
       {/* Modal Create / Edit Job */}
@@ -390,13 +345,13 @@ export default function CompanyDashboardPage() {
         onCancel={() => setJobModalOpen(false)}
         footer={null}
         width={780}
-        destroyOnClose
+        destroyOnHidden
       >
         <Form
           form={form}
           layout="vertical"
           onFinish={handleSubmitJob}
-          style={{ marginTop: 16 }}
+          className="cdash__form"
         >
           <Form.Item
             name="title"
@@ -407,13 +362,13 @@ export default function CompanyDashboardPage() {
           </Form.Item>
 
           <Row gutter={16}>
-            <Col span={12}>
+            <Col xs={24} md={12}>
               <Form.Item
                 name="category_id"
                 label={
                   <Space>
                     <span>Ngành nghề</span>
-                    <Text type="secondary" style={{ fontSize: 12 }}>(Có thể chọn hoặc tự thêm mới)</Text>
+                    <Text type="secondary" className="cdash__hint">(Có thể chọn hoặc tự thêm mới)</Text>
                   </Space>
                 }
                 rules={[{ required: true, message: 'Chọn ngành nghề' }]}
@@ -426,7 +381,7 @@ export default function CompanyDashboardPage() {
                     <>
                       {menu}
                       <Divider style={{ margin: '8px 0' }} />
-                      <Space style={{ padding: '4px 8px 8px', width: '100%', display: 'flex' }}>
+                      <Space className="cdash__cat-add">
                         <Input
                           placeholder="Nhập tên ngành nghề mới..."
                           value={newCategoryName}
@@ -457,7 +412,7 @@ export default function CompanyDashboardPage() {
                 </Select>
               </Form.Item>
             </Col>
-            <Col span={12}>
+            <Col xs={24} md={12}>
               <Form.Item name="job_type" label="Hình thức làm việc">
                 <Select>
                   <Option value="internship">Thực tập sinh (Internship)</Option>
@@ -469,7 +424,7 @@ export default function CompanyDashboardPage() {
           </Row>
 
           <Row gutter={16}>
-            <Col span={12}>
+            <Col xs={24} md={12}>
               <Form.Item
                 name="location"
                 label="Địa điểm làm việc"
@@ -478,12 +433,12 @@ export default function CompanyDashboardPage() {
                 <Input placeholder="Hà Nội / Hưng Yên / TP.HCM" />
               </Form.Item>
             </Col>
-            <Col span={6}>
+            <Col xs={12} md={6}>
               <Form.Item name="quantity" label="Số lượng tuyển">
                 <InputNumber min={1} style={{ width: '100%' }} />
               </Form.Item>
             </Col>
-            <Col span={6}>
+            <Col xs={12} md={6}>
               <Form.Item
                 name="deadline"
                 label="Hạn nộp hồ sơ"
@@ -500,7 +455,7 @@ export default function CompanyDashboardPage() {
           </Row>
 
           <Row gutter={16}>
-            <Col span={12}>
+            <Col xs={24} md={12}>
               <Form.Item name="salary_min" label="Mức lương / Trợ cấp tối thiểu (VNĐ)">
                 <InputNumber
                   style={{ width: '100%' }}
@@ -510,7 +465,7 @@ export default function CompanyDashboardPage() {
                 />
               </Form.Item>
             </Col>
-            <Col span={12}>
+            <Col xs={24} md={12}>
               <Form.Item name="salary_max" label="Mức lương / Trợ cấp tối đa (VNĐ)">
                 <InputNumber
                   style={{ width: '100%' }}
@@ -538,9 +493,9 @@ export default function CompanyDashboardPage() {
             <TextArea rows={3} placeholder="Mức trợ cấp, cơ hội lên chính thức, trang thiết bị, dấu thực tập..." />
           </Form.Item>
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, marginTop: 24 }}>
-            <Button onClick={() => setJobModalOpen(false)}>Hủy</Button>
-            <Button type="primary" htmlType="submit" loading={submitting} style={{ background: '#2563eb' }}>
+          <div className="cdash__form-actions">
+            <Button onClick={() => setJobModalOpen(false)}>Huỷ</Button>
+            <Button type="primary" htmlType="submit" loading={submitting}>
               {editingJob ? 'Lưu thay đổi' : 'Đăng tin tuyển dụng'}
             </Button>
           </div>

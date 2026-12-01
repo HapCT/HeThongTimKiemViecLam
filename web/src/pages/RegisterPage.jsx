@@ -1,12 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
-  Card,
   Form,
   Input,
   Button,
   Radio,
-  Typography,
   Row,
   Col,
   Space,
@@ -18,13 +16,10 @@ import {
   LockOutlined,
   PhoneOutlined,
   BankOutlined,
-  BookOutlined,
-  CheckCircleOutlined
+  BookOutlined
 } from '@ant-design/icons';
 import { useAuth } from '../context/AuthContext';
 import './RegisterPage.css';
-
-const { Title, Text } = Typography;
 
 export default function RegisterPage() {
   const { register } = useAuth();
@@ -118,44 +113,33 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="register-container">
-      <div className="register-box">
-        {/* Brand Header */}
-        <div className="register-brand-header">
-          <Title level={2} className="register-brand-title">
-            Job<span className="register-brand-accent">UTEHY</span>
-          </Title>
-          <Text className="register-brand-subtitle">
-            Tạo Tài Khoản Hệ Thống & Phân Quyền Vai Trò
-          </Text>
+    <div className="register-page">
+      <div className="register-page__box">
+        <div className="register-page__head">
+          <h1 className="register-page__title display">Tạo tài khoản</h1>
+          <p className="register-page__desc">
+            Sinh viên tạo tài khoản để nộp hồ sơ và theo dõi kết quả. Doanh nghiệp tạo tài khoản để đăng tin tuyển dụng.
+          </p>
         </div>
 
-        <Card className="register-card">
-          <div className="register-card-header">
-            <Title level={3} className="register-card-title">
-              Đăng Ký Tài Khoản Mới
-            </Title>
-            <Text type="secondary" className="register-card-desc">
-              Dữ liệu được lưu trữ trực tiếp vào cơ sở dữ liệu MySQL
-            </Text>
-          </div>
-
+        <div className="panel register-page__card">
           {/* Role selector */}
-          <div className="register-role-section">
-            <label className="register-role-label">
-              CHỌN VAI TRÒ THAM GIA:
-            </label>
+          <div className="register-page__role">
+            <span className="register-page__role-label" id="register-role-label">
+              Bạn đăng ký với tư cách
+            </span>
             <Radio.Group
+              aria-labelledby="register-role-label"
               value={role}
               onChange={(e) => setRole(e.target.value)}
               buttonStyle="solid"
-              className="register-role-group"
+              className="register-page__role-group"
               size="large"
             >
-              <Radio.Button value="candidate" className="register-role-btn">
-                Sinh viên tìm việc
+              <Radio.Button value="candidate">
+                Sinh viên
               </Radio.Button>
-              <Radio.Button value="company" className="register-role-btn">
+              <Radio.Button value="company">
                 Doanh nghiệp
               </Radio.Button>
             </Radio.Group>
@@ -165,7 +149,7 @@ export default function RegisterPage() {
             form={form}
             layout="vertical"
             onFinish={onFinish}
-            className="register-form"
+            className="register-page__form"
             initialValues={{
               university: 'ĐH Sư phạm Kỹ thuật Hưng Yên (UTEHY)',
               major: 'Công nghệ thông tin'
@@ -178,7 +162,7 @@ export default function RegisterPage() {
                 rules={[{ required: true, message: 'Vui lòng nhập họ và tên' }]}
               >
                 <Input
-                  prefix={<UserOutlined className="register-input-icon" />}
+                  prefix={<UserOutlined className="register-page__icon" />}
                   placeholder="Ví dụ: Trần Văn Nam"
                   size="large"
                 />
@@ -192,46 +176,44 @@ export default function RegisterPage() {
                     { required: true, message: 'Vui lòng nhập Mã số thuế để xác thực pháp nhân!' },
                     { pattern: /^[0-9]{10}(-[0-9]{3})?$|^[0-9]{13}$/, message: 'Mã số thuế gồm 10 hoặc 13 chữ số (VD: 0101248141 hoặc 0100109106)' }
                   ]}
-                  extra="Nhập MST và bấm 'Xác thực với Cục Thuế' để tự động kiểm tra tính hợp pháp trên Cổng Quốc Gia."
+                  extra="Nhập MST rồi bấm Kiểm tra để lấy tên và địa chỉ công ty từ dữ liệu thuế."
                 >
-                  <Space.Compact className="register-tax-compact">
+                  <Space.Compact className="register-page__tax">
                     <Input
                       placeholder="VD: 0101248141 (FPT), 0100109106 (Viettel)..."
                       size="large"
-                      className="register-tax-input"
                     />
                     <Button
                       type="primary"
                       size="large"
                       loading={taxChecking}
                       onClick={handleVerifyTaxCode}
-                      className="register-tax-btn"
                     >
-                      Xác thực với Cục Thuế
+                      Kiểm tra
                     </Button>
                   </Space.Compact>
                 </Form.Item>
 
                 {taxResult && (
-                  <div className="register-tax-result">
+                  <div className="register-page__tax-result">
                     {taxResult.verified ? (
                       <Alert
                         type="success"
                         showIcon
-                        message="ĐÃ XÁC THỰC PHÁP NHÂN CỤC THUẾ VIỆT NAM"
+                        message="Đã xác thực mã số thuế với dữ liệu Cục Thuế"
                         description={
-                          <div className="register-tax-result-content">
-                            <div>• Tên pháp nhân: <strong>{taxResult.name}</strong></div>
-                            <div>• Trạng thái: <span className="register-tax-result-status">{taxResult.status}</span></div>
-                            <div>• Địa chỉ thuế: {taxResult.address}</div>
-                          </div>
+                          <dl className="register-page__tax-info">
+                            <div><dt>Tên pháp nhân</dt><dd><strong>{taxResult.name}</strong></dd></div>
+                            <div><dt>Trạng thái</dt><dd>{taxResult.status}</dd></div>
+                            <div><dt>Địa chỉ thuế</dt><dd>{taxResult.address}</dd></div>
+                          </dl>
                         }
                       />
                     ) : (
                       <Alert
                         type="error"
                         showIcon
-                        message="CẢNH BÁO MÃ SỐ THUẾ KHÔNG TỒN TẠI"
+                        message="Không tìm thấy mã số thuế này"
                         description={taxResult.error}
                       />
                     )}
@@ -240,12 +222,12 @@ export default function RegisterPage() {
 
                 <Form.Item
                   name="companyName"
-                  label="Tên doanh nghiệp / Công ty"
+                  label="Tên doanh nghiệp"
                   rules={[{ required: true, message: 'Vui lòng nhập tên công ty' }]}
                   extra={taxResult?.verified ? 'Đã tự động điền từ cơ sở dữ liệu Thuế' : undefined}
                 >
                   <Input
-                    prefix={<BankOutlined className="register-input-icon" />}
+                    prefix={<BankOutlined className="register-page__icon" />}
                     placeholder="Ví dụ: Công ty Cổ phần FPT"
                     size="large"
                   />
@@ -255,14 +237,14 @@ export default function RegisterPage() {
 
             <Form.Item
               name="email"
-              label="Địa chỉ Email"
+              label="Email"
               rules={[
                 { required: true, message: 'Vui lòng nhập email!' },
                 { type: 'email', message: 'Email không đúng định dạng!' }
               ]}
             >
               <Input
-                prefix={<UserOutlined className="register-input-icon" />}
+                prefix={<UserOutlined className="register-page__icon" />}
                 placeholder={role === 'candidate' ? 'sinhvien@utehy.edu.vn' : 'hr@company.com'}
                 size="large"
               />
@@ -279,7 +261,7 @@ export default function RegisterPage() {
                   ]}
                 >
                   <Input.Password
-                    prefix={<LockOutlined className="register-input-icon" />}
+                    prefix={<LockOutlined className="register-page__icon" />}
                     placeholder="••••••••"
                     size="large"
                   />
@@ -303,7 +285,7 @@ export default function RegisterPage() {
                   ]}
                 >
                   <Input.Password
-                    prefix={<LockOutlined className="register-input-icon" />}
+                    prefix={<LockOutlined className="register-page__icon" />}
                     placeholder="••••••••"
                     size="large"
                   />
@@ -317,7 +299,7 @@ export default function RegisterPage() {
               rules={[{ required: true, message: 'Vui lòng nhập số điện thoại' }]}
             >
               <Input
-                prefix={<PhoneOutlined className="register-input-icon" />}
+                prefix={<PhoneOutlined className="register-page__icon" />}
                 placeholder="0987654321"
                 size="large"
               />
@@ -327,12 +309,12 @@ export default function RegisterPage() {
               <Row gutter={16}>
                 <Col xs={24} sm={12}>
                   <Form.Item name="university" label="Trường đại học">
-                    <Input prefix={<BankOutlined className="register-input-icon" />} size="large" />
+                    <Input prefix={<BankOutlined className="register-page__icon" />} size="large" />
                   </Form.Item>
                 </Col>
                 <Col xs={24} sm={12}>
                   <Form.Item name="major" label="Chuyên ngành">
-                    <Input prefix={<BookOutlined className="register-input-icon" />} size="large" />
+                    <Input prefix={<BookOutlined className="register-page__icon" />} size="large" />
                   </Form.Item>
                 </Col>
               </Row>
@@ -361,23 +343,20 @@ export default function RegisterPage() {
             <Button
               type="primary"
               htmlType="submit"
-              icon={<CheckCircleOutlined />}
               loading={submitting}
               block
               size="large"
-              className="register-submit-btn"
+              className="register-page__submit"
             >
-              Đăng ký tài khoản ({role === 'candidate' ? 'Sinh viên' : 'Doanh nghiệp'})
+              {role === 'candidate' ? 'Tạo tài khoản sinh viên' : 'Tạo tài khoản doanh nghiệp'}
             </Button>
           </Form>
+        </div>
 
-          <div className="register-footer">
-            Đã có tài khoản?{' '}
-            <Link to="/login" className="register-footer-link">
-              Đăng nhập tại đây
-            </Link>
-          </div>
-        </Card>
+        <p className="register-page__footer">
+          Đã có tài khoản?{' '}
+          <Link to="/login">Đăng nhập</Link>
+        </p>
       </div>
     </div>
   );

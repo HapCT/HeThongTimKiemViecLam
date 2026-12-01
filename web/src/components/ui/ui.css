@@ -74,3 +74,94 @@
   font-weight: 700;
   letter-spacing: -0.02em;
 }
+
+/* ---------- Đầu trang ---------- */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.page-header__text { min-width: 0; max-width: 72ch; }
+.page-header__title {
+  font-size: clamp(26px, 3.2vw, 34px);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--ink);
+  margin: 0;
+}
+.page-header__desc { margin-top: 6px; color: var(--ink-2); font-size: 15px; line-height: 1.55; }
+.page-header__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Khung trang thường (không phải dashboard) */
+.page { padding: 32px 0 64px; }
+.page--narrow .app-container { max-width: 960px; }
+
+/* Khối nội dung có viền, dùng thay Card mặc định */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  padding: 20px;
+}
+.panel + .panel { margin-top: 16px; }
+.panel__title { font-family: var(--font-display); font-size: 18px; font-weight: 700; margin-bottom: 12px; }
+
+/* ---------- Nhãn trạng thái ---------- */
+.status-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--r-tag);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+.status-tag--neutral { background: var(--line-soft); color: var(--ink-2); }
+.status-tag--progress { background: var(--surface); color: var(--pine-dark); border-color: var(--pine); }
+.status-tag--good { background: var(--pine-tint); color: var(--pine-dark); }
+.status-tag--bad { background: var(--brick-tint); color: var(--brick); }
+.status-tag--muted { background: transparent; color: var(--ink-3); border-color: var(--line); }
+
+/* ---------- Ô số liệu ---------- */
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  min-width: 0;
+}
+.stat-card.is-clickable { cursor: pointer; }
+.stat-card.is-clickable:hover { border-color: var(--pine); }
+.stat-card__value { font-size: 30px; font-weight: 700; line-height: 1.1; color: var(--ink); }
+.stat-card__label { font-size: 13.5px; color: var(--ink-2); }
+.stat-card__hint { font-size: 12.5px; color: var(--ink-3); }
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+/* ---------- Trạng thái trống ---------- */
+.empty-state {
+  padding: 40px 20px;
+  text-align: center;
+  border: 1px dashed var(--line);
+  border-radius: var(--r-card);
+  background: var(--surface);
+}
+.empty-state__title { font-weight: 600; font-size: 16px; color: var(--ink); }
+.empty-state__desc { margin-top: 6px; color: var(--ink-2); max-width: 48ch; margin-inline: auto; }
+.empty-state__action { margin-top: 16px; }

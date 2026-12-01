@@ -120,7 +120,7 @@ export function generateCVHTML(cv, extraInfo = {}) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${data.fullName} - ${data.title} | TopCV Template</title>
+  <title>${data.fullName} - ${data.title}</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
@@ -468,7 +468,7 @@ export function generateCVHTML(cv, extraInfo = {}) {
     <!-- Footer Watermark -->
     <div class="cv-footer">
       <span>Cổng Thông Tin Việc Làm & Thực Tập Sinh Viên UTEHY</span>
-      <span>Tạo từ JobUTEHY • TopCV Template Standard</span>
+      <span>Tạo từ JobUTEHY</span>
     </div>
   </div>
 

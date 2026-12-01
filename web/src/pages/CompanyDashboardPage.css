@@ -1,0 +1,42 @@
+/* Trang tin tuyển dụng của doanh nghiệp (nằm trong DashboardLayout) */
+.cdash__panel { padding: 16px 16px 8px; }
+
+.cdash__job { min-width: 180px; max-width: 340px; }
+.cdash__job-title {
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.35;
+}
+.cdash__job-meta {
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+.cdash__reject-reason {
+  margin-top: 4px;
+  max-width: 180px;
+  font-size: 12px;
+  color: var(--brick);
+  line-height: 1.4;
+}
+
+.cdash__num { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+.cdash__applicants-link.ant-btn { padding: 0; font-weight: 600; }
+
+.cdash__form { margin-top: 16px; }
+.cdash__hint { font-size: 12px; }
+.cdash__cat-add {
+  display: flex;
+  width: 100%;
+  padding: 4px 8px 8px;
+}
+.cdash__cat-add .ant-space-item:first-child { flex: 1; }
+.cdash__form-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+}

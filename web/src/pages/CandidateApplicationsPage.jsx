@@ -1,32 +1,60 @@
 import React, { useState, useEffect } from 'react';
-import {
-  Card,
-  Table,
-  Tag,
-  Typography,
-  Button,
-  Space,
-  Modal,
-  Alert,
-  Descriptions,
-  message
-} from 'antd';
-import {
-  CalendarOutlined,
-  EyeOutlined,
-  CheckCircleOutlined,
-  ClockCircleOutlined,
-  CloseCircleOutlined,
-  BankOutlined
-} from '@ant-design/icons';
+import { Link } from 'react-router-dom';
+import { Button, Modal, Descriptions, Pagination, Skeleton, message } from 'antd';
+import { CalendarOutlined, FileTextOutlined } from '@ant-design/icons';
 import api from '../api/client';
+import PageHeader from '../components/ui/PageHeader';
+import StatusTag from '../components/ui/StatusTag';
+import StatCard from '../components/ui/StatCard';
+import EmptyState from '../components/ui/EmptyState';
+import CompanyMark from '../components/ui/CompanyMark';
+import './CandidateApplicationsPage.css';
 
-const { Title, Text } = Typography;
+const PAGE_SIZE = 8;
+
+// Tiến trình một hồ sơ, suy ra từ trường status (và có lịch phỏng vấn hay chưa).
+// done: đã qua, current: đang ở bước này, skipped: hồ sơ đi tắt qua bước này, todo: chưa tới
+function buildProgress(app) {
+  const s = app.status;
+  const finished = s === 'accepted' || s === 'rejected';
+  const hadInterview = Boolean(app.interview_id) || s === 'interview';
+  const reached = { submitted: 0, viewed: 1, interview: 2, accepted: 3, rejected: 3 }[s] ?? 0;
+
+  const step = (index, label, key) => {
+    let state = 'todo';
+    if (index < reached) state = 'done';
+    if (index === reached) state = finished ? (s === 'rejected' ? 'bad' : 'good') : 'current';
+    if (key === 'interview' && finished && !hadInterview) state = 'skipped';
+    return { key, label, state };
+  };
+
+  return [
+    step(0, 'Đã nộp', 'submitted'),
+    step(1, 'Đã xem', 'viewed'),
+    step(2, 'Phỏng vấn', 'interview'),
+    step(3, s === 'accepted' ? 'Trúng tuyển' : s === 'rejected' ? 'Từ chối' : 'Kết quả', 'result')
+  ];
+}
+
+function ApplicationProgress({ app }) {
+  const steps = buildProgress(app);
+  return (
+    <ol className="app-progress" aria-label="Tiến trình hồ sơ">
+      {steps.map((st) => (
+        <li key={st.key} className={`app-progress__step is-${st.state}`}>
+          <span className="app-progress__dot" aria-hidden="true" />
+          <span className="app-progress__label">{st.label}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
 
 export default function CandidateApplicationsPage() {
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedApp, setSelectedApp] = useState(null);
+  const [page, setPage] = useState(1);
 
   async function fetchApplications() {
     setLoading(true);
@@ -61,156 +89,129 @@ export default function CandidateApplicationsPage() {
     }
   };
 
-  const statusConfig = {
-    submitted: { color: 'gold', text: 'Đã nộp hồ sơ', icon: <ClockCircleOutlined /> },
-    viewed: { color: 'blue', text: 'Doanh nghiệp đã xem', icon: <EyeOutlined /> },
-    interview: { color: 'purple', text: 'Mời phỏng vấn', icon: <CalendarOutlined /> },
-    accepted: { color: 'green', text: 'Trúng tuyển / Tiếp nhận', icon: <CheckCircleOutlined /> },
-    rejected: { color: 'red', text: 'Từ chối hồ sơ', icon: <CloseCircleOutlined /> }
-  };
-
-  const columns = [
-    {
-      title: 'Vị trí ứng tuyển & Doanh nghiệp',
-      key: 'job',
-      render: (_, record) => (
-        <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-          <div
-            style={{
-              width: 44,
-              height: 44,
-              borderRadius: 10,
-              border: '1px solid #e2e8f0',
-              padding: 2,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              background: '#ffffff',
-              flexShrink: 0
-            }}
-          >
-            {record.company_logo ? (
-              <img src={record.company_logo} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
-            ) : (
-              <BankOutlined style={{ fontSize: 20, color: '#2563eb' }} />
-            )}
-          </div>
-          <div>
-            <div style={{ fontWeight: 700, color: '#0f172a', fontSize: 14 }}>{record.job_title}</div>
-            <div style={{ fontSize: 12, color: '#64748b' }}>{record.company_name}</div>
-          </div>
-        </div>
-      )
-    },
-    {
-      title: 'CV đã sử dụng',
-      dataIndex: 'cv_title',
-      key: 'cv_title',
-      render: (text) => <span style={{ fontWeight: 600, color: '#2563eb' }}>{text}</span>
-    },
-    {
-      title: 'Thời gian nộp',
-      dataIndex: 'applied_at',
-      key: 'applied_at',
-      render: (date) => new Date(date).toLocaleString('vi-VN')
-    },
-    {
-      title: 'Trạng thái xét duyệt',
-      dataIndex: 'status',
-      key: 'status',
-      render: (status) => {
-        const conf = statusConfig[status] || { color: 'default', text: status };
-        return (
-          <Tag color={conf.color} icon={conf.icon} style={{ borderRadius: 6, fontWeight: 700, padding: '4px 10px' }}>
-            {conf.text}
-          </Tag>
-        );
-      }
-    },
-    {
-      title: 'Thao tác',
-      key: 'actions',
-      render: (_, record) => (
-        <Space size={8} wrap>
-          {record.interview_id && record.interview_status === 'scheduled' && (
-            <>
-              <Button
-                size="small"
-                type="primary"
-                style={{ background: '#16a34a', borderColor: '#16a34a', borderRadius: 6, fontWeight: 700 }}
-                onClick={() => handleUpdateInterviewStatus(record.interview_id, 'confirmed')}
-              >
-                Xác nhận
-              </Button>
-              <Button
-                size="small"
-                danger
-                style={{ borderRadius: 6 }}
-                onClick={() => handleUpdateInterviewStatus(record.interview_id, 'declined')}
-              >
-                Từ chối
-              </Button>
-            </>
-          )}
-          {record.interview_status === 'confirmed' && (
-            <Tag color="green" style={{ fontWeight: 700 }}>Đã xác nhận</Tag>
-          )}
-          {record.interview_status === 'declined' && (
-            <Tag color="red" style={{ fontWeight: 700 }}>Đã từ chối</Tag>
-          )}
-          <Button type="link" onClick={() => setSelectedApp(record)} style={{ padding: 0 }}>
-            Chi tiết
-          </Button>
-        </Space>
-      )
-    }
-  ];
+  const countBy = (...statuses) => applications.filter((a) => statuses.includes(a.status)).length;
+  const lastPage = Math.max(1, Math.ceil(applications.length / PAGE_SIZE));
+  const currentPage = Math.min(page, lastPage);
+  const pageItems = applications.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
   return (
-    <div style={{ background: '#f8fafc', minHeight: '85vh', padding: '36px 0 60px' }}>
+    <div className="page">
       <div className="app-container">
-        <div style={{ marginBottom: 28 }}>
-          <Title level={2} style={{ margin: 0, color: '#0f172a', fontWeight: 800 }}>
-            Lịch sử & Tiến trình ứng tuyển
-          </Title>
-          <Text type="secondary">
-            Theo dõi trạng thái phản hồi và lịch phỏng vấn từ các nhà tuyển dụng
-          </Text>
-        </div>
+        <PageHeader
+          title="Hồ sơ đã nộp"
+          description="Theo dõi từng hồ sơ từ lúc nộp đến khi có kết quả, và trả lời lời mời phỏng vấn của doanh nghiệp."
+        />
 
-        <Card
-          style={{
-            borderRadius: 16,
-            border: '1px solid #e2e8f0'
-          }}
-          bodyStyle={{ padding: 20 }}
-        >
-          <Table
-            columns={columns}
-            dataSource={applications}
-            rowKey="id"
-            loading={loading}
-            pagination={{ pageSize: 8 }}
-            scroll={{ x: true }}
+        {!loading && applications.length > 0 && (
+          <div className="stat-grid">
+            <StatCard label="Hồ sơ đã nộp" value={applications.length} />
+            <StatCard label="Đang chờ phản hồi" value={countBy('submitted', 'viewed')} />
+            <StatCard label="Mời phỏng vấn" value={countBy('interview')} />
+            <StatCard label="Trúng tuyển" value={countBy('accepted')} />
+          </div>
+        )}
+
+        {loading ? (
+          <Skeleton active paragraph={{ rows: 8 }} title={false} />
+        ) : applications.length === 0 ? (
+          <EmptyState
+            title="Bạn chưa nộp hồ sơ nào"
+            description="Chọn một tin tuyển dụng phù hợp và nộp CV. Tiến trình xét duyệt sẽ hiện ở đây."
+            action={
+              <Link to="/jobs">
+                <Button type="primary">Tìm việc để ứng tuyển</Button>
+              </Link>
+            }
           />
-        </Card>
+        ) : (
+          <>
+            <ul className="apps-list">
+              {pageItems.map((record) => (
+                <li key={record.id} className="app-row">
+                  <div className="app-row__main">
+                    <CompanyMark name={record.company_name} logoUrl={record.company_logo} size={44} />
+                    <div className="app-row__text">
+                      <h3 className="app-row__title display">{record.job_title}</h3>
+                      <span className="app-row__company">{record.company_name}</span>
+                      <span className="app-row__meta">
+                        <span><FileTextOutlined /> {record.cv_title}</span>
+                        <span>Nộp lúc {new Date(record.applied_at).toLocaleString('vi-VN')}</span>
+                      </span>
+                    </div>
+                    <StatusTag kind="application" status={record.status} />
+                  </div>
+
+                  <ApplicationProgress app={record} />
+
+                  {record.interview_time && (
+                    <p className="app-row__interview">
+                      <CalendarOutlined /> Lịch phỏng vấn:{' '}
+                      <strong>{new Date(record.interview_time).toLocaleString('vi-VN')}</strong>
+                    </p>
+                  )}
+
+                  <div className="app-row__actions">
+                    {record.interview_id && record.interview_status === 'scheduled' && (
+                      <>
+                        <Button
+                          type="primary"
+                          onClick={() => handleUpdateInterviewStatus(record.interview_id, 'confirmed')}
+                        >
+                          Xác nhận phỏng vấn
+                        </Button>
+                        <Button
+                          danger
+                          onClick={() => handleUpdateInterviewStatus(record.interview_id, 'declined')}
+                        >
+                          Từ chối phỏng vấn
+                        </Button>
+                      </>
+                    )}
+                    {record.interview_status === 'confirmed' && (
+                      <StatusTag kind="interview" status="confirmed" />
+                    )}
+                    {record.interview_status === 'declined' && (
+                      <StatusTag kind="interview" status="declined">Bạn đã từ chối phỏng vấn</StatusTag>
+                    )}
+                    <Button className="app-row__detail" onClick={() => setSelectedApp(record)}>
+                      Xem chi tiết
+                    </Button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+
+            {applications.length > PAGE_SIZE && (
+              <Pagination
+                className="apps-list__pagination"
+                current={currentPage}
+                pageSize={PAGE_SIZE}
+                total={applications.length}
+                onChange={setPage}
+                showSizeChanger={false}
+              />
+            )}
+          </>
+        )}
       </div>
 
-      {/* Application Detail Modal */}
+      {/* Chi tiết hồ sơ */}
       <Modal
         open={Boolean(selectedApp)}
-        title="Chi tiết đơn ứng tuyển"
+        title={<span className="display">Chi tiết hồ sơ ứng tuyển</span>}
         onCancel={() => setSelectedApp(null)}
         footer={[
-          <Button key="close" type="primary" onClick={() => setSelectedApp(null)}>
+          <Button key="close" onClick={() => setSelectedApp(null)}>
             Đóng
           </Button>
         ]}
         width={650}
       >
         {selectedApp && (
-          <div style={{ padding: '8px 0' }}>
-            <Descriptions bordered column={1} size="small">
+          <div className="app-detail">
+            <ApplicationProgress app={selectedApp} />
+
+            <Descriptions bordered column={1} size="small" className="app-detail__desc">
               <Descriptions.Item label="Công việc">{selectedApp.job_title}</Descriptions.Item>
               <Descriptions.Item label="Công ty">{selectedApp.company_name}</Descriptions.Item>
               <Descriptions.Item label="CV ứng tuyển">{selectedApp.cv_title}</Descriptions.Item>
@@ -218,93 +219,83 @@ export default function CandidateApplicationsPage() {
                 {new Date(selectedApp.applied_at).toLocaleString('vi-VN')}
               </Descriptions.Item>
               <Descriptions.Item label="Trạng thái">
-                <Tag color={statusConfig[selectedApp.status]?.color || 'blue'}>
-                  {statusConfig[selectedApp.status]?.text || selectedApp.status}
-                </Tag>
+                <StatusTag kind="application" status={selectedApp.status} />
               </Descriptions.Item>
               <Descriptions.Item label="Lời nhắn ứng viên">
                 {selectedApp.cover_letter || 'Không có'}
               </Descriptions.Item>
               {selectedApp.note && (
                 <Descriptions.Item label="Ghi chú từ công ty">
-                  <span style={{ color: '#059669', fontWeight: 600 }}>{selectedApp.note}</span>
+                  <span className="app-detail__note">{selectedApp.note}</span>
                 </Descriptions.Item>
               )}
             </Descriptions>
 
-            {/* Scheduled Interview Info if exists */}
+            {/* Lịch phỏng vấn nếu đã được xếp */}
             {selectedApp.interview_time && (
-              <Alert
-                type="info"
-                showIcon
-                icon={<CalendarOutlined />}
-                message="Lịch phỏng vấn đã được xếp"
-                description={
-                  <div style={{ marginTop: 8 }}>
-                    <div>
-                      <strong>Thời gian:</strong>{' '}
-                      {new Date(selectedApp.interview_time).toLocaleString('vi-VN')}
-                    </div>
-                    <div>
-                      <strong>Hình thức:</strong>{' '}
-                      {selectedApp.interview_format === 'online' ? 'Trực tuyến (Google Meet)' : 'Trực tiếp tại văn phòng'}
-                    </div>
-                    <div>
-                      <strong>Địa điểm / Link họp:</strong>{' '}
-                      {selectedApp.interview_location.startsWith('http') ? (
-                        <a href={selectedApp.interview_location} target="_blank" rel="noreferrer" style={{ fontWeight: 700 }}>
-                          {selectedApp.interview_location}
-                        </a>
-                      ) : (
-                        selectedApp.interview_location
-                      )}
-                    </div>
-                    {selectedApp.interview_note && (
-                      <div style={{ marginTop: 4, color: '#475569' }}>
-                        <strong>Ghi chú:</strong> {selectedApp.interview_note}
-                      </div>
+              <section className="app-detail__interview">
+                <h4 className="app-detail__interview-title display">
+                  <CalendarOutlined /> Lịch phỏng vấn đã được xếp
+                </h4>
+                <p className="app-detail__when">
+                  {new Date(selectedApp.interview_time).toLocaleString('vi-VN')}
+                </p>
+                <dl className="app-detail__facts">
+                  <dt>Hình thức</dt>
+                  <dd>
+                    {selectedApp.interview_format === 'online' ? 'Trực tuyến (Google Meet)' : 'Trực tiếp tại văn phòng'}
+                  </dd>
+                  <dt>Địa điểm / Link họp</dt>
+                  <dd>
+                    {selectedApp.interview_location?.startsWith('http') ? (
+                      <a href={selectedApp.interview_location} target="_blank" rel="noreferrer" className="app-detail__link">
+                        {selectedApp.interview_location}
+                      </a>
+                    ) : (
+                      selectedApp.interview_location
                     )}
+                  </dd>
+                  {selectedApp.interview_note && (
+                    <>
+                      <dt>Ghi chú</dt>
+                      <dd>{selectedApp.interview_note}</dd>
+                    </>
+                  )}
+                </dl>
 
-                    {selectedApp.interview_status === 'scheduled' && (
-                      <div style={{ marginTop: 14, paddingTop: 12, borderTop: '1px solid #bfdbfe' }}>
-                        <Space size={10}>
-                          <Button
-                            type="primary"
-                            style={{ background: '#16a34a', borderColor: '#16a34a', borderRadius: 8, fontWeight: 700 }}
-                            onClick={() => handleUpdateInterviewStatus(selectedApp.interview_id, 'confirmed')}
-                          >
-                            Xác nhận tham gia phỏng vấn
-                          </Button>
-                          <Button
-                            danger
-                            style={{ borderRadius: 8, fontWeight: 600 }}
-                            onClick={() => handleUpdateInterviewStatus(selectedApp.interview_id, 'declined')}
-                          >
-                            Từ chối phỏng vấn
-                          </Button>
-                        </Space>
-                      </div>
-                    )}
-
-                    {selectedApp.interview_status === 'confirmed' && (
-                      <div style={{ marginTop: 12 }}>
-                        <Tag color="green" style={{ fontWeight: 700, padding: '4px 10px', borderRadius: 6 }}>
-                          BẠN ĐÃ XÁC NHẬN THAM GIA BUỔI PHỎNG VẤN NÀY
-                        </Tag>
-                      </div>
-                    )}
-
-                    {selectedApp.interview_status === 'declined' && (
-                      <div style={{ marginTop: 12 }}>
-                        <Tag color="red" style={{ fontWeight: 700, padding: '4px 10px', borderRadius: 6 }}>
-                          BẠN ĐÃ TỪ CHỐI BUỔI PHỎNG VẤN NÀY
-                        </Tag>
-                      </div>
-                    )}
+                {selectedApp.interview_status === 'scheduled' && (
+                  <div className="app-detail__actions">
+                    <Button
+                      type="primary"
+                      onClick={() => handleUpdateInterviewStatus(selectedApp.interview_id, 'confirmed')}
+                    >
+                      Xác nhận tham gia phỏng vấn
+                    </Button>
+                    <Button
+                      danger
+                      onClick={() => handleUpdateInterviewStatus(selectedApp.interview_id, 'declined')}
+                    >
+                      Từ chối phỏng vấn
+                    </Button>
                   </div>
-                }
-                style={{ marginTop: 20 }}
-              />
+                )}
+
+                {selectedApp.interview_status === 'confirmed' && (
+                  <div className="app-detail__answer">
+                    <StatusTag kind="interview" status="confirmed">
+                      Bạn đã xác nhận tham gia buổi phỏng vấn này
+                    </StatusTag>
+                  </div>
+                )}
+
+                {selectedApp.interview_status === 'declined' && (
+                  <div className="app-detail__answer">
+                    <StatusTag kind="interview" status="declined">
+                      Bạn đã từ chối buổi phỏng vấn này
+                    </StatusTag>
+                  </div>
+                )}
+              </section>
             )}
           </div>
         )}

@@ -1,0 +1,45 @@
+.apply-modal__head { padding-right: 24px; }
+.apply-modal__title { font-size: 19px; font-weight: 700; color: var(--ink); line-height: 1.25; }
+.apply-modal__job { margin-top: 2px; font-size: 13.5px; font-weight: 400; color: var(--ink-2); }
+
+.apply-modal__notice { padding: 16px 0 4px; text-align: center; }
+.apply-modal__notice .ant-alert { margin-bottom: 16px; text-align: left; }
+
+.apply-modal__form { margin-top: 16px; }
+.apply-modal__form .ant-form-item-label > label { font-weight: 600; color: var(--ink); }
+
+/* Danh sách CV dạng ô chọn */
+.apply-modal__cv-group.ant-radio-group { width: 100%; }
+.apply-modal__cv-list { display: flex; flex-direction: column; gap: 8px; }
+.apply-modal__cv {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.apply-modal__cv:hover { border-color: var(--pine); }
+.apply-modal__cv:has(.ant-radio-wrapper-checked) {
+  border-color: var(--pine);
+  background: var(--pine-tint);
+}
+.apply-modal__cv-radio.ant-radio-wrapper { width: 100%; }
+.apply-modal__cv-body {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+.apply-modal__cv-icon { color: var(--ink-3); font-size: 15px; }
+.apply-modal__cv-title { font-weight: 600; color: var(--ink); }
+.apply-modal__chip {
+  padding: 1px 7px;
+  border-radius: var(--r-tag);
+  background: var(--line-soft);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.apply-modal__chip.is-default { background: var(--surface); border: 1px solid var(--pine); color: var(--pine-dark); }
+
+.apply-modal__actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }

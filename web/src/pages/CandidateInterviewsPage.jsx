@@ -1,25 +1,25 @@
 import React, { useState, useEffect } from 'react';
-import {
-  Card,
-  Row,
-  Col,
-  Tag,
-  Typography,
-  Button,
-  Empty,
-  Spin,
-  Space,
-  message,
-  Divider
-} from 'antd';
-import {
-  CalendarOutlined,
-  VideoCameraOutlined,
-  EnvironmentOutlined
-} from '@ant-design/icons';
+import { Link } from 'react-router-dom';
+import { Button, Skeleton, message } from 'antd';
+import { VideoCameraOutlined, EnvironmentOutlined } from '@ant-design/icons';
 import api from '../api/client';
+import PageHeader from '../components/ui/PageHeader';
+import StatusTag from '../components/ui/StatusTag';
+import EmptyState from '../components/ui/EmptyState';
+import CompanyMark from '../components/ui/CompanyMark';
+import { statusText } from '../utils/statusLabels';
+import './CandidateInterviewsPage.css';
 
-const { Title, Text, Paragraph } = Typography;
+// Tách giờ và ngày để giờ phỏng vấn là chữ to nhất trên thẻ
+function splitDateTime(value) {
+  const d = new Date(value);
+  return {
+    time: d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
+    weekday: d.toLocaleDateString('vi-VN', { weekday: 'long' }),
+    date: d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' }),
+    isPast: d.getTime() < Date.now()
+  };
+}
 
 export default function CandidateInterviewsPage() {
   const [interviews, setInterviews] = useState([]);
@@ -46,145 +46,119 @@ export default function CandidateInterviewsPage() {
   const updateStatus = async (id, status) => {
     try {
       await api.patch(`/interviews/${id}/status`, { status });
-      message.success(`Đã cập nhật trạng thái phỏng vấn: ${status}`);
+      message.success(`Đã cập nhật trạng thái phỏng vấn: ${statusText('interview', status)}`);
       fetchInterviews();
     } catch (err) {
       message.error(err.message);
     }
   };
 
-  const statusConfig = {
-    scheduled: { color: 'blue', text: 'Chờ diễn ra' },
-    confirmed: { color: 'green', text: 'Đã xác nhận tham gia' },
-    declined: { color: 'red', text: 'Đã từ chối' },
-    cancelled: { color: 'default', text: 'Đã hủy' },
-    done: { color: 'purple', text: 'Đã hoàn thành' }
-  };
-
   return (
-    <div style={{ background: '#f8fafc', minHeight: '85vh', padding: '36px 0 60px' }}>
+    <div className="page">
       <div className="app-container">
-        <div style={{ marginBottom: 28 }}>
-          <Title level={2} style={{ margin: 0, color: '#0f172a', fontWeight: 800 }}>
-            Lịch phỏng vấn của tôi
-          </Title>
-          <Text type="secondary">
-            Xem thông tin phòng họp trực tuyến và quản lý các lịch hẹn phỏng vấn từ nhà tuyển dụng
-          </Text>
-        </div>
+        <PageHeader
+          title="Lịch phỏng vấn"
+          description="Giờ, ngày và nơi phỏng vấn doanh nghiệp đã hẹn. Xác nhận sớm để doanh nghiệp giữ lịch cho bạn."
+        />
 
         {loading ? (
-          <div style={{ textAlign: 'center', padding: '80px 0' }}>
-            <Spin size="large" />
-          </div>
+          <Skeleton active paragraph={{ rows: 8 }} title={false} />
         ) : interviews.length === 0 ? (
-          <Card style={{ borderRadius: 16, textAlign: 'center', padding: '60px 0' }}>
-            <Empty description="Bạn chưa có lịch phỏng vấn nào." />
-          </Card>
+          <EmptyState
+            title="Bạn chưa có lịch phỏng vấn nào"
+            description="Khi doanh nghiệp mời phỏng vấn, lịch hẹn sẽ hiện ở đây. Nộp thêm hồ sơ để có thêm cơ hội."
+            action={
+              <Link to="/jobs">
+                <Button type="primary">Tìm việc để ứng tuyển</Button>
+              </Link>
+            }
+          />
         ) : (
-          <Row gutter={[20, 20]}>
-            {interviews.map((item) => (
-              <Col xs={24} md={12} key={item.id}>
-                <Card
-                  style={{
-                    borderRadius: 16,
-                    border: '1px solid #e2e8f0',
-                    background: '#ffffff'
-                  }}
-                  bodyStyle={{ padding: 24 }}
+          <div className="interviews-page__list">
+            {interviews.map((item) => {
+              const when = splitDateTime(item.scheduled_at);
+              const isLink = item.location?.startsWith('http');
+              const inactive = ['declined', 'cancelled', 'done'].includes(item.status);
+              return (
+                <article
+                  key={item.id}
+                  className={`interview-card${inactive || when.isPast ? ' is-dim' : ''}`}
                 >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16 }}>
-                    <div>
-                      <Title level={5} style={{ margin: 0, color: '#0f172a', fontWeight: 700 }}>
-                        {item.job_title}
-                      </Title>
-                      <div style={{ color: '#2563eb', fontWeight: 600, fontSize: 13, marginTop: 2 }}>
-                        {item.company_name}
-                      </div>
-                    </div>
-                    <Tag color={statusConfig[item.status]?.color || 'blue'} style={{ borderRadius: 6, fontWeight: 700 }}>
-                      {statusConfig[item.status]?.text || item.status}
-                    </Tag>
+                  <div className="interview-card__when">
+                    <span className="interview-card__time display">{when.time}</span>
+                    <span className="interview-card__date">
+                      <span className="interview-card__weekday">{when.weekday}</span>
+                      <span>{when.date}</span>
+                    </span>
                   </div>
 
-                  <div style={{ background: '#f8fafc', padding: 14, borderRadius: 12, marginBottom: 16 }}>
-                    <div style={{ fontSize: 14, marginBottom: 6 }}>
-                      <CalendarOutlined style={{ color: '#2563eb', marginRight: 8 }} />
-                      <strong>Thời gian:</strong>{' '}
-                      <span style={{ color: '#0f172a', fontWeight: 700 }}>
-                        {new Date(item.scheduled_at).toLocaleString('vi-VN')}
+                  <div className="interview-card__body">
+                    <div className="interview-card__head">
+                      <CompanyMark name={item.company_name} logoUrl={item.company_logo} size={40} />
+                      <div className="interview-card__titles">
+                        <h3 className="interview-card__job display">{item.job_title}</h3>
+                        <span className="interview-card__company">{item.company_name}</span>
+                      </div>
+                      <StatusTag kind="interview" status={item.status} />
+                    </div>
+
+                    <div className="interview-card__place">
+                      <span className="interview-card__format">
+                        {item.format === 'online' ? <VideoCameraOutlined /> : <EnvironmentOutlined />}
+                        {item.format === 'online' ? 'Trực tuyến (Google Meet)' : 'Trực tiếp tại trụ sở'}
                       </span>
-                    </div>
-
-                    <div style={{ fontSize: 13, marginBottom: 6 }}>
-                      <VideoCameraOutlined style={{ color: '#10b981', marginRight: 8 }} />
-                      <strong>Hình thức:</strong>{' '}
-                      {item.format === 'online' ? 'Trực tuyến (Google Meet)' : 'Trực tiếp tại trụ sở'}
-                    </div>
-
-                    <div style={{ fontSize: 13 }}>
-                      <EnvironmentOutlined style={{ color: '#6366f1', marginRight: 8 }} />
-                      <strong>Địa điểm / Đường dẫn:</strong>{' '}
-                      {item.location?.startsWith('http') ? (
-                        <a href={item.location} target="_blank" rel="noreferrer" style={{ fontWeight: 700, color: '#2563eb' }}>
-                          {item.location} (Nhấp để vào phòng)
+                      {isLink ? (
+                        <a
+                          className="interview-card__location is-link"
+                          href={item.location}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          {item.location}
                         </a>
                       ) : (
-                        item.location
+                        <span className="interview-card__location">{item.location}</span>
                       )}
                     </div>
-                  </div>
 
-                  {item.note && (
-                    <Paragraph style={{ color: '#64748b', fontSize: 13, marginBottom: 16 }}>
-                      <strong>Ghi chú:</strong> {item.note}
-                    </Paragraph>
-                  )}
-
-                  <Divider style={{ margin: '14px 0' }} />
-
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    {item.location?.startsWith('http') ? (
-                      <Button
-                        type="primary"
-                        icon={<VideoCameraOutlined />}
-                        href={item.location}
-                        target="_blank"
-                        style={{ background: '#059669', borderColor: '#059669', borderRadius: 8 }}
-                      >
-                        Tham gia phỏng vấn
-                      </Button>
-                    ) : (
-                      <span />
+                    {item.note && (
+                      <p className="interview-card__note">
+                        <strong>Ghi chú:</strong> {item.note}
+                      </p>
                     )}
 
-                    <Space>
-                      {item.status === 'scheduled' && (
-                        <>
+                    {(isLink || item.status === 'scheduled') && (
+                      <div className="interview-card__actions">
+                        {isLink && (
                           <Button
-                            size="small"
                             type="primary"
-                            onClick={() => updateStatus(item.id, 'confirmed')}
-                            style={{ background: '#2563eb', borderRadius: 6 }}
+                            icon={<VideoCameraOutlined />}
+                            href={item.location}
+                            target="_blank"
                           >
-                            Xác nhận tham gia
+                            Vào phòng phỏng vấn
                           </Button>
-                          <Button
-                            size="small"
-                            danger
-                            onClick={() => updateStatus(item.id, 'declined')}
-                            style={{ borderRadius: 6 }}
-                          >
-                            Từ chối
-                          </Button>
-                        </>
-                      )}
-                    </Space>
+                        )}
+                        {item.status === 'scheduled' && (
+                          <>
+                            <Button
+                              type={isLink ? 'default' : 'primary'}
+                              onClick={() => updateStatus(item.id, 'confirmed')}
+                            >
+                              Xác nhận tham gia
+                            </Button>
+                            <Button danger onClick={() => updateStatus(item.id, 'declined')}>
+                              Từ chối lịch
+                            </Button>
+                          </>
+                        )}
+                      </div>
+                    )}
                   </div>
-                </Card>
-              </Col>
-            ))}
-          </Row>
+                </article>
+              );
+            })}
+          </div>
         )}
       </div>
     </div>

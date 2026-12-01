@@ -121,7 +121,7 @@ export default function Navbar() {
 
   const notificationContent = (
     <div style={{ width: 340, maxHeight: 420, overflowY: 'auto' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, paddingBottom: 8, borderBottom: '1px solid #f1f5f9' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, paddingBottom: 8, borderBottom: '1px solid var(--line-soft)' }}>
         <Text strong>Thông báo ({unreadCount})</Text>
         {unreadCount > 0 && (
           <Button type="link" size="small" onClick={markAllRead} style={{ padding: 0 }}>
@@ -139,7 +139,7 @@ export default function Navbar() {
               cursor: 'pointer',
               padding: '10px 8px',
               borderRadius: 8,
-              background: item.is_read ? 'transparent' : '#f0f9ff',
+              background: item.is_read ? 'transparent' : 'var(--pine-tint)',
               marginBottom: 4
             }}
           >
@@ -190,7 +190,7 @@ export default function Navbar() {
           },
           {
             key: 'cand_saved',
-            icon: <HeartOutlined style={{ color: '#ef4444' }} />,
+            icon: <HeartOutlined style={{ color: 'var(--brick)' }} />,
             label: 'Việc làm đã lưu',
             onClick: () => navigate('/candidate/saved')
           },
@@ -284,22 +284,6 @@ export default function Navbar() {
         <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0, textDecoration: 'none' }}>
           <span className="display" style={{ fontSize: 23, fontWeight: 750, color: 'var(--ink)', lineHeight: 1 }}>
             Job<span style={{ color: 'var(--pine)' }}>UTEHY</span>
-          </span>
-          <span
-            className="desktop-only"
-            style={{
-              fontSize: 11,
-              fontWeight: 700,
-              color: 'var(--pine-dark)',
-              background: 'var(--pine-tint)',
-              border: '1px solid transparent',
-              padding: '3px 9px',
-              borderRadius: 20,
-              letterSpacing: 0.2,
-              lineHeight: 1
-            }}
-          >
-            Việc Làm & Thực Tập
           </span>
         </Link>
 
@@ -397,7 +381,7 @@ export default function Navbar() {
                     icon={<BellOutlined style={{ fontSize: 16, color: 'var(--ink-2)' }} />}
                     style={{
                       border: '1px solid var(--line)',
-                      background: '#f8fafc',
+                      background: 'var(--surface)',
                       width: 36,
                       height: 36,
                       display: 'flex',
@@ -418,9 +402,9 @@ export default function Navbar() {
                     style={{
                       background:
                         user?.role === 'admin'
-                          ? '#ef4444'
+                          ? 'var(--ink)'
                           : user?.role === 'company'
-                          ? '#0d9488'
+                          ? 'var(--pine-dark)'
                           : 'var(--pine)',
                       flexShrink: 0
                     }}
@@ -480,7 +464,7 @@ export default function Navbar() {
                     height: 36,
                     padding: '0 16px',
                     borderColor: 'var(--line)',
-                    color: '#1e293b'
+                    color: 'var(--ink)'
                   }}
                 >
                   Đăng nhập
@@ -496,8 +480,7 @@ export default function Navbar() {
                     height: 36,
                     padding: '0 16px',
                     background: 'var(--pine)',
-                    border: 'none',
-                    boxShadow: '0 2px 8px rgba(37, 99, 235, 0.3)'
+                    border: 'none'
                   }}
                 >
                   Đăng ký
@@ -510,7 +493,7 @@ export default function Navbar() {
           <Button
             className="mobile-only"
             type="text"
-            icon={<MenuOutlined style={{ fontSize: 20, color: '#334155' }} />}
+            icon={<MenuOutlined style={{ fontSize: 20, color: 'var(--ink-2)' }} />}
             onClick={() => setDrawerOpen(true)}
             style={{
               width: 38,
@@ -528,7 +511,7 @@ export default function Navbar() {
       <Drawer
         title={
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ fontSize: 18, fontWeight: 800, color: 'var(--ink)' }}>
+            <span className="display" style={{ fontSize: 18, fontWeight: 750, color: 'var(--ink)' }}>
               Job<span style={{ color: 'var(--pine)' }}>UTEHY</span>
             </span>
           </div>
@@ -548,9 +531,9 @@ export default function Navbar() {
                 style={{
                   background:
                     user?.role === 'admin'
-                      ? '#ef4444'
+                      ? 'var(--ink)'
                       : user?.role === 'company'
-                      ? '#0d9488'
+                      ? 'var(--pine-dark)'
                       : 'var(--pine)'
                 }}
               />
@@ -578,7 +561,7 @@ export default function Navbar() {
 
             {isCandidate && (
               <>
-                <div style={{ height: 1, background: '#f1f5f9', margin: '8px 0' }} />
+                <div style={{ height: 1, background: 'var(--line-soft)', margin: '8px 0' }} />
                 <Link to="/candidate/profile" onClick={() => setDrawerOpen(false)} className={`nav-link-item ${location.pathname === '/candidate/profile' ? 'active' : ''}`}>
                   Hồ sơ cá nhân
                 </Link>
@@ -599,7 +582,7 @@ export default function Navbar() {
 
             {isCompany && (
               <>
-                <div style={{ height: 1, background: '#f1f5f9', margin: '8px 0' }} />
+                <div style={{ height: 1, background: 'var(--line-soft)', margin: '8px 0' }} />
                 <Link to="/company/dashboard" onClick={() => setDrawerOpen(false)} className={`nav-link-item ${location.pathname === '/company/dashboard' ? 'active' : ''}`}>
                   Bảng điều khiển
                 </Link>
@@ -614,7 +597,7 @@ export default function Navbar() {
 
             {isAdmin && (
               <>
-                <div style={{ height: 1, background: '#f1f5f9', margin: '8px 0' }} />
+                <div style={{ height: 1, background: 'var(--line-soft)', margin: '8px 0' }} />
                 <Link to="/admin/dashboard" onClick={() => setDrawerOpen(false)} className={`nav-link-item ${location.pathname === '/admin/dashboard' ? 'active' : ''}`}>
                   Thống kê hệ thống
                 </Link>

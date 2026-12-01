@@ -1,0 +1,41 @@
+/* Trang tổng quan quản trị (nằm trong DashboardLayout) */
+.adash__alert { margin-bottom: 20px; border-radius: var(--r-card); }
+
+.adash__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+/* .panel + .panel trong ui.css thêm lề trên; lưới đã có gap */
+.adash__grid .panel + .panel { margin-top: 0; }
+.adash__panel { min-width: 0; }
+
+.adash__panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.adash__more.ant-btn { padding: 0; height: auto; }
+
+.adash__bar + .adash__bar { margin-top: 12px; }
+.adash__bar-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13.5px;
+}
+.adash__bar-label { font-weight: 500; color: var(--ink); min-width: 0; }
+.adash__bar-value { color: var(--ink-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.adash__bar .ant-progress { margin: 2px 0 0; }
+
+.adash__empty { color: var(--ink-3); padding: 8px 0; }
+
+.adash__cell-main { min-width: 160px; }
+.adash__strong { font-weight: 600; color: var(--ink); }
+.adash__sub { font-size: 12.5px; color: var(--ink-3); }
+.adash__muted { color: var(--ink-2); }
+
+@media (max-width: 1100px) {
+  .adash__grid { grid-template-columns: minmax(0, 1fr); }
+}

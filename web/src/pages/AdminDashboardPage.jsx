@@ -1,31 +1,23 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Row,
-  Col,
-  Card,
-  Statistic,
   Table,
-  Tag,
-  Typography,
   Progress,
   Button,
-  Space,
   Alert,
   message
 } from 'antd';
 import {
-  UserOutlined,
-  BankOutlined,
-  FileDoneOutlined,
-  ClockCircleOutlined,
   AuditOutlined,
-  CalendarOutlined,
   FileExcelOutlined
 } from '@ant-design/icons';
 import api from '../api/client';
-
-const { Title, Text } = Typography;
+import PageHeader from '../components/ui/PageHeader';
+import StatCard from '../components/ui/StatCard';
+import StatusTag from '../components/ui/StatusTag';
+import EmptyState from '../components/ui/EmptyState';
+import { statusText } from '../utils/statusLabels';
+import './AdminDashboardPage.css';
 
 export default function AdminDashboardPage() {
   const navigate = useNavigate();
@@ -63,26 +55,23 @@ export default function AdminDashboardPage() {
       dataIndex: 'title',
       key: 'title',
       render: (t, r) => (
-        <div>
-          <div style={{ fontWeight: 700, color: '#0f172a' }}>{t}</div>
-          <div style={{ fontSize: 12, color: '#64748b' }}>{r.company_name}</div>
+        <div className="adash__cell-main">
+          <div className="adash__strong">{t}</div>
+          <div className="adash__sub">{r.company_name}</div>
         </div>
       )
     },
     {
       title: 'Địa điểm',
       dataIndex: 'location',
-      key: 'location'
+      key: 'location',
+      render: (t) => <span className="adash__muted">{t}</span>
     },
     {
       title: 'Trạng thái',
       dataIndex: 'status',
       key: 'status',
-      render: (s) => (
-        <Tag color={s === 'approved' ? 'green' : s === 'pending' ? 'gold' : 'default'}>
-          {s === 'approved' ? 'Đã duyệt' : s === 'pending' ? 'Chờ duyệt' : s}
-        </Tag>
-      )
+      render: (s) => <StatusTag kind="job" status={s} />
     }
   ];
 
@@ -91,15 +80,15 @@ export default function AdminDashboardPage() {
       title: 'Ứng viên',
       dataIndex: 'candidate_name',
       key: 'candidate_name',
-      render: (t) => <strong style={{ color: '#0f172a' }}>{t}</strong>
+      render: (t) => <span className="adash__strong">{t}</span>
     },
     {
-      title: 'Vị trí & Công ty',
+      title: 'Vị trí & công ty',
       key: 'job',
       render: (_, r) => (
-        <div>
+        <div className="adash__cell-main">
           <div>{r.job_title}</div>
-          <div style={{ fontSize: 12, color: '#64748b' }}>{r.company_name}</div>
+          <div className="adash__sub">{r.company_name}</div>
         </div>
       )
     },
@@ -107,11 +96,7 @@ export default function AdminDashboardPage() {
       title: 'Trạng thái',
       dataIndex: 'status',
       key: 'status',
-      render: (s) => (
-        <Tag color={s === 'accepted' ? 'green' : s === 'interview' ? 'purple' : 'blue'}>
-          {s.toUpperCase()}
-        </Tag>
-      )
+      render: (s) => <StatusTag kind="application" status={s} />
     }
   ];
 
@@ -151,7 +136,7 @@ export default function AdminDashboardPage() {
   };
 
   return (
-    <div style={{ background: '#f8fafc', minHeight: '85vh', padding: '36px 0 60px' }}>
+    <div className="adash">
       <div className="app-container">
         {error && !stats && (
           <Alert
@@ -164,206 +149,136 @@ export default function AdminDashboardPage() {
                 Thử lại
               </Button>
             }
-            style={{ marginBottom: 24, borderRadius: 12 }}
+            className="adash__alert"
           />
         )}
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 28, flexWrap: 'wrap', gap: 16 }}>
-          <div>
-            <Title level={2} style={{ margin: 0, color: '#0f172a', fontWeight: 800 }}>
-              Bảng điều khiển Quản trị hệ thống
-            </Title>
-            <Text type="secondary">
-              Báo cáo - Thống kê và kiểm soát hoạt động tuyển dụng toàn diện
-            </Text>
-          </div>
+        <PageHeader
+          title="Tổng quan hệ thống"
+          description="Số liệu sinh viên, doanh nghiệp, tin tuyển dụng và hồ sơ ứng tuyển trên toàn hệ thống."
+          actions={
+            <>
+              <Button icon={<FileExcelOutlined />} onClick={handleExportReport}>
+                Xuất báo cáo Excel
+              </Button>
+              <Button onClick={() => navigate('/admin/users')}>
+                Quản lý tài khoản
+              </Button>
+              <Button type="primary" icon={<AuditOutlined />} onClick={() => navigate('/admin/jobs')}>
+                Duyệt tin ({summary.pending_jobs || 0} tin chờ)
+              </Button>
+            </>
+          }
+        />
 
-          <Space wrap>
-            <Button
-              icon={<FileExcelOutlined />}
-              onClick={handleExportReport}
-              style={{ color: '#059669', borderColor: '#059669', fontWeight: 600, borderRadius: 8 }}
-            >
-              Xuất báo cáo Excel
-            </Button>
-            <Button
-              type="primary"
-              icon={<AuditOutlined />}
-              onClick={() => navigate('/admin/jobs')}
-              style={{ background: '#2563eb', borderRadius: 8, fontWeight: 600 }}
-            >
-              Kiểm duyệt tin ({summary.pending_jobs || 0} tin chờ)
-            </Button>
-            <Button
-              onClick={() => navigate('/admin/users')}
-              style={{ borderRadius: 8, fontWeight: 600 }}
-            >
-              Quản lý tài khoản
-            </Button>
-          </Space>
+        <div className="stat-grid adash__stats">
+          <StatCard label="Sinh viên" value={summary.total_candidates || 0} loading={loading} />
+          <StatCard label="Doanh nghiệp" value={summary.total_companies || 0} loading={loading} />
+          <StatCard label="Tổng việc làm" value={summary.total_jobs || 0} loading={loading} />
+          <StatCard
+            label="Tin chờ duyệt"
+            value={summary.pending_jobs || 0}
+            hint={summary.pending_jobs ? 'Cần kiểm duyệt' : undefined}
+            loading={loading}
+          />
+          <StatCard label="Lượt nộp đơn" value={summary.total_applications || 0} loading={loading} />
+          <StatCard label="Lịch phỏng vấn" value={summary.total_interviews || 0} loading={loading} />
         </div>
 
-        {/* 6 Metric Cards */}
-        <Row gutter={[20, 20]} style={{ marginBottom: 28 }}>
-          <Col xs={12} sm={8} lg={4}>
-            <Card loading={loading} style={{ borderRadius: 14, border: '1px solid #e2e8f0' }}>
-              <Statistic
-                title="Sinh viên"
-                value={summary.total_candidates || 0}
-                prefix={<UserOutlined style={{ color: '#3b82f6', marginRight: 6 }} />}
-                valueStyle={{ fontWeight: 800, color: '#0f172a' }}
-              />
-            </Card>
-          </Col>
-          <Col xs={12} sm={8} lg={4}>
-            <Card loading={loading} style={{ borderRadius: 14, border: '1px solid #e2e8f0' }}>
-              <Statistic
-                title="Doanh nghiệp"
-                value={summary.total_companies || 0}
-                prefix={<BankOutlined style={{ color: '#0d9488', marginRight: 6 }} />}
-                valueStyle={{ fontWeight: 800, color: '#0f172a' }}
-              />
-            </Card>
-          </Col>
-          <Col xs={12} sm={8} lg={4}>
-            <Card loading={loading} style={{ borderRadius: 14, border: '1px solid #e2e8f0' }}>
-              <Statistic
-                title="Tổng việc làm"
-                value={summary.total_jobs || 0}
-                prefix={<FileDoneOutlined style={{ color: '#6366f1', marginRight: 6 }} />}
-                valueStyle={{ fontWeight: 800, color: '#0f172a' }}
-              />
-            </Card>
-          </Col>
-          <Col xs={12} sm={8} lg={4}>
-            <Card loading={loading} style={{ borderRadius: 14, border: '1px solid #e2e8f0' }}>
-              <Statistic
-                title="Tin chờ duyệt"
-                value={summary.pending_jobs || 0}
-                prefix={<ClockCircleOutlined style={{ color: '#f59e0b', marginRight: 6 }} />}
-                valueStyle={{ fontWeight: 800, color: '#f59e0b' }}
-              />
-            </Card>
-          </Col>
-          <Col xs={12} sm={8} lg={4}>
-            <Card loading={loading} style={{ borderRadius: 14, border: '1px solid #e2e8f0' }}>
-              <Statistic
-                title="Lượt nộp đơn"
-                value={summary.total_applications || 0}
-                prefix={<AuditOutlined style={{ color: '#10b981', marginRight: 6 }} />}
-                valueStyle={{ fontWeight: 800, color: '#059669' }}
-              />
-            </Card>
-          </Col>
-          <Col xs={12} sm={8} lg={4}>
-            <Card loading={loading} style={{ borderRadius: 14, border: '1px solid #e2e8f0' }}>
-              <Statistic
-                title="Lịch phỏng vấn"
-                value={summary.total_interviews || 0}
-                prefix={<CalendarOutlined style={{ color: '#ec4899', marginRight: 6 }} />}
-                valueStyle={{ fontWeight: 800, color: '#db2777' }}
-              />
-            </Card>
-          </Col>
-        </Row>
-
-        {/* Charts & Breakdown Row */}
-        <Row gutter={[24, 24]} style={{ marginBottom: 28 }}>
-          <Col xs={24} lg={12}>
-            <Card
-              title={<span style={{ fontWeight: 800 }}>Phân bố việc làm theo Ngành nghề</span>}
-              style={{ borderRadius: 16, border: '1px solid #e2e8f0' }}
-              bodyStyle={{ padding: 24 }}
-            >
-              {stats?.jobsByCategory?.map((item, idx) => {
+        <div className="adash__grid">
+          <section className="panel adash__panel">
+            <h2 className="panel__title">Việc làm theo ngành nghề</h2>
+            {stats?.jobsByCategory?.length ? (
+              stats.jobsByCategory.map((item, idx) => {
                 const total = summary.total_jobs || 1;
                 const percent = Math.round((item.job_count / total) * 100);
                 return (
-                  <div key={idx} style={{ marginBottom: 14 }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 4 }}>
-                      <span style={{ fontWeight: 600 }}>{item.category_name}</span>
-                      <span style={{ color: '#64748b' }}>{item.job_count} tin ({percent}%)</span>
+                  <div key={idx} className="adash__bar">
+                    <div className="adash__bar-head">
+                      <span className="adash__bar-label">{item.category_name}</span>
+                      <span className="adash__bar-value">{item.job_count} tin ({percent}%)</span>
                     </div>
-                    <Progress
-                      percent={percent}
-                      strokeColor={idx === 0 ? '#2563eb' : idx === 1 ? '#0d9488' : '#6366f1'}
-                      showInfo={false}
-                    />
+                    <Progress percent={percent} strokeColor="var(--pine)" showInfo={false} />
                   </div>
                 );
-              })}
-            </Card>
-          </Col>
+              })
+            ) : (
+              !loading && <p className="adash__empty">Chưa có tin tuyển dụng nào được phân ngành.</p>
+            )}
+          </section>
 
-          <Col xs={24} lg={12}>
-            <Card
-              title={<span style={{ fontWeight: 800 }}>Tỷ lệ hồ sơ ứng tuyển theo trạng thái</span>}
-              style={{ borderRadius: 16, border: '1px solid #e2e8f0' }}
-              bodyStyle={{ padding: 24 }}
-            >
-              {stats?.appsByStatus?.map((item, idx) => {
+          <section className="panel adash__panel">
+            <h2 className="panel__title">Hồ sơ ứng tuyển theo trạng thái</h2>
+            {stats?.appsByStatus?.length ? (
+              stats.appsByStatus.map((item, idx) => {
                 const total = summary.total_applications || 1;
                 const percent = Math.round((item.count / total) * 100);
-                const labels = {
-                  submitted: 'Mới nộp (Chờ duyệt)',
-                  viewed: 'Đã xem hồ sơ',
-                  interview: 'Đã xếp lịch phỏng vấn',
-                  accepted: 'Trúng tuyển tiếp nhận',
-                  rejected: 'Từ chối'
-                };
                 return (
-                  <div key={idx} style={{ marginBottom: 14 }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, marginBottom: 4 }}>
-                      <span style={{ fontWeight: 600 }}>{labels[item.status] || item.status}</span>
-                      <span style={{ color: '#64748b' }}>{item.count} hồ sơ ({percent}%)</span>
+                  <div key={idx} className="adash__bar">
+                    <div className="adash__bar-head">
+                      <span className="adash__bar-label">{statusText('application', item.status)}</span>
+                      <span className="adash__bar-value">{item.count} hồ sơ ({percent}%)</span>
                     </div>
                     <Progress
                       percent={percent}
-                      strokeColor={item.status === 'accepted' ? '#10b981' : item.status === 'interview' ? '#7c3aed' : '#3b82f6'}
+                      strokeColor={item.status === 'rejected' ? 'var(--brick)' : 'var(--pine)'}
                       showInfo={false}
                     />
                   </div>
                 );
-              })}
-            </Card>
-          </Col>
-        </Row>
+              })
+            ) : (
+              !loading && <p className="adash__empty">Chưa có hồ sơ ứng tuyển nào.</p>
+            )}
+          </section>
 
-        {/* Recent Data Tables */}
-        <Row gutter={[24, 24]}>
-          <Col xs={24} lg={12}>
-            <Card
-              title={<span style={{ fontWeight: 800 }}>Tin tuyển dụng đăng gần đây</span>}
-              extra={<Button type="link" onClick={() => navigate('/admin/jobs')}>Xem tất cả</Button>}
-              style={{ borderRadius: 16, border: '1px solid #e2e8f0' }}
-            >
-              <Table
-                columns={recentJobsColumns}
-                dataSource={stats?.recentJobs || []}
-                rowKey="id"
-                pagination={false}
-                size="small"
-                scroll={{ x: true }}
-              />
-            </Card>
-          </Col>
+          <section className="panel adash__panel">
+            <div className="adash__panel-head">
+              <h2 className="panel__title">Tin tuyển dụng mới đăng</h2>
+              <Button type="link" onClick={() => navigate('/admin/jobs')} className="adash__more">
+                Xem tất cả
+              </Button>
+            </div>
+            <Table
+              columns={recentJobsColumns}
+              dataSource={stats?.recentJobs || []}
+              rowKey="id"
+              loading={loading}
+              pagination={false}
+              size="small"
+              scroll={{ x: 'max-content' }}
+              locale={{
+                emptyText: (
+                  <EmptyState
+                    title="Chưa có tin tuyển dụng nào"
+                    description="Tin doanh nghiệp vừa đăng sẽ hiện ở đây để bạn kiểm duyệt."
+                  />
+                )
+              }}
+            />
+          </section>
 
-          <Col xs={24} lg={12}>
-            <Card
-              title={<span style={{ fontWeight: 800 }}>Đơn ứng tuyển mới nhất</span>}
-              style={{ borderRadius: 16, border: '1px solid #e2e8f0' }}
-            >
-              <Table
-                columns={recentAppsColumns}
-                dataSource={stats?.recentApplications || []}
-                rowKey="id"
-                pagination={false}
-                size="small"
-                scroll={{ x: true }}
-              />
-            </Card>
-          </Col>
-        </Row>
+          <section className="panel adash__panel">
+            <h2 className="panel__title">Đơn ứng tuyển mới nhất</h2>
+            <Table
+              columns={recentAppsColumns}
+              dataSource={stats?.recentApplications || []}
+              rowKey="id"
+              loading={loading}
+              pagination={false}
+              size="small"
+              scroll={{ x: 'max-content' }}
+              locale={{
+                emptyText: (
+                  <EmptyState
+                    title="Chưa có đơn ứng tuyển nào"
+                    description="Khi sinh viên nộp hồ sơ, đơn mới nhất sẽ hiện ở đây."
+                  />
+                )
+              }}
+            />
+          </section>
+        </div>
       </div>
     </div>
   );

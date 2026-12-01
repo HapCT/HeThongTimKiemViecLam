@@ -1,0 +1,42 @@
+.dash {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  max-width: 1440px;
+  width: 100%;
+  margin: 0 auto;
+  min-height: calc(100vh - 68px);
+}
+.dash__side {
+  position: sticky;
+  top: 68px;
+  align-self: start;
+  height: calc(100vh - 68px);
+  padding: 28px 16px 24px 24px;
+  border-right: 1px solid var(--line);
+}
+.dash__side-title {
+  font-size: 13px;
+  color: var(--ink-3);
+  margin: 0 0 10px 12px;
+}
+.dash__side nav { display: flex; flex-direction: column; gap: 2px; }
+.dash__link {
+  display: block;
+  padding: 9px 12px;
+  border-radius: var(--r-control);
+  color: var(--ink-2);
+  font-weight: 500;
+  font-size: 14.5px;
+}
+.dash__link:hover { background: var(--line-soft); color: var(--ink); }
+.dash__link.is-active { background: var(--pine-tint); color: var(--pine-dark); font-weight: 600; }
+
+.dash__main { min-width: 0; padding: 28px 32px 64px; }
+/* Trang con đã có app-container riêng: bỏ giới hạn ngang và lề trong khung dashboard */
+.dash__main .app-container { max-width: none; padding: 0; }
+
+@media (max-width: 900px) {
+  .dash { grid-template-columns: minmax(0, 1fr); }
+  .dash__side { display: none; }
+  .dash__main { padding: 20px 16px 48px; }
+}

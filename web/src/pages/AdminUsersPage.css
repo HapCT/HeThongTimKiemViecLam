@@ -1,0 +1,76 @@
+/* Trang quản lý tài khoản (nằm trong DashboardLayout) */
+.ausers__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.ausers__search { width: 260px; max-width: 100%; }
+.ausers__search-icon { color: var(--ink-3); }
+.ausers__role-filter { width: 180px; max-width: 100%; }
+
+.ausers__panel { padding: 16px 16px 8px; }
+
+.ausers__account { display: flex; gap: 10px; align-items: center; min-width: 200px; }
+.ausers__avatar.ant-avatar { flex-shrink: 0; background: var(--pine-tint); color: var(--pine-dark); }
+.ausers__avatar--company.ant-avatar { background: var(--line-soft); color: var(--ink-2); }
+.ausers__avatar--admin.ant-avatar { background: var(--ink); color: var(--surface); }
+.ausers__account-text { min-width: 0; }
+.ausers__name { font-weight: 600; color: var(--ink); }
+.ausers__email { font-size: 12.5px; color: var(--ink-3); }
+
+.ausers__role {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: var(--r-tag);
+  border: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.ausers__role--admin { border-color: var(--ink-3); color: var(--ink); }
+
+.ausers__details {
+  max-width: 340px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.ausers__key { font-weight: 600; color: var(--ink); }
+.ausers__tax { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.ausers__code {
+  padding: 1px 6px;
+  border-radius: var(--r-tag);
+  background: var(--line-soft);
+  color: var(--ink);
+  font-weight: 600;
+}
+.ausers__tax-btn.ant-btn { padding: 0; height: auto; font-size: 12px; font-weight: 600; }
+.ausers__link { color: var(--pine); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+.ausers__missing {
+  padding: 0 6px;
+  border-radius: var(--r-tag);
+  background: var(--brick-tint);
+  color: var(--brick);
+  font-weight: 600;
+}
+.ausers__system { color: var(--ink-3); }
+.ausers__date { white-space: nowrap; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+/* Modal đối soát MST */
+.ausers__tax-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 36px 0;
+  color: var(--ink-2);
+}
+.ausers__tax-result { padding-top: 8px; }
+.ausers__tax-alert { margin-bottom: 16px; }
+
+@media (max-width: 600px) {
+  .ausers__search,
+  .ausers__role-filter { width: 100%; }
+}

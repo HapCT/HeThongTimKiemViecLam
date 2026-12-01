@@ -1,174 +1,69 @@
-/* RegisterPage.css */
-
-.register-container {
-  min-height: 85vh;
-  background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #1e3a8a 100%);
+/* Trang đăng ký: một cột ở giữa, không trang trí */
+.register-page {
+  flex: 1;
   display: flex;
-  align-items: center;
   justify-content: center;
-  padding: 40px 16px;
+  padding: 48px 16px 72px;
 }
+.register-page__box { width: 100%; max-width: 560px; }
 
-.register-box {
-  width: 100%;
-  max-width: 540px;
+.register-page__head { margin-bottom: 20px; }
+.register-page__title {
+  font-size: clamp(28px, 4vw, 34px);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--ink);
 }
+.register-page__desc { margin-top: 6px; color: var(--ink-2); font-size: 15px; line-height: 1.55; max-width: 60ch; }
 
-/* Brand Header */
-.register-brand-header {
-  text-align: center;
-  margin-bottom: 24px;
-}
+.register-page__card.panel { padding: 24px; }
 
-.register-brand-title {
-  color: #ffffff !important;
-  margin: 0 !important;
-  font-weight: 800 !important;
-}
-
-.register-brand-accent {
-  color: #60a5fa;
-}
-
-.register-brand-subtitle {
-  color: #94a3b8;
-  font-size: 13px;
-}
-
-/* Card */
-.register-card {
-  border-radius: 0 !important;
-  border: 1px solid rgba(255, 255, 255, 0.15) !important;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25) !important;
-  background: #ffffff !important;
-}
-
-.register-card .ant-card-body {
-  padding: 36px 32px !important;
-}
-
-.register-card-header {
-  margin-bottom: 20px;
-  text-align: center;
-}
-
-.register-card-title {
-  margin: 0 !important;
-  color: #0f172a !important;
-  font-weight: 800 !important;
-}
-
-.register-card-desc {
-  font-size: 13px;
-}
-
-/* Role Selector */
-.register-role-section {
-  margin-bottom: 24px;
-}
-
-.register-role-label {
+/* Chọn vai trò */
+.register-page__role { margin-bottom: 20px; }
+.register-page__role-label {
   display: block;
   margin-bottom: 8px;
-  font-weight: 700;
-  font-size: 13px;
-  color: #334155;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--ink);
 }
-
-.register-role-group {
-  width: 100%;
-  display: flex !important;
-}
-
-.register-role-group .ant-radio-button-wrapper {
+.register-page__role-group.ant-radio-group { display: flex; width: 100%; }
+.register-page__role-group .ant-radio-button-wrapper {
   flex: 1;
   text-align: center;
-  height: 44px;
-  line-height: 42px;
-  font-weight: 600;
-  border-radius: 0 !important;
-}
-
-.register-role-group .ant-radio-button-wrapper:first-child,
-.register-role-group .ant-radio-button-wrapper:last-child {
-  border-radius: 0 !important;
-}
-
-/* Form Styles */
-.register-form .ant-form-item-label > label {
   font-weight: 600;
 }
 
-.register-form .ant-input-affix-wrapper,
-.register-form .ant-input,
-.register-form .ant-input-password {
-  border-radius: 0 !important;
-}
+/* Biểu mẫu */
+.register-page__form .ant-form-item-label > label { font-weight: 600; color: var(--ink); }
+.register-page__icon { color: var(--ink-3); }
 
-.register-input-icon {
-  color: #94a3b8;
-}
-
-/* Tax Code Verification */
-.register-tax-compact {
-  width: 100%;
-}
-
-.register-tax-input,
-.register-tax-compact .ant-input {
-  border-radius: 0 !important;
-}
-
-.register-tax-btn {
-  border-radius: 0 !important;
-  background: #0d9488 !important;
-  border-color: #0d9488 !important;
-  font-weight: 600 !important;
-}
-
-.register-tax-result {
-  margin-bottom: 16px;
-}
-
-.register-tax-result .ant-alert {
-  border-radius: 0 !important;
-}
-
-.register-tax-result-content {
-  font-size: 13px;
+.register-page__tax { width: 100%; }
+.register-page__tax-result { margin-bottom: 16px; }
+.register-page__tax-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
   margin-top: 4px;
+  font-size: 13.5px;
 }
+.register-page__tax-info > div { display: flex; gap: 8px; }
+.register-page__tax-info dt { flex: 0 0 96px; color: var(--ink-3); }
+.register-page__tax-info dd { min-width: 0; color: var(--ink); overflow-wrap: anywhere; }
 
-.register-tax-result-status {
-  color: #16a34a;
-  font-weight: 600;
+.register-page__submit.ant-btn { margin-top: 4px; height: 46px; font-weight: 600; }
+
+.register-page__footer {
+  margin-top: 18px;
+  font-size: 14px;
+  color: var(--ink-2);
 }
+.register-page__footer a { color: var(--pine); font-weight: 600; }
+.register-page__footer a:hover { text-decoration: underline; }
 
-/* Submit Button */
-.register-submit-btn {
-  margin-top: 8px !important;
-  border-radius: 0 !important;
-  font-weight: 700 !important;
-  height: 46px !important;
-  background: #2563eb !important;
-  border-color: #2563eb !important;
-  box-shadow: none !important;
-}
-
-.register-submit-btn:hover {
-  background: #1d4ed8 !important;
-  border-color: #1d4ed8 !important;
-}
-
-/* Footer Link */
-.register-footer {
-  margin-top: 24px;
-  text-align: center;
-  font-size: 13px;
-  color: #64748b;
-}
-
-.register-footer-link {
-  font-weight: 700;
-  color: #2563eb;
+@media (max-width: 480px) {
+  .register-page { padding-top: 32px; }
+  .register-page__card.panel { padding: 18px 16px; }
+  .register-page__tax-info > div { flex-direction: column; gap: 0; }
+  .register-page__tax-info dt { flex-basis: auto; }
 }

@@ -2,6 +2,36 @@ require('dotenv').config();
 const bcrypt = require('bcryptjs');
 const { pool } = require('../config/db');
 
+// Mọi mốc thời gian tính theo ngày chạy seed, để dữ liệu demo không bị hết hạn theo thời gian
+const DAY_MS = 24 * 60 * 60 * 1000;
+const pad = (n) => String(n).padStart(2, '0');
+function dateFromNow(days) {
+  const d = new Date(Date.now() + days * DAY_MS);
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+const dateTimeFromNow = (days, time = '09:00:00') => `${dateFromNow(days)} ${time}`;
+const viDateFromNow = (days) => dateFromNow(days).split('-').reverse().join('/');
+
+// Hạn nộp (số ngày kể từ hôm nay). Tin 8 và 10 cố ý đã hết hạn để demo lọc tin hết hạn.
+const DEADLINE_DAYS = { 1: 30, 2: 21, 3: 14, 4: 40, 5: 25, 6: 18, 7: 35, 8: -3, 9: 45, 10: -2, 11: 20, 12: 28, 13: 30, 14: 40, 15: 35 };
+// Tin được đăng cách đây bao nhiêu ngày (rải trong 8 tuần cho biểu đồ)
+const POSTED_DAYS_AGO = { 1: 52, 2: 48, 3: 44, 4: 41, 5: 37, 6: 33, 7: 30, 8: 45, 9: 26, 10: 40, 11: 22, 12: 15, 13: 3, 14: 2, 15: 1 };
+// Ngày nộp của 7 đơn mẫu (số ngày trước hôm nay)
+const APPLIED_DAYS_AGO = { 1: 18, 2: 20, 3: 4, 4: 10, 5: 12, 6: 30, 7: 21 };
+
+// Sinh số giả ngẫu nhiên cố định để mỗi lần seed ra cùng một bộ dữ liệu
+// (mulberry32)
+function createRandom(seedValue) {
+  let a = seedValue >>> 0;
+  return () => {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 async function seed() {
   console.log('=====================================================');
   console.log('  BẮT ĐẦU KHỞI TẠO DỮ LIỆU MẪU CHUẨN (SEED DATA)');
@@ -79,8 +109,8 @@ async function seed() {
 
     for (const u of users) {
       await conn.query(
-        'INSERT INTO users (id, firebase_uid, email, password, role, status) VALUES (?, ?, ?, ?, ?, ?)',
-        [u.id, u.uid, u.email, hashedPassword, u.role, u.status]
+        'INSERT INTO users (id, firebase_uid, email, password, role, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+        [u.id, u.uid, u.email, hashedPassword, u.role, u.status, dateTimeFromNow(-(60 - u.id), '08:00:00')]
       );
     }
     console.log(`✓ Đã thêm ${users.length} tài khoản người dùng có mật khẩu mã hóa bcrypt`);
@@ -361,7 +391,7 @@ async function seed() {
         salary_max: 10000000,
         salary_negotiable: 0,
         quantity: 5,
-        deadline: '2026-11-30',
+        deadline: null, // gán theo DEADLINE_DAYS
         status: 'approved',
         view_count: 142
       },
@@ -379,7 +409,7 @@ async function seed() {
         salary_max: 9000000,
         salary_negotiable: 0,
         quantity: 4,
-        deadline: '2026-11-25',
+        deadline: null, // gán theo DEADLINE_DAYS
         status: 'approved',
         view_count: 98
       },
@@ -397,7 +427,7 @@ async function seed() {
         salary_max: 8000000,
         salary_negotiable: 0,
         quantity: 2,
-        deadline: '2026-12-05',
+        deadline: null, // gán theo DEADLINE_DAYS
         status: 'approved',
         view_count: 85
       },
@@ -415,7 +445,7 @@ async function seed() {
         salary_max: 12000000,
         salary_negotiable: 0,
         quantity: 3,
-        deadline: '2026-12-10',
+        deadline: null, // gán theo DEADLINE_DAYS
         status: 'approved',
         view_count: 175
       },
@@ -433,7 +463,7 @@ async function seed() {
         salary_max: 11000000,
         salary_negotiable: 0,
         quantity: 3,
-        deadline: '2026-11-28',
+        deadline: null, // gán theo DEADLINE_DAYS
         status: 'approved',
         view_count: 130
       },
@@ -451,7 +481,7 @@ async function seed() {
         salary_max: 9000000,
         salary_negotiable: 0,
         quantity: 2,
-        deadline: '2026-12-01',
+        deadline: null, // gán theo DEADLINE_DAYS
         status: 'approved',
         view_count: 67
       },
@@ -469,7 +499,7 @@ async function seed() {
         salary_max: 11000000,
         salary_negotiable: 0,
         quantity: 4,
-        deadline: '2026-12-15',
+        deadline: null, // gán theo DEADLINE_DAYS
         status: 'approved',
         view_count: 210
       },
@@ -487,7 +517,7 @@ async function seed() {
         salary_max: 10000000,
         salary_negotiable: 0,
         quantity: 3,
-        deadline: '2026-11-20',
+        deadline: null, // gán theo DEADLINE_DAYS
         status: 'approved',
         view_count: 115
       },
@@ -505,7 +535,7 @@ async function seed() {
         salary_max: 12000000,
         salary_negotiable: 0,
         quantity: 2,
-        deadline: '2026-12-20',
+        deadline: null, // gán theo DEADLINE_DAYS
         status: 'approved',
         view_count: 180
       },
@@ -523,7 +553,7 @@ async function seed() {
         salary_max: 8000000,
         salary_negotiable: 0,
         quantity: 3,
-        deadline: '2026-11-30',
+        deadline: null, // gán theo DEADLINE_DAYS
         status: 'approved',
         view_count: 92
       },
@@ -541,7 +571,7 @@ async function seed() {
         salary_max: 8000000,
         salary_negotiable: 0,
         quantity: 5,
-        deadline: '2026-12-12',
+        deadline: null, // gán theo DEADLINE_DAYS
         status: 'approved',
         view_count: 125
       },
@@ -559,7 +589,7 @@ async function seed() {
         salary_max: 9000000,
         salary_negotiable: 0,
         quantity: 3,
-        deadline: '2026-11-29',
+        deadline: null, // gán theo DEADLINE_DAYS
         status: 'approved',
         view_count: 108
       },
@@ -579,7 +609,7 @@ async function seed() {
         salary_max: 8000000,
         salary_negotiable: 0,
         quantity: 3,
-        deadline: '2026-12-15',
+        deadline: null, // gán theo DEADLINE_DAYS
         status: 'pending',
         view_count: 12
       },
@@ -597,7 +627,7 @@ async function seed() {
         salary_max: 9000000,
         salary_negotiable: 0,
         quantity: 2,
-        deadline: '2026-12-25',
+        deadline: null, // gán theo DEADLINE_DAYS
         status: 'pending',
         view_count: 8
       },
@@ -615,7 +645,7 @@ async function seed() {
         salary_max: 10000000,
         salary_negotiable: 0,
         quantity: 3,
-        deadline: '2026-12-20',
+        deadline: null, // gán theo DEADLINE_DAYS
         status: 'pending',
         view_count: 15
       }
@@ -623,12 +653,12 @@ async function seed() {
 
     for (const j of jobs) {
       await conn.query(
-        `INSERT INTO jobs (id, company_id, category_id, title, description, requirements, benefits, job_type, location, salary_min, salary_max, salary_negotiable, quantity, deadline, status, view_count)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [j.id, j.company_id, j.category_id, j.title, j.description, j.requirements, j.benefits, j.job_type, j.location, j.salary_min, j.salary_max, j.salary_negotiable, j.quantity, j.deadline, j.status, j.view_count]
+        `INSERT INTO jobs (id, company_id, category_id, title, description, requirements, benefits, job_type, location, salary_min, salary_max, salary_negotiable, quantity, deadline, status, view_count, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [j.id, j.company_id, j.category_id, j.title, j.description, j.requirements, j.benefits, j.job_type, j.location, j.salary_min, j.salary_max, j.salary_negotiable, j.quantity, dateFromNow(DEADLINE_DAYS[j.id]), j.status, j.view_count, dateTimeFromNow(-POSTED_DAYS_AGO[j.id], '10:00:00')]
       );
     }
-    console.log(`✓ Đã thêm ${jobs.length} tin tuyển dụng (12 approved, 3 pending để demo duyệt)`);
+    console.log(`✓ Đã thêm ${jobs.length} tin tuyển dụng (12 approved, trong đó 2 tin đã hết hạn; 3 pending để demo duyệt)`);
 
     // 7. Applications (Đơn ứng tuyển với các trạng thái khác nhau)
     const applications = [
@@ -699,19 +729,50 @@ async function seed() {
 
     for (const app of applications) {
       await conn.query(
-        `INSERT INTO applications (id, job_id, candidate_id, cv_id, cover_letter, status, note)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`,
-        [app.id, app.job_id, app.candidate_id, app.cv_id, app.cover_letter, app.status, app.note]
+        `INSERT INTO applications (id, job_id, candidate_id, cv_id, cover_letter, status, note, applied_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        [app.id, app.job_id, app.candidate_id, app.cv_id, app.cover_letter, app.status, app.note, dateTimeFromNow(-APPLIED_DAYS_AGO[app.id], '14:00:00')]
       );
     }
-    console.log(`✓ Đã thêm ${applications.length} đơn ứng tuyển`);
+    console.log(`✓ Đã thêm ${applications.length} đơn ứng tuyển mẫu`);
+
+    // 7b. Đơn bổ sung rải trong 8 tuần gần nhất để biểu đồ thống kê có dữ liệu.
+    // Đơn càng cũ thì càng có kết quả (accepted/rejected); đơn mới phần lớn còn chờ.
+    const random = createRandom(20261201);
+    const defaultCvByCandidate = { 1: 1, 2: 3, 3: 4, 4: 5, 5: 6 };
+    const taken = new Set(applications.map((a) => `${a.job_id}-${a.candidate_id}`));
+    const extraApplications = [];
+    for (const job of jobs.filter((j) => j.status === 'approved')) {
+      for (let candidateId = 1; candidateId <= 5; candidateId++) {
+        if (taken.has(`${job.id}-${candidateId}`) || random() < 0.5) continue;
+        const posted = POSTED_DAYS_AGO[job.id];
+        const daysAgo = Math.floor(random() * Math.min(posted, 56));
+        const r = random();
+        let status;
+        if (daysAgo > 21) status = r < 0.35 ? 'rejected' : r < 0.6 ? 'accepted' : r < 0.8 ? 'interview' : 'viewed';
+        else if (daysAgo > 7) status = r < 0.25 ? 'rejected' : r < 0.4 ? 'accepted' : r < 0.65 ? 'interview' : r < 0.85 ? 'viewed' : 'submitted';
+        else status = r < 0.15 ? 'viewed' : r < 0.25 ? 'rejected' : 'submitted';
+        extraApplications.push({ job_id: job.id, candidate_id: candidateId, daysAgo, status });
+      }
+    }
+    for (const app of extraApplications) {
+      const [result] = await conn.query(
+        `INSERT INTO applications (job_id, candidate_id, cv_id, cover_letter, status, applied_at)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+        [app.job_id, app.candidate_id, defaultCvByCandidate[app.candidate_id],
+          'Em xin ứng tuyển vị trí này và mong được trao đổi thêm với Quý công ty.',
+          app.status, dateTimeFromNow(-app.daysAgo, '15:30:00')]
+      );
+      app.id = result.insertId;
+    }
+    console.log(`✓ Đã thêm ${extraApplications.length} đơn bổ sung rải trong 8 tuần (cho biểu đồ)`);
 
     // 8. Interviews (Lịch phỏng vấn liên kết với Application)
     const interviews = [
       {
         id: 1,
         application_id: 1, // Phạm Huy Anh -> FPT Full-Stack
-        scheduled_at: '2026-11-05 09:30:00',
+        scheduled_at: dateTimeFromNow(3, '09:30:00'),
         format: 'online',
         location: 'https://meet.google.com/utehy-fpt-interview',
         note: 'Phỏng vấn kỹ thuật trực tuyến cùng Tech Lead FPT Software qua Google Meet. Ứng viên chuẩn bị máy tính có webcam và mic rõ ràng.',
@@ -720,7 +781,7 @@ async function seed() {
       {
         id: 2,
         application_id: 5, // Lê Quang Minh -> Viettel Cyber
-        scheduled_at: '2026-11-08 14:00:00',
+        scheduled_at: dateTimeFromNow(5, '14:00:00'),
         format: 'online',
         location: 'https://meet.google.com/viettel-cyber-interview',
         note: 'Trao đổi chuyên môn an toàn thông tin và định hướng đề tài thực tập tốt nghiệp.',
@@ -736,6 +797,19 @@ async function seed() {
       );
     }
     console.log(`✓ Đã tạo ${interviews.length} lịch phỏng vấn trực tuyến`);
+
+    // Đơn bổ sung ở trạng thái interview cũng cần lịch: hẹn sau ngày nộp 5 ngày; lịch đã qua thì là "done"
+    let extraInterviewCount = 0;
+    for (const app of extraApplications.filter((a) => a.status === 'interview')) {
+      const dayOffset = -app.daysAgo + 5;
+      await conn.query(
+        `INSERT INTO interviews (application_id, scheduled_at, format, location, note, status)
+         VALUES (?, ?, 'offline', ?, ?, ?)`,
+        [app.id, dateTimeFromNow(dayOffset, '10:00:00'), 'Văn phòng công ty', 'Phỏng vấn chuyên môn', dayOffset < 0 ? 'done' : 'scheduled']
+      );
+      extraInterviewCount++;
+    }
+    console.log(`✓ Đã tạo ${extraInterviewCount} lịch phỏng vấn cho đơn bổ sung`);
 
     // 9. Company Reviews (Đánh giá nhận xét môi trường thực tập)
     const reviews = [
@@ -806,7 +880,7 @@ async function seed() {
         user_id: 7, // Phạm Huy Anh
         sender_id: 2, // FPT Software
         title: 'Lời mời phỏng vấn - FPT Software',
-        body: 'FPT Software đã đặt lịch phỏng vấn vị trí "Thực tập sinh Lập trình Full-Stack Web" vào lúc 09:30 ngày 05/11/2026 qua Google Meet.',
+        body: `FPT Software đã đặt lịch phỏng vấn vị trí "Thực tập sinh Lập trình Full-Stack Web" vào lúc 09:30 ngày ${viDateFromNow(3)} qua Google Meet.`,
         type: 'interview',
         ref_id: 1
       },

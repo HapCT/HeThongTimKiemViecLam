@@ -6,6 +6,73 @@ Dấu [x] dưới đây chỉ dành cho mục đã được đối chiếu trong
 
 ---
 
+## ⏳ Nâng cấp v2: giao diện mới + 4 tính năng (kế hoạch ngày 01/12, chờ duyệt)
+Đã chốt với bạn: còn hơn 3 tuần; **chỉ web** (mobile giữ nguyên, vẫn chạy với backend mới); giao diện **sáng, hiện đại**; **giao diện làm trước**, tính năng dựng thẳng trên giao diện mới; chat chạy local bằng Socket.IO, deploy tính sau.
+Làm trên nhánh `nang-cap-v2` (đã commit phần sửa ngày 01/12: `b4dbae3`). Xong giai đoạn nào thì kiểm chứng, báo bạn, commit, rồi mới sang giai đoạn sau.
+
+Quy ước chung:
+- Bảng mới: thêm vào `job_system.sql` và một file `backend/migrations/00X_*.sql` để nâng DB dev đang có mà không mất dữ liệu.
+- Mọi lời gọi Gemini: không thử lại, có timeout, test dùng Gemini giả (như chatbot), `npm test` không tốn lượt.
+- Mỗi giai đoạn: `npm test` pass hết, web build + lint 0 lỗi, kiểm trên trình duyệt cả 1280px và 375px.
+
+### Giai đoạn 0: Dữ liệu demo không hết hạn (~1 giờ)
+- [x] `seed.js`: hạn nộp = hôm nay + N ngày (tin 8, 10 cố ý hết hạn); ngày tạo tài khoản, ngày đăng tin, ngày nộp đơn, lịch phỏng vấn và nội dung thông báo cũng tính theo hôm nay.
+- [x] Thêm 28 đơn bổ sung (sinh giả ngẫu nhiên cố định nên lần seed nào cũng như nhau) rải trong khoảng 5 tuần gần nhất; đơn cũ phần lớn đã có kết quả; đơn `interview` đều có lịch (đã qua thì `done`).
+- Kiểm chứng: `npm test` 62/62; DB: 10 tin còn hạn, đơn nào cũng nộp sau ngày đăng tin, không đơn `interview` nào thiếu lịch. DB dev đã seed lại; bản cũ sao lưu ở `backend/backups/job_system_truoc_seed_20261201.sql` (git bỏ qua).
+
+### Giai đoạn 1: Giao diện mới (~5–7 buổi)
+Hiện tại: Ant Design gần như mặc định, xanh `#2563eb`, mỗi trang tự viết style inline nên không đồng nhất.
+- [ ] **Bộ nền**: màu nhận diện, chữ (font tiếng Việt đẹp), khoảng cách, bo góc, bóng đổ → token antd (`ConfigProvider`) + biến CSS trong `index.css`. Bỏ dần style inline lặp lại.
+- [ ] **Thành phần dùng chung**: `PageHeader`, `StatCard`, `EmptyState`, `StatusTag` (gom các bảng màu trạng thái đang lặp ở nhiều trang), khung trang cho dashboard có menu bên trái (doanh nghiệp, admin).
+- [ ] **Bước duyệt**: em làm trang chủ + thẻ tin theo giao diện mới trước, bạn xem trên trình duyệt và duyệt hướng đi, rồi mới làm các trang còn lại.
+- [ ] Nhóm trang công khai: Navbar, Footer, trang chủ, danh sách việc (bộ lọc), chi tiết tin, danh sách/chi tiết công ty, đăng nhập/đăng ký, 404.
+- [ ] Nhóm sinh viên: hồ sơ, CV, đơn đã nộp, việc đã lưu, lịch phỏng vấn, chatbot.
+- [ ] Nhóm doanh nghiệp + admin: chuyển sang khung dashboard, bảng có cuộn ngang trên điện thoại.
+- [ ] Hiệu ứng nhẹ: chuyển trang, hover thẻ, skeleton khi tải (thay Spin).
+- Kiểm chứng: chụp trước/sau từng trang (1280px + 375px); đi lại 19 route của 4 vai trò; không tràn ngang; lint không tăng cảnh báo.
+
+### Giai đoạn 2: AI chấm độ phù hợp CV – tin (~3 buổi)
+- [ ] Bảng `cv_job_matches` (cv_id, job_id, điểm 0–100, kỹ năng khớp, kỹ năng thiếu, gợi ý, thời điểm) làm bộ nhớ đệm; CV hoặc tin sửa thì chấm lại.
+- [ ] `services/cvMatchService.js`: CV tự tạo đọc từ JSON; CV tải lên: PDF gửi thẳng cho Gemini, DOCX tách chữ bằng `mammoth`; Gemini trả JSON theo schema; kiểm lại dữ liệu trước khi lưu.
+- [ ] Sinh viên: ở chi tiết tin có nút "Kiểm tra độ phù hợp" (chọn CV) → điểm, kỹ năng khớp/thiếu, gợi ý sửa CV. Rate limit riêng.
+- [ ] Doanh nghiệp: chấm tự động khi có đơn mới (chạy nền, không làm chậm việc nộp đơn); bảng ứng viên có cột điểm, sắp xếp theo điểm, xem chi tiết.
+- [ ] Chỉ chủ CV và doanh nghiệp nhận đơn đó xem được kết quả.
+- Test: Gemini giả; bộ đệm (lần 2 không gọi Gemini); phân quyền; Gemini lỗi → 502, nộp đơn vẫn thành công.
+
+### Giai đoạn 3: Chat thời gian thực (~4 buổi)
+- [ ] Bảng `conversations` (một cuộc trò chuyện cho mỗi đơn ứng tuyển) và `messages` (đã đọc/chưa đọc).
+- [ ] Socket.IO gắn vào server Express; xác thực bằng JWT lúc kết nối; mỗi cuộc trò chuyện một phòng; chỉ ứng viên và doanh nghiệp của đơn đó vào được.
+- [ ] REST: danh sách cuộc trò chuyện, lịch sử tin (phân trang), đánh dấu đã đọc. Tin nhắn lưu DB trước rồi mới phát.
+- [ ] Thông báo (chuông) cũng đẩy tức thì qua socket thay vì phải tải lại.
+- [ ] Web: trang `/messages` (danh sách bên trái, khung chat bên phải; điện thoại thì hai màn), nút "Nhắn tin" từ đơn ứng tuyển và bảng ứng viên, số tin chưa đọc trên Navbar.
+- Test: `socket.io-client` trong test: đúng người nhận được tin; người ngoài bị từ chối kết nối/vào phòng; token sai bị ngắt.
+
+### Giai đoạn 4: Thống kê và biểu đồ (~2 buổi)
+- [ ] Thư viện biểu đồ: Recharts (nhẹ, hợp React).
+- [ ] Doanh nghiệp: số đơn theo tuần, phễu trạng thái hồ sơ (nộp → xem → PV → nhận), lượt xem và tỉ lệ ứng tuyển từng tin, điểm AI trung bình.
+- [ ] Admin: người dùng và tin mới theo tuần, ngành nhiều tin nhất, tỉ lệ duyệt tin.
+- [ ] API thống kê gộp bằng SQL, lọc theo khoảng thời gian (4/8/12 tuần).
+- Hạn chế: `view_count` chỉ là tổng cộng dồn, không có lượt xem theo ngày; nếu cần thì thêm bảng ghi lượt xem.
+
+### Giai đoạn 5: Cảnh báo việc mới + gợi ý việc (~2 buổi)
+- [ ] Bảng `job_alerts` (từ khoá, địa điểm, loại hình, ngành, lương tối thiểu; tối đa 5 cảnh báo mỗi sinh viên); dùng lại `buildJobFilters`.
+- [ ] Khi admin duyệt tin → tìm cảnh báo khớp → gửi thông báo (đẩy tức thì qua socket ở giai đoạn 3) + email giả lập.
+- [ ] Trang chủ và trang hồ sơ: mục "Gợi ý cho bạn" theo ngành học và cảnh báo đã lưu.
+- [ ] Trang danh sách việc: nút "Lưu bộ lọc này thành cảnh báo".
+- Test: tin duyệt khớp → đúng sinh viên nhận thông báo; tin pending/bị từ chối không gửi; không gửi trùng.
+
+### Giai đoạn 6: Hoàn thiện (~1 buổi)
+- [ ] Chạy lại toàn bộ trên DB tạo mới; README (cách chạy, biến môi trường, tính năng mới).
+- [ ] Mobile: `tsc` + kiểm các API cũ không đổi.
+- [ ] Danh sách nội dung cần thêm vào báo cáo Word (bạn viết): 4 tính năng, bảng mới, ảnh giao diện mới.
+
+### Việc bạn làm
+- [ ] Duyệt kế hoạch này.
+- [ ] Duyệt hướng giao diện ở bước "trang chủ + thẻ tin" trước khi em làm các trang còn lại.
+- [ ] Thay key Gemini mới (AI chấm CV sẽ dùng nhiều lượt hơn chatbot; gói miễn phí ~500 lượt/ngày).
+
+---
+
 ## ✅ Luồng trạng thái hồ sơ + tìm kiếm ứng viên (làm ngày 01/12, chưa commit)
 Code mới (bạn viết trước đó): `searchCandidates` + trang `/company/candidates`; bảng `APPLICATION_STATUS_TRANSITIONS` (sai bước → 409); lời dặn tư vấn cho chatbot.
 

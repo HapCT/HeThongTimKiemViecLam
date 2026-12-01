@@ -6,6 +6,7 @@ import api from '../api/client';
 import JobCard from '../components/JobCard';
 import DeadlineStamp from '../components/ui/DeadlineStamp';
 import CompanyMark from '../components/ui/CompanyMark';
+import { useAuth } from '../context/AuthContext';
 import './HomePage.css';
 
 const LOCATIONS = ['Hà Nội', 'Hưng Yên', 'TP. Hồ Chí Minh', 'Đà Nẵng'];
@@ -21,6 +22,8 @@ const toQuery = (obj) => new URLSearchParams(Object.entries(obj).filter(([, v]) 
 
 export default function HomePage() {
   const navigate = useNavigate();
+  const { isCandidate } = useAuth();
+  const [recommended, setRecommended] = useState([]);
   const [keyword, setKeyword] = useState('');
   const [location, setLocation] = useState();
   const [categories, setCategories] = useState([]);
@@ -54,6 +57,21 @@ export default function HomePage() {
   useEffect(() => {
     fetchHomeData();
   }, []);
+
+  // Gợi ý theo ngành học, tỉnh và cảnh báo đã lưu (chỉ sinh viên)
+  useEffect(() => {
+    if (!isCandidate) return undefined;
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await api.get('/job-alerts/recommendations?limit=4');
+        if (!cancelled) setRecommended(res?.data || []);
+      } catch {
+        // Không có gợi ý thì ẩn mục, không làm hỏng trang chủ
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [isCandidate]);
 
   const handleSearch = (e) => {
     e?.preventDefault();
@@ -161,6 +179,20 @@ export default function HomePage() {
           )}
         </div>
       </section>
+
+      {isCandidate && recommended.length > 0 && (
+        <section className="home-section">
+          <div className="app-container">
+            <div className="home-section__head">
+              <h2 className="display">Gợi ý cho bạn</h2>
+              <Link to="/candidate/saved">Cảnh báo việc mới</Link>
+            </div>
+            <div className="home-jobs">
+              {recommended.map((job) => <JobCard key={job.id} job={job} reason={job.recommend_reasons.join('; ')} />)}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Tin mới */}
       <section className="home-section">

@@ -1,5 +1,6 @@
 const { pool } = require('../config/db');
 const { notify } = require('../services/notificationService');
+const { safeOnJobApproved } = require('../services/jobAlertService');
 const { buildJobFilters } = require('../services/jobSearch');
 
 // GET /api/jobs (Search & Filter)
@@ -320,6 +321,8 @@ exports.updateJob = async (req, res) => {
       ]
     );
 
+    if (nextStatus === 'approved' && existingJob.status !== 'approved') await safeOnJobApproved(id);
+
     res.json({
       success: true,
       message: nextStatus === 'pending' && existingJob.status === 'approved'
@@ -420,6 +423,8 @@ exports.updateJobStatus = async (req, res) => {
        WHERE id = ?`,
       [status, reject_reason || null, reviewedBy, reviewedBy, id]
     );
+
+    if (status === 'approved') await safeOnJobApproved(id);
 
     res.json({ success: true, message: `Đã cập nhật trạng thái tin thành ${status}` });
   } catch (error) {

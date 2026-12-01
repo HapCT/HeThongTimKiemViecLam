@@ -13,6 +13,8 @@ import {
 import { SearchOutlined } from '@ant-design/icons';
 import api from '../api/client';
 import JobCard from '../components/JobCard';
+import SaveAlertButton from '../components/SaveAlertButton';
+import { useAuth } from '../context/AuthContext';
 import PageHeader from '../components/ui/PageHeader';
 import EmptyState from '../components/ui/EmptyState';
 import { JOB_TYPE_LABELS } from '../utils/jobFormat';
@@ -26,6 +28,7 @@ const SORT_OPTIONS = [
 ];
 
 export default function JobsPage() {
+  const { isCandidate } = useAuth();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -214,12 +217,23 @@ export default function JobsPage() {
               <p className="jobs-page__count" aria-live="polite">
                 {loading ? 'Đang tìm...' : <><strong>{total}</strong> tin phù hợp</>}
               </p>
-              <Segmented
-                options={SORT_OPTIONS}
-                value={sort}
-                onChange={handleSortChange}
-                aria-label="Sắp xếp"
-              />
+              <div className="jobs-page__toolbar-actions">
+                {isCandidate && (
+                  <SaveAlertButton
+                    keyword={keyword}
+                    location={location}
+                    jobType={jobType}
+                    categoryId={categoryId}
+                    salaryFilter={salaryFilter}
+                  />
+                )}
+                <Segmented
+                  options={SORT_OPTIONS}
+                  value={sort}
+                  onChange={handleSortChange}
+                  aria-label="Sắp xếp"
+                />
+              </div>
             </div>
 
             {loading ? (

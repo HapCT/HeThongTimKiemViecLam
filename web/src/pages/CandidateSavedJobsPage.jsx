@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Skeleton, Button, message } from 'antd';
 import api from '../api/client';
 import JobCard from '../components/JobCard';
+import JobAlertsPanel from '../components/JobAlertsPanel';
 import PageHeader from '../components/ui/PageHeader';
 import EmptyState from '../components/ui/EmptyState';
 import { useNavigate } from 'react-router-dom';
@@ -38,6 +39,8 @@ export default function CandidateSavedJobsPage() {
           title="Việc làm đã lưu"
           description="Các tin bạn đã lưu để xem lại. Tin có ô hạn nộp tô vàng sắp đóng, nên nộp trước."
         />
+
+        <JobAlertsPanel />
 
         {loading ? (
           <Skeleton active paragraph={{ rows: 8 }} title={false} />

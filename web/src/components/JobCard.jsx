@@ -9,7 +9,7 @@ import { formatSalary, JOB_TYPE_LABELS, APPLICATION_STATUS_LABELS } from '../uti
 import DeadlineStamp from './ui/DeadlineStamp';
 import './JobCard.css';
 
-export default function JobCard({ job, onSelect }) {
+export default function JobCard({ job, onSelect, reason }) {
   const navigate = useNavigate();
   const { isCandidate } = useAuth();
   const [saved, setSaved] = useState(Boolean(job.is_saved));
@@ -88,7 +88,9 @@ export default function JobCard({ job, onSelect }) {
         </div>
 
         <div className="job-card__foot">
-          <span className="job-card__count">{job.applicant_count || 0} hồ sơ đã nộp</span>
+          <span className="job-card__count">
+            {reason ? <span className="job-card__reason">{reason}</span> : `${job.applicant_count || 0} hồ sơ đã nộp`}
+          </span>
           {job.application_status ? (
             <span className={`job-card__status is-${job.application_status}`}>
               Bạn đã ứng tuyển: {APPLICATION_STATUS_LABELS[job.application_status] || job.application_status}

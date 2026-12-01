@@ -224,9 +224,36 @@ const conversationSchemas = {
   })
 };
 
+// 10. Cảnh báo việc mới
+const optionalText = (max) => z.preprocess(
+  (v) => (typeof v === 'string' && v.trim() === '' ? null : v),
+  z.string().trim().max(max, `Tối đa ${max} ký tự`).nullable().optional()
+);
+const optionalInt = z.preprocess(
+  (v) => (v === '' || v === undefined ? null : v),
+  z.coerce.number().int().nonnegative().nullable().optional()
+);
+const jobAlertSchemas = {
+  create: z.object({
+    keyword: optionalText(100),
+    location: optionalText(100),
+    job_type: z.preprocess((v) => (v === '' ? null : v), z.enum(['full_time', 'part_time', 'internship']).nullable().optional()),
+    category_id: optionalInt,
+    min_salary: optionalInt,
+    max_salary: optionalInt
+  }).refine(
+    (a) => ['keyword', 'location', 'job_type', 'category_id', 'min_salary', 'max_salary'].some((k) => a[k] !== null && a[k] !== undefined),
+    'Chọn ít nhất một điều kiện (từ khoá, địa điểm, loại hình, ngành hoặc mức lương)'
+  ),
+  update: z.object({
+    is_active: z.boolean({ error: 'is_active phải là true hoặc false' })
+  })
+};
+
 module.exports = {
   validate,
   matchSchemas,
+  jobAlertSchemas,
   conversationSchemas,
   authSchemas,
   jobSchemas,

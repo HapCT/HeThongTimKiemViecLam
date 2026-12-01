@@ -47,6 +47,7 @@ export default function Navbar() {
   const location = useLocation();
 
   const [notifications, setNotifications] = useState([]);
+  const [notifOpen, setNotifOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
@@ -139,7 +140,13 @@ export default function Navbar() {
         locale={{ emptyText: 'Chưa có thông báo nào' }}
         renderItem={(item) => (
           <List.Item
-            onClick={() => markNotificationRead(item.id)}
+            onClick={() => {
+              markNotificationRead(item.id);
+              if (item.type === 'job' && isCandidate && item.ref_id) {
+                setNotifOpen(false);
+                navigate(`/jobs/${item.ref_id}`);
+              }
+            }}
             style={{
               cursor: 'pointer',
               padding: '10px 8px',
@@ -412,7 +419,7 @@ export default function Navbar() {
               )}
 
               {/* Notifications Popover */}
-              <Popover content={notificationContent} trigger="click" placement="bottomRight">
+              <Popover content={notificationContent} trigger="click" placement="bottomRight" open={notifOpen} onOpenChange={setNotifOpen}>
                 <Badge count={unreadCount} overflowCount={9} offset={[-2, 4]}>
                   <Button
                     shape="circle"

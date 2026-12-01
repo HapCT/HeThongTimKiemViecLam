@@ -102,12 +102,19 @@ Hiện tại: Ant Design gần như mặc định, xanh `#2563eb`, mỗi trang t
   - Build được, lint 0 lỗi, 29 cảnh báo. DB dev đã seed lại.
 - Giới hạn: lượt xem chỉ có số cộng dồn (chưa có bảng ghi lượt xem theo ngày), nên chưa vẽ được lượt xem theo tuần.
 
-### Giai đoạn 5: Cảnh báo việc mới + gợi ý việc (~2 buổi)
-- [ ] Bảng `job_alerts` (từ khoá, địa điểm, loại hình, ngành, lương tối thiểu; tối đa 5 cảnh báo mỗi sinh viên); dùng lại `buildJobFilters`.
-- [ ] Khi admin duyệt tin → tìm cảnh báo khớp → gửi thông báo (đẩy tức thì qua socket ở giai đoạn 3) + email giả lập.
-- [ ] Trang chủ và trang hồ sơ: mục "Gợi ý cho bạn" theo ngành học và cảnh báo đã lưu.
-- [ ] Trang danh sách việc: nút "Lưu bộ lọc này thành cảnh báo".
-- Test: tin duyệt khớp → đúng sinh viên nhận thông báo; tin pending/bị từ chối không gửi; không gửi trùng.
+### Giai đoạn 5: Cảnh báo việc mới + gợi ý việc (xong 01/12)
+- [x] Bảng `job_alerts` (từ khoá, địa điểm, loại hình, ngành, lương min/max, bật/tắt) và `job_alert_hits` (khoá chính `candidate_id, job_id`: mỗi sinh viên chỉ được báo một lần cho mỗi tin); `migrations/003_job_alerts.sql`.
+- [x] API `/api/job-alerts` (chỉ sinh viên): danh sách (kèm nhãn dễ đọc, số tin đã báo), tạo (ít nhất một điều kiện, tối đa 5, trùng hệt → 409, min > max → 400, ngành không tồn tại → 400), bật/tắt, xoá (chỉ của mình, người khác 404).
+- [x] `services/jobAlertService.onJobApproved()` gọi ở cả 3 đường duyệt tin (`PATCH /admin/jobs/:id/review`, `PATCH /jobs/:id/status`, admin sửa tin sang approved). Dùng lại `buildJobFilters` (mỗi cảnh báo một truy vấn) nên cùng quy tắc với trang tìm việc. Khớp → thông báo đẩy qua socket + email (giả lập nếu chưa cấu hình SMTP). Lỗi gửi thông báo không làm hỏng thao tác duyệt.
+- [x] Gợi ý cho bạn (`GET /api/job-alerts/recommendations`): tin đang mở chưa nộp; khớp cảnh báo +3, ngành học khớp nhóm ngành +2, cùng tỉnh với địa chỉ +1; kèm lý do. Ngành học so bằng bảng biểu thức để "Kỹ thuật phần mềm" vào Công nghệ thông tin chứ không vào "Kỹ thuật - Cơ điện tử".
+- [x] Web: nút "Báo tôi khi có tin mới" ở trang việc làm (lưu bộ lọc đang chọn, đổi khoảng lương có sẵn sang min/max); khối "Cảnh báo việc mới" ở trang Việc làm đã lưu (bật/tắt, xoá, số tin đã báo); mục "Gợi ý cho bạn" trên trang chủ khi là sinh viên (thẻ tin hiện lý do); bấm thông báo về tin thì mở tin và đóng khung thông báo.
+  - Khác kế hoạch: không đặt gợi ý ở trang hồ sơ (trang chủ là nơi sinh viên vào đầu tiên; tránh lặp).
+- Kiểm chứng:
+  - `npm test` 111/111, chạy 2 lần (thêm `tests/jobAlerts.test.js` 11 test, socket thật): phân quyền; kiểm tra dữ liệu; tối đa 5; trùng 409; bật/tắt/xoá; tin chờ duyệt chưa báo; duyệt → đúng người khớp được báo đúng 1 lần dù có 2 cảnh báo cùng khớp; không khớp / đã tắt không báo; duyệt lại không báo trùng (đếm trong bảng notifications); duyệt qua `/jobs/:id/status` cũng báo; bị từ chối không báo; gợi ý chỉ tin đang mở, có lý do, xếp theo điểm, tin đã nộp biến mất; cảnh báo khớp đứng đầu. Bỏ chặn gửi trùng thì test fail.
+  - Trình duyệt (Nguyễn Văn An): lọc "Kotlin" + "Hưng Yên" → lưu cảnh báo; FPT đăng tin Kotlin ở Hưng Yên → chuông vẫn 0; admin duyệt → chuông 1 ngay; bấm → mở `/jobs/16`; log có email giả lập; trang chủ: tin Kotlin đứng đầu "Gợi ý cho bạn" với 3 lý do; 375px không tràn ngang.
+  - Sửa sau khi xem: khung thông báo không tự đóng sau khi bấm vào thông báo → điều khiển trạng thái mở của Popover.
+  - Build được, lint 0 lỗi, 29 cảnh báo. DB dev đã seed lại.
+- Giới hạn: gợi ý chưa dùng nội dung CV (có thể dùng điểm AI giai đoạn 2 nhưng tốn lượt Gemini); email đang giả lập cho tới khi cấu hình SMTP.
 
 ### Giai đoạn 6: Hoàn thiện (~1 buổi)
 - [ ] Chạy lại toàn bộ trên DB tạo mới; README (cách chạy, biến môi trường, tính năng mới).

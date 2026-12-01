@@ -171,3 +171,33 @@ exports.sendApplicationStatusEmail = async ({ toEmail, candidateName, companyNam
     console.log(`🔔 [EMAIL SIMULATED] Gửi thông báo kết quả hồ sơ tới ${toEmail} (${safeCandidateName}): ${statusTitle}`);
   }
 };
+
+/**
+ * Báo cho sinh viên có tin mới khớp cảnh báo việc làm đã lưu.
+ * @returns {{ subject: string, html: string }} (trả về để kiểm thử nội dung)
+ */
+exports.sendJobAlertEmail = async ({ toEmail, candidateName, jobId, jobTitle, companyName, location, alertLabel }) => {
+  const subject = `[UTEHY Internship] Tin mới khớp cảnh báo "${alertLabel}": ${jobTitle}`;
+  const webUrl = process.env.WEB_URL || 'http://localhost:3000';
+  const html = `
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #DDE3DE; border-radius: 10px; background-color: #ffffff;">
+      <p>Xin chào <strong>${escapeHtml(candidateName || 'bạn')}</strong>,</p>
+      <p>Có tin tuyển dụng mới khớp cảnh báo <strong>${escapeHtml(alertLabel)}</strong> bạn đã lưu:</p>
+      <p style="font-size: 16px;"><strong>${escapeHtml(jobTitle)}</strong><br>${escapeHtml(companyName)}${location ? ` – ${escapeHtml(location)}` : ''}</p>
+      <p><a href="${webUrl}/jobs/${Number(jobId)}" style="background-color: #1F6F5C; color: #ffffff; padding: 10px 20px; text-decoration: none; border-radius: 6px; display: inline-block;">Xem tin</a></p>
+      <p style="font-size: 12px; color: #7D8B86;">Tắt cảnh báo trong mục "Việc làm đã lưu" nếu bạn không muốn nhận thư này nữa.</p>
+    </div>
+  `;
+
+  if (transporter && toEmail) {
+    try {
+      await transporter.sendMail({ from: `"UTEHY Job Portal" <${process.env.SMTP_USER}>`, to: toEmail, subject, html });
+      console.log(`📧 [EMAIL SENT] Cảnh báo việc mới tới: ${toEmail}`);
+    } catch (err) {
+      console.error('⚠️ [EMAIL FAILED] Gửi email thất bại:', err.message);
+    }
+  } else {
+    console.log(`🔔 [EMAIL SIMULATED] Cảnh báo việc mới tới ${toEmail}: ${jobTitle}`);
+  }
+  return { subject, html };
+};

@@ -6,6 +6,69 @@ Dấu [x] dưới đây chỉ dành cho mục đã được đối chiếu trong
 
 ---
 
+## ✅ Luồng trạng thái hồ sơ + tìm kiếm ứng viên (làm ngày 01/12, chưa commit)
+Code mới (bạn viết trước đó): `searchCandidates` + trang `/company/candidates`; bảng `APPLICATION_STATUS_TRANSITIONS` (sai bước → 409); lời dặn tư vấn cho chatbot.
+
+- [x] Web `CompanyApplicantsPage`: ô chọn chỉ hiện các bước được phép từ trạng thái hiện tại (`utils/applicationStatus.js`, khớp bảng ở backend), bắt buộc chọn; hiện "Trạng thái hiện tại". Hồ sơ đã trúng tuyển/từ chối thì khoá nút "Cập nhật" và "Hẹn PV".
+  - Trước đó: ô chọn đủ 5 trạng thái và điền sẵn trạng thái hiện tại, nên bấm lưu ngay là bị 409.
+- [x] Backend `createInterview`: hồ sơ `accepted`/`rejected` không đặt lịch được nữa (409). Trước đó đặt lịch sẽ ghi đè hồ sơ về `interview`, đi vòng qua bảng chuyển trạng thái.
+- [x] `tests/pipeline.test.js` (11 test, tự tạo tin/ứng viên/CV/đơn riêng): đi đúng thứ tự; nhảy bước, giữ nguyên, quay ngược → 409; hồ sơ đã từ chối không đổi và không hẹn PV được; công ty khác 403; tìm ứng viên: khách 401, ứng viên 403, không lộ email/SĐT/địa chỉ, tham số sai 400, `job_id` của công ty khác 404, `limit` tối đa 50.
+
+**Kiểm chứng**
+- [x] `npm test`: 62/62 (chạy 2 lần). Bỏ phần chặn ở `createInterview` thì test "không hẹn PV được" fail → test có tác dụng.
+- [x] Web build được; lint 0 lỗi, 29 cảnh báo (không thêm cảnh báo mới).
+- [x] Trình duyệt (DB dev, đăng nhập FPT bằng token ký tạm 1 giờ, đã xoá): "Chờ duyệt" → Đã xem / Mời PV / Từ chối; "Mời phỏng vấn" → Trúng tuyển / Từ chối; "Tiếp nhận" khoá cả hai nút; lưu khi chưa chọn → "Vui lòng chọn trạng thái mới". Trang tìm ứng viên hiện 6 ứng viên. Console chỉ có cảnh báo deprecated của antd có từ trước.
+
+**Còn lại / phát hiện**
+- [ ] Hạn nộp trong `seed.js` là ngày cố định (20/11–25/12/2026): đến 01/12 đã có 7/15 tin hết hạn, sau 25/12 hết sạch, nên trang chủ và chatbot sẽ trống khi demo. Nên đổi thành "hôm nay + N ngày".
+- [ ] Tìm ứng viên trả mọi ứng viên đang hoạt động; chưa có tuỳ chọn để ứng viên ẩn hồ sơ.
+- [ ] Lời dặn chatbot mới chưa chạy thử với Gemini.
+- Không sửa được ghi chú khi giữ nguyên trạng thái (backend coi là bước sai); chấp nhận được vì ghi chú đi kèm lúc đổi trạng thái.
+
+---
+
+## ⏳ Deploy miễn phí: Vercel (web + backend) + Aiven MySQL + Vercel Blob (kế hoạch ngày 28/10, chờ duyệt)
+Mục tiêu: web chạy thật trên Internet, 0 đồng, không bị "ngủ". Code đã có trên GitHub (`main` = `47c15a8`).
+
+**Kiến trúc**
+- Hai project Vercel từ cùng repo:
+  - `web`: giao diện.
+  - `backend`: Express chạy dạng Vercel Function.
+- Web chuyển tiếp `/api/*` và `/uploads/*` sang domain backend, nên không phải sửa code gọi API của web.
+- MySQL: Aiven gói miễn phí (MySQL 8 thật, 1 GB, giữ được FULLTEXT). Lâu không dùng thì Aiven có thể tắt, nhưng gửi email báo trước.
+- File upload: Vercel Blob (miễn phí 1 GB).
+  - Ảnh (avatar, logo) để công khai.
+  - CV để private, đọc qua route `/api/candidates/cvs/file/:filename` vẫn kiểm quyền như hiện tại.
+- Máy local và test vẫn lưu file ra đĩa như cũ. Chỉ khi có biến `BLOB_READ_WRITE_TOKEN` mới dùng Blob.
+
+**Phần em làm (code)**
+- [ ] `services/fileStorage.js`: một chỗ duy nhất lo lưu, đọc, xoá file, có hai chế độ (đĩa / Blob). Multer chuyển sang `memoryStorage`, rồi controller gọi `fileStorage`.
+  - `file_url` của CV vẫn dạng `/uploads/cvs/<tên>`, nên route kiểm quyền và dữ liệu cũ không đổi.
+  - Ảnh: ở chế độ Blob, `file_url` là URL công khai của Blob.
+- [ ] Sửa `uploadCVFile`, `deleteCV`, `serveCVFile`, `uploadAvatar` dùng `fileStorage`.
+- [ ] Tách `server.js` thành `app.js` (tạo app, export) và `server.js` (chỉ `listen`). Thêm `backend/api/index.js` và `backend/vercel.json` cho Vercel.
+- [ ] `config/db.js`: hỗ trợ SSL (Aiven bắt buộc) qua `DB_SSL_CA`, và `DB_CONNECTION_LIMIT` (Vercel nên để nhỏ, ví dụ 3).
+- [ ] `trust proxy` để rate limit tính đúng IP người dùng. Lỗi CORS trả 403 kèm thông báo rõ thay vì 500.
+- [ ] `web/vercel.json`: chuyển tiếp `/api` và `/uploads` sang backend; các đường dẫn khác trả về `index.html` để tải lại `/jobs/2` không bị 404.
+- [ ] Mobile: địa chỉ API đọc từ `EXPO_PUBLIC_API_URL`.
+- [ ] Test mới cho `fileStorage` ở chế độ Blob, dùng Blob giả (không cần tài khoản). Test upload cũ chạy ở chế độ đĩa phải vẫn pass.
+- [ ] README: hướng dẫn deploy và danh sách biến môi trường. Chạy toàn bộ test, build, `tsc`; commit.
+
+**Phần bạn làm (em hướng dẫn từng bước; tài khoản phải do bạn tự tạo)**
+- [ ] Aiven: đăng ký → tạo MySQL gói Free → gửi em biết đã xong. Chuỗi kết nối bạn tự dán vào `backend/.env` tạm, không gửi qua chat.
+- [ ] Em nạp `job_system.sql` + `seed.js` lên Aiven từ máy bạn.
+- [ ] Vercel project `backend`: import repo, Root Directory = `backend` → tạo Blob store gắn vào project → điền biến môi trường (`DB_*`, `DB_SSL_CA`, `JWT_SECRET` mới, `GEMINI_API_KEY`, `CORS_ORIGIN`).
+- [ ] Vercel project `web`: import repo, Root Directory = `web` → Deploy → lấy domain, dán vào `CORS_ORIGIN` của backend.
+
+**Kiểm chứng sau deploy**
+- [ ] Trang chủ, danh sách việc, chi tiết tin; tải lại trang không 404.
+- [ ] Đăng nhập sinh viên: tải CV lên, xem được; doanh nghiệp không liên quan bị chặn xem CV đó; đổi avatar hiện ảnh.
+- [ ] Chatbot hỏi ra thẻ tin. Rate limit tính theo IP thật (xem log).
+
+**Giới hạn cần biết:** rate limit lưu trong bộ nhớ của từng function nên chỉ chặn gần đúng; gói Hobby của Vercel chỉ dùng cho dự án cá nhân, không thương mại; email vẫn ở chế độ giả lập.
+
+---
+
 ## ✅ Chatbot gợi ý việc làm (làm ngày 27/10, đã chạy thật với Gemini, chưa commit)
 Đã chốt: gợi ý việc làm từ bảng `jobs`; dùng Gemini API; có trên web và mobile; ai cũng dùng được (kể cả khách); không lưu lịch sử vào CSDL; chưa có API key.
 

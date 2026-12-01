@@ -5,6 +5,7 @@ const { authenticate, authorize } = require('../middlewares/auth');
 const { uploadCV, uploadImage } = require('../middlewares/upload');
 const { validate, cvSchemas } = require('../middlewares/validate');
 
+router.get('/search', authenticate, authorize('company', 'admin'), candidateController.searchCandidates);
 router.get('/cvs', authenticate, authorize('candidate'), candidateController.getCVs);
 router.get('/cvs/:id', authenticate, candidateController.getCVById);
 router.post('/cvs', authenticate, authorize('candidate'), validate(cvSchemas.createCV), candidateController.createCV);

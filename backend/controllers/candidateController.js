@@ -3,6 +3,126 @@ const jwt = require('jsonwebtoken');
 const path = require('path');
 const fs = require('fs');
 
+// GET /api/candidates/search
+// Recruiters can discover public candidate profiles without receiving private
+// contact details or CV files before an application exists.
+exports.searchCandidates = async (req, res) => {
+  try {
+    const rawPage = Number.parseInt(req.query.page, 10);
+    const rawLimit = Number.parseInt(req.query.limit, 10);
+    const page = Number.isFinite(rawPage) && rawPage > 0 ? rawPage : 1;
+    const limit = Number.isFinite(rawLimit) ? Math.min(Math.max(rawLimit, 1), 50) : 12;
+    const offset = (page - 1) * limit;
+
+    const query = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 100) : '';
+    const major = typeof req.query.major === 'string' ? req.query.major.trim().slice(0, 100) : '';
+    const university = typeof req.query.university === 'string' ? req.query.university.trim().slice(0, 150) : '';
+    const minGpa = req.query.min_gpa === undefined || req.query.min_gpa === ''
+      ? null
+      : Number(req.query.min_gpa);
+    const jobId = req.query.job_id === undefined || req.query.job_id === ''
+      ? null
+      : Number.parseInt(req.query.job_id, 10);
+
+    if (minGpa !== null && (!Number.isFinite(minGpa) || minGpa < 0 || minGpa > 4)) {
+      return res.status(400).json({ success: false, message: 'min_gpa phải nằm trong khoảng từ 0 đến 4' });
+    }
+    if (jobId !== null && (!Number.isInteger(jobId) || jobId <= 0)) {
+      return res.status(400).json({ success: false, message: 'job_id không hợp lệ' });
+    }
+
+    let matchKeywords = [];
+    if (jobId !== null) {
+      const jobParams = [jobId];
+      let jobSql = 'SELECT title, description, requirements FROM jobs WHERE id = ? AND is_deleted = 0';
+      if (req.user.role === 'company') {
+        jobSql += ' AND company_id = ?';
+        jobParams.push(req.user.company_id);
+      }
+      const [jobRows] = await pool.query(jobSql, jobParams);
+      if (jobRows.length === 0) {
+        return res.status(404).json({ success: false, message: 'Không tìm thấy tin tuyển dụng hoặc bạn không có quyền truy cập' });
+      }
+
+      const stopWords = new Set([
+        'and', 'the', 'with', 'for', 'from', 'this', 'that', 'cần', 'có', 'và', 'của',
+        'cho', 'với', 'các', 'một', 'những', 'được', 'trong', 'ứng', 'viên', 'kinh', 'nghiệm'
+      ]);
+      const jobText = [jobRows[0].title, jobRows[0].description, jobRows[0].requirements]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+      matchKeywords = [...new Set(jobText.match(/[\p{L}\p{N}+#.]+/gu) || [])]
+        .map((keyword) => keyword.replace(/^[+#.]+|[+#.]+$/g, ''))
+        .filter((keyword) => keyword.length >= 3 && !stopWords.has(keyword))
+        .slice(0, 12);
+    }
+
+    const filters = ['u.role = \'candidate\'', 'u.status = \'active\''];
+    const filterParams = [];
+    if (query) {
+      filters.push('(c.full_name LIKE ? OR c.major LIKE ? OR c.university LIKE ? OR c.bio LIKE ?)');
+      const pattern = `%${query}%`;
+      filterParams.push(pattern, pattern, pattern, pattern);
+    }
+    if (major) {
+      filters.push('c.major LIKE ?');
+      filterParams.push(`%${major}%`);
+    }
+    if (university) {
+      filters.push('c.university LIKE ?');
+      filterParams.push(`%${university}%`);
+    }
+    if (minGpa !== null) {
+      filters.push('c.gpa >= ?');
+      filterParams.push(minGpa);
+    }
+
+    const whereSql = filters.join(' AND ');
+    const profileTextSql = 'LOWER(CONCAT_WS(\' \', c.full_name, c.major, c.university, c.bio))';
+    const matchScoreSql = matchKeywords.length > 0
+      ? `(${matchKeywords.map(() => 'CASE WHEN ' + profileTextSql + ' LIKE ? THEN 10 ELSE 0 END').join(' + ')} + COALESCE(c.gpa, 0) * 2)`
+      : 'COALESCE(c.gpa, 0) * 2';
+    const matchParams = matchKeywords.map((keyword) => `%${keyword}%`);
+    const [countRows] = await pool.query(
+      `SELECT COUNT(*) AS total
+       FROM candidates c
+       JOIN users u ON u.id = c.user_id
+       WHERE ${whereSql}`,
+      filterParams
+    );
+
+    const [rows] = await pool.query(
+      `SELECT c.id, c.full_name, c.university, c.major, c.graduation_year,
+              c.gpa, c.bio, c.avatar_url,
+              cv.id AS cv_id, cv.title AS cv_title,
+              ${matchScoreSql} AS match_score
+       FROM candidates c
+       JOIN users u ON u.id = c.user_id
+       LEFT JOIN cvs cv ON cv.id = (
+         SELECT cv2.id FROM cvs cv2
+         WHERE cv2.candidate_id = c.id
+         ORDER BY cv2.is_default DESC, cv2.updated_at DESC
+         LIMIT 1
+       )
+       WHERE ${whereSql}
+       ORDER BY match_score DESC, c.full_name ASC
+       LIMIT ? OFFSET ?`,
+      [...matchParams, ...filterParams, limit, offset]
+    );
+
+    const total = Number(countRows[0]?.total || 0);
+    res.json({
+      success: true,
+      data: rows,
+      meta: { page, limit, total, total_pages: Math.ceil(total / limit) }
+    });
+  } catch (error) {
+    console.error('searchCandidates error:', error);
+    res.status(500).json({ success: false, message: 'Lỗi server khi tìm kiếm ứng viên' });
+  }
+};
+
 // GET /api/candidates/cvs
 exports.getCVs = async (req, res) => {
   try {

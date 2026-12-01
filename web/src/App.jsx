@@ -27,6 +27,7 @@ const CandidateInterviewsPage = lazy(() => import('./pages/CandidateInterviewsPa
 
 const CompanyDashboardPage = lazy(() => import('./pages/CompanyDashboardPage'));
 const CompanyApplicantsPage = lazy(() => import('./pages/CompanyApplicantsPage'));
+const CompanyCandidateSearchPage = lazy(() => import('./pages/CompanyCandidateSearchPage'));
 const CompanyInterviewsPage = lazy(() => import('./pages/CompanyInterviewsPage'));
 
 const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage'));
@@ -131,6 +132,14 @@ export default function App() {
                     element={
                       <ProtectedRoute allowedRoles={['company']}>
                         <CompanyApplicantsPage />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/company/candidates"
+                    element={
+                      <ProtectedRoute allowedRoles={['company']}>
+                        <CompanyCandidateSearchPage />
                       </ProtectedRoute>
                     }
                   />

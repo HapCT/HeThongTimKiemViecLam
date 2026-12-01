@@ -35,6 +35,15 @@ exports.scheduleInterview = async (req, res) => {
       return res.status(403).json({ success: false, message: 'Bạn không có quyền đặt lịch phỏng vấn cho hồ sơ của doanh nghiệp khác' });
     }
 
+    // Hồ sơ đã có kết quả cuối (accepted/rejected) không được kéo ngược về "interview"
+    if (!['submitted', 'viewed', 'interview'].includes(app.status)) {
+      return res.status(409).json({
+        success: false,
+        code: 'INVALID_STATUS_TRANSITION',
+        message: `Không thể đặt lịch phỏng vấn cho hồ sơ đang ở trạng thái "${app.status}"`
+      });
+    }
+
     const [result] = await pool.query(
       `INSERT INTO interviews (application_id, scheduled_at, format, location, note, status)
        VALUES (?, ?, ?, ?, ?, 'scheduled')`,

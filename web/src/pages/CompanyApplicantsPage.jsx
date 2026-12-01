@@ -27,6 +27,7 @@ import api from '../api/client';
 import { downloadCVAsPDF } from '../utils/cvExporter';
 import { useAuth } from '../context/AuthContext';
 import { fetchProtectedCvBlobUrl, openProtectedCvInNewTab } from '../api/fileHelper';
+import { getNextStatuses, canScheduleInterview } from '../utils/applicationStatus';
 
 const { Title, Text } = Typography;
 const { TextArea } = Input;
@@ -118,7 +119,7 @@ export default function CompanyApplicantsPage() {
   const openStatusModal = (record) => {
     setSelectedApp(record);
     statusForm.setFieldsValue({
-      status: record.status,
+      status: undefined,
       note: record.note || ''
     });
     setStatusModalOpen(true);
@@ -180,6 +181,13 @@ export default function CompanyApplicantsPage() {
     interview: { color: 'purple', text: 'Mời phỏng vấn' },
     accepted: { color: 'green', text: 'Tiếp nhận' },
     rejected: { color: 'red', text: 'Từ chối' }
+  };
+
+  const statusOptionLabels = {
+    viewed: 'Đã xem hồ sơ',
+    interview: 'Mời phỏng vấn',
+    accepted: 'Tiếp nhận thực tập (Trúng tuyển)',
+    rejected: 'Từ chối hồ sơ'
   };
 
   const columns = [
@@ -245,15 +253,22 @@ export default function CompanyApplicantsPage() {
       key: 'actions',
       render: (_, record) => (
         <Space size={8}>
-          <Button size="small" onClick={() => openStatusModal(record)}>
+          <Button
+            size="small"
+            disabled={getNextStatuses(record.status).length === 0}
+            title={getNextStatuses(record.status).length === 0 ? 'Hồ sơ đã có kết quả cuối cùng' : undefined}
+            onClick={() => openStatusModal(record)}
+          >
             Cập nhật
           </Button>
           <Button
             size="small"
             type="primary"
             icon={<CalendarOutlined />}
+            disabled={!canScheduleInterview(record.status)}
+            title={!canScheduleInterview(record.status) ? 'Hồ sơ đã có kết quả cuối cùng' : undefined}
             onClick={() => openInterviewModal(record)}
-            style={{ background: '#7c3aed', borderColor: '#7c3aed' }}
+            style={canScheduleInterview(record.status) ? { background: '#7c3aed', borderColor: '#7c3aed' } : undefined}
           >
             Hẹn PV
           </Button>
@@ -362,13 +377,21 @@ export default function CompanyApplicantsPage() {
         footer={null}
       >
         <Form form={statusForm} layout="vertical" onFinish={handleUpdateStatus} style={{ marginTop: 16 }}>
-          <Form.Item name="status" label="Trạng thái ứng tuyển">
-            <Select>
-              <Option value="submitted">Chờ duyệt</Option>
-              <Option value="viewed">Đã xem hồ sơ</Option>
-              <Option value="interview">Mời phỏng vấn</Option>
-              <Option value="accepted">Tiếp nhận thực tập (Trúng tuyển)</Option>
-              <Option value="rejected">Từ chối hồ sơ</Option>
+          {selectedApp && (
+            <div style={{ marginBottom: 12 }}>
+              <Text type="secondary">Trạng thái hiện tại: </Text>
+              <Tag color={statusConfig[selectedApp.status]?.color}>{statusConfig[selectedApp.status]?.text || selectedApp.status}</Tag>
+            </div>
+          )}
+          <Form.Item
+            name="status"
+            label="Chuyển sang"
+            rules={[{ required: true, message: 'Vui lòng chọn trạng thái mới' }]}
+          >
+            <Select placeholder="Chọn trạng thái mới">
+              {getNextStatuses(selectedApp?.status).map((s) => (
+                <Option key={s} value={s}>{statusOptionLabels[s]}</Option>
+              ))}
             </Select>
           </Form.Item>
 

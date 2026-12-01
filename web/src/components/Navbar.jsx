@@ -217,6 +217,12 @@ export default function Navbar() {
             onClick: () => navigate('/company/applicants')
           },
           {
+            key: 'comp_candidates',
+            icon: <UserOutlined />,
+            label: 'Tìm kiếm ứng viên',
+            onClick: () => navigate('/company/candidates')
+          },
+          {
             key: 'comp_interviews',
             icon: <CalendarOutlined />,
             label: 'Lịch phỏng vấn',

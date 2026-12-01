@@ -1,6 +1,16 @@
 const { pool } = require('../config/db');
 const { sendApplicationStatusEmail } = require('../services/emailService');
 
+// Keep hiring decisions moving through a deliberate pipeline. The API is the
+// source of truth so clients cannot jump between arbitrary states.
+const APPLICATION_STATUS_TRANSITIONS = Object.freeze({
+  submitted: new Set(['viewed', 'interview', 'rejected']),
+  viewed: new Set(['interview', 'accepted', 'rejected']),
+  interview: new Set(['accepted', 'rejected']),
+  accepted: new Set(),
+  rejected: new Set()
+});
+
 // POST /api/applications (Apply for a Job)
 exports.applyJob = async (req, res) => {
   try {
@@ -192,6 +202,19 @@ exports.updateApplicationStatus = async (req, res) => {
     // Check ownership: only the company that owns the job can update status (or admin)
     if (req.user.role !== 'admin' && app.company_id !== req.user.company_id) {
       return res.status(403).json({ success: false, message: 'Bạn không có quyền cập nhật hồ sơ ứng tuyển của doanh nghiệp khác' });
+    }
+
+    const allowedNextStatuses = APPLICATION_STATUS_TRANSITIONS[app.status] || new Set();
+    if (!allowedNextStatuses.has(status)) {
+      return res.status(409).json({
+        success: false,
+        code: 'INVALID_STATUS_TRANSITION',
+        message: `Không thể chuyển hồ sơ từ "${app.status}" sang "${status}"`,
+        data: {
+          current_status: app.status,
+          allowed_statuses: [...allowedNextStatuses]
+        }
+      });
     }
 
     await pool.query(

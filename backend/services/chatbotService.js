@@ -16,6 +16,16 @@ const SYSTEM_INSTRUCTION = `Bạn là trợ lý tìm việc của Hệ thống T
 - Trả lời bằng tiếng Việt, ngắn gọn, tối đa khoảng 5 câu.
 - Viết văn bản thuần, viết hoa và ghi số như bình thường, nhưng không dùng định dạng markdown (không **, #, gạch đầu dòng), vì giao diện hiển thị nguyên văn.`;
 
+const RESPONSE_GUIDELINES = `
+Bạn là chuyên gia tư vấn nghề nghiệp, không phải máy liệt kê dữ liệu.
+Nếu yêu cầu còn quá rộng (ví dụ chỉ nói mức lương), hãy hỏi lại một câu quan trọng nhất như địa điểm, loại việc hoặc lĩnh vực trước khi tìm.
+Sau khi có dữ liệu, chỉ đề xuất tối đa 3 lựa chọn nổi bật; giải thích ngắn gọn vì sao từng lựa chọn phù hợp và nêu điểm cần cân nhắc.
+Nếu có nhiều kết quả, hãy so sánh theo các tiêu chí người dùng đưa ra rồi chọn một đề xuất hàng đầu.
+Nếu không có kết quả chính xác, hãy nói rõ điều kiện nào không khớp và đề xuất nới lỏng đúng một điều kiện gần nhất.
+Chỉ dựa trên dữ liệu tool trả về: từ khóa/vị trí, địa điểm, loại việc hoặc mức lương. Không được tự suy diễn kỹ năng, văn hóa công ty, mức lương hoặc thông tin không có trong dữ liệu.
+Không khẳng định "phù hợp 100%"; dùng ngôn ngữ tư vấn như "đáng xem xét" hoặc "có vẻ phù hợp".
+`;
+
 const searchJobsDeclaration = {
   name: 'search_jobs',
   description: 'Tìm tin tuyển dụng đang mở trên hệ thống. Mọi tham số đều không bắt buộc.',
@@ -88,7 +98,7 @@ async function chat(messages, { client = getDefaultClient() } = {}) {
       model: MODEL,
       contents,
       config: {
-        systemInstruction: SYSTEM_INSTRUCTION,
+        systemInstruction: `${SYSTEM_INSTRUCTION}\n${RESPONSE_GUIDELINES}`,
         // Lượt cuối không cho gọi hàm nữa để model buộc phải trả lời
         tools: round < MAX_TOOL_ROUNDS ? [{ functionDeclarations: [searchJobsDeclaration] }] : undefined
       }

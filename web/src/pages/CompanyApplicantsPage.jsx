@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import {
   Table,
   Button,
@@ -18,7 +18,8 @@ import {
   UserOutlined,
   CalendarOutlined,
   FileTextOutlined,
-  FileExcelOutlined
+  FileExcelOutlined,
+  MessageOutlined
 } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import api from '../api/client';
@@ -32,6 +33,7 @@ import StatusTag from '../components/ui/StatusTag';
 import EmptyState from '../components/ui/EmptyState';
 import ApplicationMatchModal from '../components/ApplicationMatchModal';
 import { matchLevel } from '../utils/matchLevel';
+import { openConversation } from '../utils/chat';
 import './CompanyApplicantsPage.css';
 
 const { Text } = Typography;
@@ -40,6 +42,7 @@ const { Option } = Select;
 
 export default function CompanyApplicantsPage() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [applicants, setApplicants] = useState([]);
   const [jobs, setJobs] = useState([]);
@@ -282,6 +285,14 @@ export default function CompanyApplicantsPage() {
             onClick={() => openInterviewModal(record)}
           >
             Hẹn PV
+          </Button>
+          <Button
+            size="small"
+            icon={<MessageOutlined />}
+            aria-label={`Nhắn tin với ${record.candidate_name}`}
+            onClick={() => openConversation(record.id, 'company', navigate).catch((err) => message.error(err.message))}
+          >
+            Nhắn tin
           </Button>
         </Space>
       )

@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Button, Modal, Descriptions, Pagination, Skeleton, message } from 'antd';
-import { CalendarOutlined, FileTextOutlined } from '@ant-design/icons';
+import { CalendarOutlined, FileTextOutlined, MessageOutlined } from '@ant-design/icons';
 import api from '../api/client';
 import PageHeader from '../components/ui/PageHeader';
 import StatusTag from '../components/ui/StatusTag';
 import StatCard from '../components/ui/StatCard';
 import EmptyState from '../components/ui/EmptyState';
 import CompanyMark from '../components/ui/CompanyMark';
+import { openConversation } from '../utils/chat';
 import './CandidateApplicationsPage.css';
 
 const PAGE_SIZE = 8;
@@ -51,6 +52,7 @@ function ApplicationProgress({ app }) {
 }
 
 export default function CandidateApplicationsPage() {
+  const navigate = useNavigate();
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedApp, setSelectedApp] = useState(null);
@@ -173,6 +175,12 @@ export default function CandidateApplicationsPage() {
                     {record.interview_status === 'declined' && (
                       <StatusTag kind="interview" status="declined">Bạn đã từ chối phỏng vấn</StatusTag>
                     )}
+                    <Button
+                      icon={<MessageOutlined />}
+                      onClick={() => openConversation(record.id, 'candidate', navigate).catch((err) => message.error(err.message))}
+                    >
+                      Nhắn tin
+                    </Button>
                     <Button className="app-row__detail" onClick={() => setSelectedApp(record)}>
                       Xem chi tiết
                     </Button>

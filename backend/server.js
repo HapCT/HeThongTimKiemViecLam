@@ -111,6 +111,7 @@ const statsRoutes = require('./routes/statsRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const chatbotRoutes = require('./routes/chatbotRoutes');
 const matchRoutes = require('./routes/matchRoutes');
+const conversationRoutes = require('./routes/conversationRoutes');
 
 // Mount routes
 app.use('/api/auth', authRoutes);
@@ -126,6 +127,7 @@ app.use('/api/stats', statsRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/chatbot', chatbotRoutes);
 app.use('/api/matches', matchRoutes);
+app.use('/api/conversations', conversationRoutes);
 
 // 404 Handler
 app.use((req, res) => {
@@ -159,8 +161,13 @@ app.use((err, req, res, next) => {
   });
 });
 
-// Start Server
-app.listen(PORT, () => {
+// Start Server: dùng http.Server để Socket.IO chạy chung cổng với API
+const http = require('http');
+const { initRealtime } = require('./services/realtime');
+const server = http.createServer(app);
+initRealtime(server, allowedOrigins);
+
+server.listen(PORT, () => {
   console.log(`====================================================`);
   console.log(` Server đang chạy tại: http://localhost:${PORT}`);
   console.log(` Hệ thống tìm kiếm việc làm & thực tập sinh viên`);

@@ -8,52 +8,42 @@ if (!JWT_SECRET) {
   process.exit(1);
 }
 
+// Giải mã token và tải người dùng (kèm candidate_id / company_id).
+// Dùng chung cho middleware HTTP và kết nối Socket.IO.
+// @returns {Promise<{ user?: object, status?: number, message?: string }>}
+async function resolveUserFromToken(token) {
+  if (!token) return { status: 401, message: 'Yêu cầu đăng nhập' };
+
+  let userId = null;
+  try {
+    userId = jwt.verify(token, JWT_SECRET).id;
+  } catch {
+    return { status: 401, message: 'Token không hợp lệ hoặc đã hết hạn' };
+  }
+  if (!userId) return { status: 401, message: 'Yêu cầu đăng nhập' };
+
+  const [users] = await pool.query(
+    `SELECT u.id, u.firebase_uid, u.email, u.role, u.status,
+            c.id AS candidate_id, c.full_name AS candidate_name,
+            comp.id AS company_id, comp.name AS company_name
+     FROM users u
+     LEFT JOIN candidates c ON u.id = c.user_id
+     LEFT JOIN companies comp ON u.id = comp.user_id
+     WHERE u.id = ?`,
+    [userId]
+  );
+  if (users.length === 0) return { status: 401, message: 'Người dùng không tồn tại' };
+  if (users[0].status === 'locked') return { status: 403, message: 'Tài khoản đã bị khóa' };
+  return { user: users[0] };
+}
+
 // Middleware authenticate token
 async function authenticate(req, res, next) {
   try {
-    let token = null;
     const authHeader = req.headers['authorization'];
-    if (authHeader && authHeader.startsWith('Bearer ')) {
-      token = authHeader.substring(7);
-    }
-
-    if (!token) {
-      return res.status(401).json({ success: false, message: 'Yêu cầu đăng nhập' });
-    }
-
-    let userId = null;
-    try {
-      const decoded = jwt.verify(token, JWT_SECRET);
-      userId = decoded.id;
-    } catch (err) {
-      return res.status(401).json({ success: false, message: 'Token không hợp lệ hoặc đã hết hạn' });
-    }
-
-    if (!userId) {
-      return res.status(401).json({ success: false, message: 'Yêu cầu đăng nhập' });
-    }
-
-    // Fetch user details with candidate_id or company_id
-    const [users] = await pool.query(
-      `SELECT u.id, u.firebase_uid, u.email, u.role, u.status,
-              c.id AS candidate_id, c.full_name AS candidate_name,
-              comp.id AS company_id, comp.name AS company_name
-       FROM users u
-       LEFT JOIN candidates c ON u.id = c.user_id
-       LEFT JOIN companies comp ON u.id = comp.user_id
-       WHERE u.id = ?`,
-      [userId]
-    );
-
-    if (users.length === 0) {
-      return res.status(401).json({ success: false, message: 'Người dùng không tồn tại' });
-    }
-
-    const user = users[0];
-    if (user.status === 'locked') {
-      return res.status(403).json({ success: false, message: 'Tài khoản đã bị khóa' });
-    }
-
+    const token = authHeader && authHeader.startsWith('Bearer ') ? authHeader.substring(7) : null;
+    const { user, status, message } = await resolveUserFromToken(token);
+    if (!user) return res.status(status).json({ success: false, message });
     req.user = user;
     next();
   } catch (error) {
@@ -114,6 +104,7 @@ function authorize(...roles) {
 }
 
 module.exports = {
+  resolveUserFromToken,
   authenticate,
   optionalAuth,
   authorize,

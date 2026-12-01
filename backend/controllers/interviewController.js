@@ -1,4 +1,5 @@
 const { pool } = require('../config/db');
+const { notify } = require('../services/notificationService');
 const { sendInterviewEmail } = require('../services/emailService');
 
 // POST /api/interviews (Company schedules interview)
@@ -54,17 +55,14 @@ exports.scheduleInterview = async (req, res) => {
     await pool.query("UPDATE applications SET status = 'interview' WHERE id = ?", [application_id]);
 
     // Send notification to candidate in DB
-    await pool.query(
-      `INSERT INTO notifications (user_id, sender_id, title, body, type, ref_id)
-       VALUES (?, ?, ?, ?, 'interview', ?)`,
-      [
-        app.candidate_user_id,
-        req.user.id,
-        `Lời mời phỏng vấn từ ${app.company_name}`,
-        `Bạn có lịch phỏng vấn vị trí "${app.job_title}" vào lúc ${scheduled_at}. Hình thức: ${format.toUpperCase()}. Chi tiết: ${location}`,
-        result.insertId
-      ]
-    );
+    await notify({
+      userId: app.candidate_user_id,
+      senderId: req.user.id,
+      title: `Lời mời phỏng vấn từ ${app.company_name}`,
+      body: `Bạn có lịch phỏng vấn vị trí "${app.job_title}" vào lúc ${scheduled_at}. Hình thức: ${format === 'online' ? 'trực tuyến' : 'trực tiếp'}. Chi tiết: ${location}`,
+      type: 'interview',
+      refId: result.insertId
+    });
 
     // Send real/simulated email to candidate
     sendInterviewEmail({

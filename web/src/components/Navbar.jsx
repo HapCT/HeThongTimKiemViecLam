@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useRealtime } from '../context/RealtimeContext';
 import api from '../api/client';
 import {
   Badge,
@@ -19,6 +20,7 @@ import {
 } from 'antd';
 import {
   BellOutlined,
+  MessageOutlined,
   UserOutlined,
   LogoutOutlined,
   CheckCircleOutlined,
@@ -39,6 +41,8 @@ const { Text } = Typography;
 
 export default function Navbar() {
   const { user, logout, isCandidate, isCompany, isAdmin } = useAuth();
+  const { unreadMessages, notificationTick } = useRealtime();
+  const messagesPath = isCompany ? '/company/messages' : '/candidate/messages';
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -99,11 +103,12 @@ export default function Navbar() {
     }
   };
 
+  // Thông báo mới được đẩy qua socket (notificationTick tăng); vẫn hỏi lại mỗi 60 giây phòng khi mất kết nối
   useEffect(() => {
     fetchNotifications();
-    const interval = setInterval(fetchNotifications, 15000);
+    const interval = setInterval(fetchNotifications, 60000);
     return () => clearInterval(interval);
-  }, [user]);
+  }, [user, notificationTick]);
 
   const markNotificationRead = async (id) => {
     try {
@@ -199,6 +204,12 @@ export default function Navbar() {
             icon: <CalendarOutlined />,
             label: 'Lịch phỏng vấn',
             onClick: () => navigate('/candidate/interviews')
+          },
+          {
+            key: 'cand_messages',
+            icon: <MessageOutlined />,
+            label: 'Tin nhắn',
+            onClick: () => navigate('/candidate/messages')
           }
         ]
       : []),
@@ -227,6 +238,12 @@ export default function Navbar() {
             icon: <CalendarOutlined />,
             label: 'Lịch phỏng vấn',
             onClick: () => navigate('/company/interviews')
+          },
+          {
+            key: 'comp_messages',
+            icon: <MessageOutlined />,
+            label: 'Tin nhắn',
+            onClick: () => navigate('/company/messages')
           }
         ]
       : []),
@@ -371,6 +388,27 @@ export default function Navbar() {
                 >
                   Đăng tin
                 </Button>
+              )}
+
+              {(isCandidate || isCompany) && (
+                <Badge count={unreadMessages} overflowCount={9} offset={[-2, 4]}>
+                  <Button
+                    shape="circle"
+                    aria-label={unreadMessages ? `Tin nhắn, ${unreadMessages} chưa đọc` : 'Tin nhắn'}
+                    title="Tin nhắn"
+                    onClick={() => navigate(messagesPath)}
+                    icon={<MessageOutlined style={{ fontSize: 16, color: 'var(--ink-2)' }} />}
+                    style={{
+                      border: '1px solid var(--line)',
+                      background: 'var(--surface)',
+                      width: 36,
+                      height: 36,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}
+                  />
+                </Badge>
               )}
 
               {/* Notifications Popover */}
@@ -577,6 +615,9 @@ export default function Navbar() {
                 <Link to="/candidate/interviews" onClick={() => setDrawerOpen(false)} className={`nav-link-item ${location.pathname === '/candidate/interviews' ? 'active' : ''}`}>
                   Lịch phỏng vấn
                 </Link>
+                <Link to="/candidate/messages" onClick={() => setDrawerOpen(false)} className={`nav-link-item ${location.pathname === '/candidate/messages' ? 'active' : ''}`}>
+                  Tin nhắn{unreadMessages > 0 ? ` (${unreadMessages})` : ''}
+                </Link>
               </>
             )}
 
@@ -591,6 +632,9 @@ export default function Navbar() {
                 </Link>
                 <Link to="/company/interviews" onClick={() => setDrawerOpen(false)} className={`nav-link-item ${location.pathname === '/company/interviews' ? 'active' : ''}`}>
                   Lịch phỏng vấn
+                </Link>
+                <Link to="/company/messages" onClick={() => setDrawerOpen(false)} className={`nav-link-item ${location.pathname === '/company/messages' ? 'active' : ''}`}>
+                  Tin nhắn{unreadMessages > 0 ? ` (${unreadMessages})` : ''}
                 </Link>
               </>
             )}

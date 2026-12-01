@@ -40,3 +40,17 @@
   .dash__side { display: none; }
   .dash__main { padding: 20px 16px 48px; }
 }
+
+.dash__link { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.dash__badge {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--pine);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 20px;
+  text-align: center;
+}

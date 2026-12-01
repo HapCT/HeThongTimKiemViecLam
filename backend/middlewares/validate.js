@@ -211,9 +211,23 @@ const matchSchemas = {
   })
 };
 
+// 9. Nhắn tin
+const conversationSchemas = {
+  start: z.object({
+    application_id: z.coerce.number({ error: 'Thiếu hồ sơ ứng tuyển' }).int().positive('Hồ sơ ứng tuyển không hợp lệ')
+  }),
+  send: z.object({
+    body: z.string({ error: 'Vui lòng nhập tin nhắn' })
+      .trim()
+      .min(1, 'Tin nhắn không được để trống')
+      .max(2000, 'Tin nhắn tối đa 2000 ký tự')
+  })
+};
+
 module.exports = {
   validate,
   matchSchemas,
+  conversationSchemas,
   authSchemas,
   jobSchemas,
   applicationSchemas,

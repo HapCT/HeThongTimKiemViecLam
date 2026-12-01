@@ -1,4 +1,5 @@
 const { pool } = require('../config/db');
+const { notify } = require('../services/notificationService');
 
 // GET /api/admin/users
 exports.getUsers = async (req, res) => {
@@ -143,11 +144,7 @@ exports.reviewJob = async (req, res) => {
       ? `Tin tuyển dụng "${job.title}" của bạn đã được duyệt và bắt đầu hiển thị cho ứng viên.`
       : `Tin tuyển dụng "${job.title}" bị từ chối phê duyệt. Lý do: ${reject_reason || 'Chưa đạt yêu cầu'}`;
 
-    await pool.query(
-      `INSERT INTO notifications (user_id, sender_id, title, body, type, ref_id)
-       VALUES (?, ?, ?, ?, 'job', ?)`,
-      [job.company_user_id, req.user.id, notifTitle, notifBody, id]
-    );
+    await notify({ userId: job.company_user_id, senderId: req.user.id, title: notifTitle, body: notifBody, type: 'job', refId: id });
 
     res.json({ success: true, message: `Đã ${status === 'approved' ? 'duyệt' : 'từ chối'} tin tuyển dụng thành công` });
   } catch (error) {

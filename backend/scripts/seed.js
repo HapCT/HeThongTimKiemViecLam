@@ -61,6 +61,8 @@ async function seed() {
     await conn.query('SET FOREIGN_KEY_CHECKS = 0');
     await conn.query('TRUNCATE TABLE saved_jobs');
     await conn.query('TRUNCATE TABLE cv_job_matches');
+    await conn.query('TRUNCATE TABLE messages');
+    await conn.query('TRUNCATE TABLE conversations');
     await conn.query('TRUNCATE TABLE company_reviews');
     await conn.query('TRUNCATE TABLE interviews');
     await conn.query('TRUNCATE TABLE applications');

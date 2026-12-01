@@ -1,4 +1,5 @@
 const { pool } = require('../config/db');
+const { notify } = require('../services/notificationService');
 const { sendApplicationStatusEmail } = require('../services/emailService');
 const { scoreInBackground } = require('../services/cvMatchService');
 
@@ -58,16 +59,14 @@ exports.applyJob = async (req, res) => {
     );
 
     // Notify company
-    await pool.query(
-      `INSERT INTO notifications (user_id, sender_id, title, body, type, ref_id)
-       VALUES (?, ?, 'Hồ sơ ứng tuyển mới', ?, 'application', ?)`,
-      [
-        job.company_user_id,
-        req.user.id,
-        `Ứng viên ${req.user.candidate_name || req.user.full_name || 'Ứng viên'} vừa nộp hồ sơ vào tin "${job.title}"`,
-        result.insertId
-      ]
-    );
+    await notify({
+      userId: job.company_user_id,
+      senderId: req.user.id,
+      title: 'Hồ sơ ứng tuyển mới',
+      body: `Ứng viên ${req.user.candidate_name || req.user.full_name || 'Ứng viên'} vừa nộp hồ sơ vào tin "${job.title}"`,
+      type: 'application',
+      refId: result.insertId
+    });
 
     // AI chấm độ phù hợp chạy nền, không làm chậm việc nộp đơn
     scoreInBackground(cv_id, job_id);
@@ -239,17 +238,14 @@ exports.updateApplicationStatus = async (req, res) => {
     };
 
     if (status !== 'submitted') {
-      await pool.query(
-        `INSERT INTO notifications (user_id, sender_id, title, body, type, ref_id)
-         VALUES (?, ?, ?, ?, 'application', ?)`,
-        [
-          app.candidate_user_id,
-          req.user.id,
-          `Cập nhật hồ sơ ứng tuyển: ${app.job_title}`,
-          `Doanh nghiệp ${app.company_name} ${statusLabels[status] || 'đã cập nhật trạng thái hồ sơ'}. ${note ? 'Ghi chú: ' + note : ''}`,
-          id
-        ]
-      );
+      await notify({
+        userId: app.candidate_user_id,
+        senderId: req.user.id,
+        title: `Cập nhật hồ sơ ứng tuyển: ${app.job_title}`,
+        body: `Doanh nghiệp ${app.company_name} ${statusLabels[status] || 'đã cập nhật trạng thái hồ sơ'}. ${note ? 'Ghi chú: ' + note : ''}`,
+        type: 'application',
+        refId: id
+      });
     }
 
     // Send email to candidate when accepted or rejected

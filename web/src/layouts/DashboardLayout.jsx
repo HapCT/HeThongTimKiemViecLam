@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom';
+import { useRealtime } from '../context/RealtimeContext';
 import './DashboardLayout.css';
 
 // Khung trang cho doanh nghiệp và admin: menu bên trái (máy tính), nội dung bên phải.
@@ -10,7 +11,8 @@ const MENUS = {
       { to: '/company/dashboard', label: 'Tin tuyển dụng' },
       { to: '/company/applicants', label: 'Hồ sơ ứng tuyển' },
       { to: '/company/candidates', label: 'Tìm ứng viên' },
-      { to: '/company/interviews', label: 'Lịch phỏng vấn' }
+      { to: '/company/interviews', label: 'Lịch phỏng vấn' },
+      { to: '/company/messages', label: 'Tin nhắn', badge: 'messages' }
     ]
   },
   admin: {
@@ -26,6 +28,7 @@ const MENUS = {
 
 export default function DashboardLayout({ area }) {
   const menu = MENUS[area];
+  const { unreadMessages } = useRealtime();
   return (
     <div className="dash">
       <aside className="dash__side" aria-label={`Menu ${menu.title.toLowerCase()}`}>
@@ -34,6 +37,9 @@ export default function DashboardLayout({ area }) {
           {menu.items.map((item) => (
             <NavLink key={item.to} to={item.to} className={({ isActive }) => `dash__link${isActive ? ' is-active' : ''}`}>
               {item.label}
+              {item.badge === 'messages' && unreadMessages > 0 && (
+                <span className="dash__badge" aria-label={`${unreadMessages} tin chưa đọc`}>{unreadMessages}</span>
+              )}
             </NavLink>
           ))}
         </nav>

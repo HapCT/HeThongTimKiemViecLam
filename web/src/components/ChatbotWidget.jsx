@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { Button, FloatButton, Input } from 'antd';
 import { CloseOutlined, EnvironmentOutlined, RobotOutlined, SendOutlined, WalletOutlined } from '@ant-design/icons';
 import api from '../api/client';
@@ -54,6 +54,7 @@ function MessageBubble({ message, onOpenJob }) {
 }
 
 export default function ChatbotWidget() {
+  const { pathname } = useLocation();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState([]);
@@ -88,6 +89,9 @@ export default function ChatbotWidget() {
   function openJob(id) {
     navigate(`/jobs/${id}`);
   }
+
+  // Trang tin nhắn đã có ô soạn ở góc dưới; ẩn nút chatbot để không che nút Gửi
+  if (pathname.endsWith('/messages')) return null;
 
   if (!open) {
     return (

@@ -69,13 +69,23 @@ Hiện tại: Ant Design gần như mặc định, xanh `#2563eb`, mỗi trang t
   - [ ] Hồ sơ trong dữ liệu mẫu chưa được chấm (hiện "Chưa chấm"). Nếu muốn bảng có sẵn điểm lúc demo: thêm lệnh chấm hàng loạt (~35 lượt Gemini).
   - [ ] Key Gemini trong `.env` là key cũ đã lộ; vẫn chạy, nhưng nên thay.
 
-### Giai đoạn 3: Chat thời gian thực (~4 buổi)
-- [ ] Bảng `conversations` (một cuộc trò chuyện cho mỗi đơn ứng tuyển) và `messages` (đã đọc/chưa đọc).
-- [ ] Socket.IO gắn vào server Express; xác thực bằng JWT lúc kết nối; mỗi cuộc trò chuyện một phòng; chỉ ứng viên và doanh nghiệp của đơn đó vào được.
-- [ ] REST: danh sách cuộc trò chuyện, lịch sử tin (phân trang), đánh dấu đã đọc. Tin nhắn lưu DB trước rồi mới phát.
-- [ ] Thông báo (chuông) cũng đẩy tức thì qua socket thay vì phải tải lại.
-- [ ] Web: trang `/messages` (danh sách bên trái, khung chat bên phải; điện thoại thì hai màn), nút "Nhắn tin" từ đơn ứng tuyển và bảng ứng viên, số tin chưa đọc trên Navbar.
-- Test: `socket.io-client` trong test: đúng người nhận được tin; người ngoài bị từ chối kết nối/vào phòng; token sai bị ngắt.
+### Giai đoạn 3: Chat thời gian thực (xong 01/12)
+- [x] Bảng `conversations` (một cho mỗi đơn, `UNIQUE(application_id)`, lưu sẵn user id hai bên) và `messages` (`read_at`); `migrations/002_chat.sql`, đã áp vào DB dev.
+- [x] Socket.IO 4.8.3 gắn vào `http.Server` (chung cổng 5000), xác thực JWT lúc kết nối bằng `resolveUserFromToken` (tách từ middleware `authenticate`, dùng chung, nên tài khoản bị khoá cũng không kết nối được). Mỗi kết nối tự vào phòng `user:<id>`; client không tự chọn phòng.
+  - Khác kế hoạch: gửi tin đi qua REST (`POST /api/conversations/:id/messages`) thay vì qua socket. Lý do: một chỗ kiểm quyền, lưu DB trước rồi mới phát, test dễ; socket chỉ để đẩy xuống (`message:new`, `conversation:read`, `notification:new`).
+- [x] REST `/api/conversations`: mở/tạo theo đơn (chỉ sinh viên nộp đơn và doanh nghiệp chủ tin; admin 403), danh sách (tên/ảnh bên kia, tin cuối, số chưa đọc), tổng chưa đọc, lịch sử 30 tin/trang (`before`, `has_more`), gửi (1–2000 ký tự, 30 tin/phút/tài khoản), đánh dấu đã đọc.
+- [x] `services/notificationService.notify()` thay 5 chỗ `INSERT INTO notifications` (đơn mới, đổi trạng thái, mời phỏng vấn, đăng tin, duyệt tin): lưu rồi đẩy `notification:new`. Navbar tải lại thông báo khi có sự kiện, hỏi lại 60 giây/lần (trước là 15 giây).
+  - Sửa kèm: `ref_id` lấy từ `req.params` là chuỗi → `notify()` luôn đổi về số. Nội dung thư mời phỏng vấn ghi "trực tuyến/trực tiếp" thay vì "ONLINE/OFFLINE".
+- [x] Web: `RealtimeContext` (một kết nối cho cả app, đếm lại chưa đọc mỗi lần kết nối lại); trang `/candidate/messages` và `/company/messages` (trong khung dashboard, menu có số chưa đọc); nút tin nhắn có số trên Navbar; nút "Nhắn tin" ở "Hồ sơ đã nộp" và bảng hồ sơ ứng viên. Điện thoại: hai màn (danh sách / khung chat, có nút quay lại). Vite chuyển `/socket.io` (ws) sang backend.
+- Kiểm chứng:
+  - `npm test` 91/91 (thêm `tests/chat.test.js` 11 test, socket thật trên server test): không token / token sai bị từ chối kết nối; người ngoài (công ty khác, sinh viên khác, admin) 403 khi mở, đọc, gửi; hai bên mở cùng lúc ra một cuộc; doanh nghiệp gửi → sinh viên nhận qua socket, công ty khác không nhận; người gửi cũng nhận (đồng bộ tab); 400 khi rỗng / quá 2000 ký tự; chưa đọc → đọc → 0 và bên kia nhận `conversation:read`; phân trang; đổi trạng thái hồ sơ → `notification:new`. Bỏ kiểm người tham gia thì 4 test fail.
+  - Trình duyệt, hai tài khoản cùng lúc (doanh nghiệp ở `localhost:3000`, sinh viên ở `127.0.0.1:3000`): doanh nghiệp bấm "Nhắn tin" → gửi; tab sinh viên (mở từ trước) tự hiện cuộc trò chuyện mới + số 1 trên Navbar; trả lời 2 dòng → doanh nghiệp nhận ngay, giữ xuống dòng; "Đã xem" hai phía; đổi trạng thái hồ sơ → chuông sinh viên 2 → 3 và đầu khung chat đổi sang "Mời phỏng vấn" không cần tải lại; 375px: hai màn, không tràn ngang.
+  - Sửa sau khi xem: nút chatbot nổi che nút "Gửi" → ẩn chatbot ở trang tin nhắn; đầu khung chat không cập nhật trạng thái hồ sơ → tải lại danh sách khi có thông báo.
+  - Build được; lint 0 lỗi, 29 cảnh báo (không tăng). DB dev đã seed lại.
+- Còn lại / giới hạn:
+  - Phía doanh nghiệp, nếu tự đổi trạng thái hồ sơ ở tab khác thì đầu khung chat chỉ cập nhật khi tải lại (doanh nghiệp không nhận thông báo của chính mình).
+  - Chưa có "đang gõ…", gửi tệp/ảnh, thông báo đẩy cho tin nhắn khi đóng web. Mobile (Expo) chưa có chat.
+  - Khi deploy: Vercel Function không giữ được kết nối Socket.IO → cần nơi chạy server liên tục (đã ghi ở kế hoạch deploy).
 
 ### Giai đoạn 4: Thống kê và biểu đồ (~2 buổi)
 - [ ] Thư viện biểu đồ: Recharts (nhẹ, hợp React).

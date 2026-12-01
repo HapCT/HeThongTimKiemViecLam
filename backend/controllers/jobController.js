@@ -1,4 +1,5 @@
 const { pool } = require('../config/db');
+const { notify } = require('../services/notificationService');
 const { buildJobFilters } = require('../services/jobSearch');
 
 // GET /api/jobs (Search & Filter)
@@ -204,11 +205,14 @@ exports.createJob = async (req, res) => {
     if (req.user.role !== 'admin') {
       const [admins] = await pool.query("SELECT id FROM users WHERE role = 'admin' LIMIT 1");
       const adminUserId = admins.length > 0 ? admins[0].id : 1;
-      await pool.query(
-        `INSERT INTO notifications (user_id, sender_id, title, body, type, ref_id)
-         VALUES (?, ?, 'Tin tuyển dụng mới được tạo', ?, 'job', ?)`,
-        [adminUserId, req.user.id, `Doanh nghiệp đã đăng tin "${title}"`, result.insertId]
-      );
+      await notify({
+        userId: adminUserId,
+        senderId: req.user.id,
+        title: 'Tin tuyển dụng mới được tạo',
+        body: `Doanh nghiệp đã đăng tin "${title}"`,
+        type: 'job',
+        refId: result.insertId
+      });
     }
 
     res.status(201).json({

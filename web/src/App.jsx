@@ -4,6 +4,7 @@ import { ConfigProvider, Spin } from 'antd';
 import viVN from 'antd/locale/vi_VN';
 
 import { AuthProvider } from './context/AuthContext';
+import { RealtimeProvider } from './context/RealtimeContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ChatbotWidget from './components/ChatbotWidget';
@@ -19,6 +20,7 @@ const CompanyDetailPage = lazy(() => import('./pages/CompanyDetailPage'));
 const LoginPage = lazy(() => import('./pages/LoginPage'));
 const RegisterPage = lazy(() => import('./pages/RegisterPage'));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
+const MessagesPage = lazy(() => import('./pages/MessagesPage'));
 
 const CandidateProfilePage = lazy(() => import('./pages/CandidateProfilePage'));
 const CandidateCVPage = lazy(() => import('./pages/CandidateCVPage'));
@@ -78,6 +80,7 @@ export default function App() {
       }}
     >
       <AuthProvider>
+        <RealtimeProvider>
         <BrowserRouter>
           <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
             <Navbar />
@@ -134,6 +137,14 @@ export default function App() {
                       </ProtectedRoute>
                     }
                   />
+                  <Route
+                    path="/candidate/messages"
+                    element={
+                      <ProtectedRoute allowedRoles={['candidate']}>
+                        <MessagesPage />
+                      </ProtectedRoute>
+                    }
+                  />
 
                   {/* Doanh nghiệp: chung một khung dashboard, kiểm quyền một lần ở route cha */}
                   <Route
@@ -147,6 +158,7 @@ export default function App() {
                     <Route path="/company/applicants" element={<CompanyApplicantsPage />} />
                     <Route path="/company/candidates" element={<CompanyCandidateSearchPage />} />
                     <Route path="/company/interviews" element={<CompanyInterviewsPage />} />
+                    <Route path="/company/messages" element={<MessagesPage />} />
                   </Route>
 
                   {/* Quản trị */}
@@ -172,6 +184,7 @@ export default function App() {
             <ChatbotWidget />
           </div>
         </BrowserRouter>
+        </RealtimeProvider>
       </AuthProvider>
     </ConfigProvider>
   );

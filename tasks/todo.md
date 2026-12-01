@@ -125,7 +125,7 @@ Hiện tại: Ant Design gần như mặc định, xanh `#2563eb`, mỗi trang t
 - [x] Rà lại cả nhánh so với `main` (137 file): SQL ghép chuỗi chỉ là đoạn do server dựng (placeholder `?` hoặc danh sách cho phép); route mới đều có `authenticate` + `authorize`; web không dùng `innerHTML`; diff không chứa key/mật khẩu.
 
 ## Review nâng cấp v2 (01/12)
-- Nhánh `nang-cap-v2`, 10 commit trên `main`: giao diện mới cho toàn bộ web + 4 tính năng (AI chấm CV, chat thời gian thực, thống kê, cảnh báo việc mới).
+- Nhánh `nang-cap-v2`, 9 commit trên `main`: giao diện mới cho toàn bộ web + 4 tính năng (AI chấm CV, chat thời gian thực, thống kê, cảnh báo việc mới).
 - Backend: 62 → 111 test, chạy song song không chập chờn (đã sửa một ca chập chờn do hai file test cùng sửa tin 1). Mỗi tính năng có ít nhất một lần cố ý phá code để xác nhận test bắt được.
 - CSDL: 11 → 16 bảng; 3 migration nâng DB cũ an toàn.
 - Mọi tính năng đều chạy thử trên trình duyệt ở 1016px và 375px, AI chấm CV chạy với Gemini thật.

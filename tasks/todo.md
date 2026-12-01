@@ -6,7 +6,7 @@ Dấu [x] dưới đây chỉ dành cho mục đã được đối chiếu trong
 
 ---
 
-## ⏳ Nâng cấp v2: giao diện mới + 4 tính năng (kế hoạch ngày 01/12, chờ duyệt)
+## ✅ Nâng cấp v2: giao diện mới + 4 tính năng (xong 01/12, nhánh nang-cap-v2)
 Đã chốt với bạn: còn hơn 3 tuần; **chỉ web** (mobile giữ nguyên, vẫn chạy với backend mới); giao diện **sáng, hiện đại**; **giao diện làm trước**, tính năng dựng thẳng trên giao diện mới; chat chạy local bằng Socket.IO, deploy tính sau.
 Làm trên nhánh `nang-cap-v2` (đã commit phần sửa ngày 01/12: `b4dbae3`). Xong giai đoạn nào thì kiểm chứng, báo bạn, commit, rồi mới sang giai đoạn sau.
 
@@ -116,15 +116,27 @@ Hiện tại: Ant Design gần như mặc định, xanh `#2563eb`, mỗi trang t
   - Build được, lint 0 lỗi, 29 cảnh báo. DB dev đã seed lại.
 - Giới hạn: gợi ý chưa dùng nội dung CV (có thể dùng điểm AI giai đoạn 2 nhưng tốn lượt Gemini); email đang giả lập cho tới khi cấu hình SMTP.
 
-### Giai đoạn 6: Hoàn thiện (~1 buổi)
-- [ ] Chạy lại toàn bộ trên DB tạo mới; README (cách chạy, biến môi trường, tính năng mới).
-- [ ] Mobile: `tsc` + kiểm các API cũ không đổi.
-- [ ] Danh sách nội dung cần thêm vào báo cáo Word (bạn viết): 4 tính năng, bảng mới, ảnh giao diện mới.
+### Giai đoạn 6: Hoàn thiện (xong 01/12)
+- [x] DB tạo mới: `npm test` vốn tạo `job_system_test` từ `job_system.sql` mỗi lần chạy → 111/111. Kiểm thêm: DB theo schema nhánh `main` + 3 migration ra **giống hệt** DB tạo mới từ `job_system.sql` (139 cột, khoá ngoại khớp), nên máy đang có dữ liệu cũ chỉ cần `npm run migrate`.
+- [x] Mobile: `npx tsc --noEmit` không lỗi; nhánh này không sửa file nào trong `mobile/`; gọi thử 12 endpoint mobile dùng (đúng payload trong `api.ts`) trên backend mới → đều 200, đúng dạng dữ liệu; lưu/bỏ lưu trả về trạng thái cũ; chatbot chạy.
+- [x] `README.md` viết lại: bỏ các ý không còn đúng ("12 bảng", "Dark/Light theme", Expo 54, bảng "ĐẠT 100%"), thêm 4 tính năng mới, cách nâng DB bằng migration, số test, cách thử chat hai tài khoản, giới hạn. Viết theo `VOICE.md` (không emoji, không khoe).
+- [x] `backend/.env.example`: thêm `CORS_ORIGIN`, `WEB_URL`, `SMTP_*`, ghi chú từng biến.
+- [x] `tasks/bao-cao-bo-sung.md`: việc cần sửa trong báo cáo Word theo từng chương (use case mới cho Bảng 3.1–3.3, 5 lớp mới cho Bảng 3.4, thiết kế 4 tính năng, ảnh cần chụp lại, TC19–TC27, hạn chế mới) kèm số liệu thật.
+- [x] Rà lại cả nhánh so với `main` (137 file): SQL ghép chuỗi chỉ là đoạn do server dựng (placeholder `?` hoặc danh sách cho phép); route mới đều có `authenticate` + `authorize`; web không dùng `innerHTML`; diff không chứa key/mật khẩu.
+
+## Review nâng cấp v2 (01/12)
+- Nhánh `nang-cap-v2`, 10 commit trên `main`: giao diện mới cho toàn bộ web + 4 tính năng (AI chấm CV, chat thời gian thực, thống kê, cảnh báo việc mới).
+- Backend: 62 → 111 test, chạy song song không chập chờn (đã sửa một ca chập chờn do hai file test cùng sửa tin 1). Mỗi tính năng có ít nhất một lần cố ý phá code để xác nhận test bắt được.
+- CSDL: 11 → 16 bảng; 3 migration nâng DB cũ an toàn.
+- Mọi tính năng đều chạy thử trên trình duyệt ở 1016px và 375px, AI chấm CV chạy với Gemini thật.
+- Những gì còn lại thuộc về bạn hoặc giai đoạn sau: báo cáo Word, đưa tính năng lên mobile, deploy (cần máy chủ giữ kết nối Socket.IO), thay key Gemini.
 
 ### Việc bạn làm
-- [ ] Duyệt kế hoạch này.
-- [ ] Duyệt hướng giao diện ở bước "trang chủ + thẻ tin" trước khi em làm các trang còn lại.
+- [x] Duyệt kế hoạch này.
+- [x] Duyệt hướng giao diện ở bước "trang chủ + thẻ tin" trước khi em làm các trang còn lại.
 - [ ] Thay key Gemini mới (AI chấm CV sẽ dùng nhiều lượt hơn chatbot; gói miễn phí ~500 lượt/ngày).
+- [ ] Sửa báo cáo Word theo `tasks/bao-cao-bo-sung.md`.
+- [ ] Quyết định gộp `nang-cap-v2` vào `main` và đẩy lên GitHub.
 
 ---
 

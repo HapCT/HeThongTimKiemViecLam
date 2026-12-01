@@ -3,12 +3,15 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { Button, FloatButton, Input } from 'antd';
 import { CloseOutlined, EnvironmentOutlined, RobotOutlined, SendOutlined, WalletOutlined } from '@ant-design/icons';
 import api from '../api/client';
+import { useAuth } from '../context/AuthContext';
 import './ChatbotWidget.css';
 
 // Server nhận tối đa 20 tin mỗi lần gọi
 const MAX_HISTORY = 20;
 
 const SUGGESTIONS = ['Tìm thực tập React ở Hà Nội', 'Việc bán thời gian lương từ 5 triệu', 'Có tin tuyển Tester nào không?'];
+// Sinh viên đăng nhập: AI đọc CV mặc định rồi gợi ý tin hợp
+const REVIEW_PROMPT = 'Đánh giá hồ sơ của tôi và gợi ý tin phù hợp';
 
 const jobTypeLabels = {
   internship: 'Thực tập',
@@ -56,6 +59,7 @@ function MessageBubble({ message, onOpenJob }) {
 export default function ChatbotWidget() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  const { isCandidate } = useAuth();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
@@ -115,11 +119,21 @@ export default function ChatbotWidget() {
 
       <div ref={listRef} className="chatbot__list">
         <MessageBubble
-          message={{ role: 'model', text: 'Chào bạn! Mình giúp bạn tìm việc làm, thực tập trên hệ thống. Bạn muốn tìm vị trí gì, ở đâu?' }}
+          message={{
+            role: 'model',
+            text: isCandidate
+              ? 'Chào bạn! Mình giúp bạn tìm việc làm, thực tập trên hệ thống, hoặc đọc CV mặc định của bạn để gợi ý tin hợp nhất.'
+              : 'Chào bạn! Mình giúp bạn tìm việc làm, thực tập trên hệ thống. Bạn muốn tìm vị trí gì, ở đâu?'
+          }}
           onOpenJob={openJob}
         />
         {messages.length === 0 && (
           <div className="chatbot__suggestions">
+            {isCandidate && (
+              <button type="button" className="chatbot__suggestion is-primary" onClick={() => send(REVIEW_PROMPT)}>
+                Đánh giá hồ sơ của tôi
+              </button>
+            )}
             {SUGGESTIONS.map((s) => (
               <button key={s} type="button" className="chatbot__suggestion" onClick={() => send(s)}>
                 {s}

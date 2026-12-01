@@ -31,6 +31,7 @@ Lưu ý trước khi sửa:
 | Quản lý cảnh báo việc mới | Lưu bộ lọc ở trang Việc làm (tối đa 5), bật/tắt, xoá; nhận thông báo và email khi có tin khớp được duyệt |
 | Xem gợi ý việc làm | Trang chủ hiện tin hợp ngành học, tỉnh, cảnh báo đã lưu, kèm lý do |
 | Hỏi chatbot tìm việc | Hỏi bằng tiếng Việt, chatbot tra CSDL thật và trả thẻ tin |
+| Nhờ chatbot đánh giá hồ sơ | Bấm "Đánh giá hồ sơ của tôi" hoặc hỏi "hồ sơ mình hợp công ty nào"; AI đọc CV mặc định (cả PDF/DOCX), nêu điểm mạnh, điểm nên bổ sung, đề xuất tối đa 3 tin đang mở kèm lý do |
 
 ### Bảng 3.2 (Doanh nghiệp): thêm use case
 | Use case | Mô tả |
@@ -124,9 +125,11 @@ Gợi ý: chạy `npm run seed -- --yes` ngay trước khi chụp để ngày th
 | TC25 | Thống kê theo tuần | Doanh nghiệp đổi khoảng 4 / 8 / 12 tuần | Số tuần đúng; tổng theo tuần bằng bậc đầu phễu |
 | TC26 | Cảnh báo việc mới | Sinh viên lưu "Kotlin, Hưng Yên"; FPT đăng tin khớp; admin duyệt | Chuông tăng ngay khi duyệt (không tăng khi tin còn chờ); có email; bấm thông báo mở đúng tin |
 | TC27 | Không báo trùng | Tin khớp 2 cảnh báo của cùng sinh viên; admin duyệt lại lần nữa | Sinh viên chỉ nhận 1 thông báo |
+| TC28 | Chatbot đánh giá hồ sơ | Sinh viên bấm "Đánh giá hồ sơ của tôi" | Có nhận xét điểm mạnh / điểm nên bổ sung; tối đa 3 thẻ tin đang mở, không có tin đã nộp |
+| TC29 | Khách nhờ đánh giá hồ sơ | Chưa đăng nhập, hỏi "xem CV mình hợp công ty nào" | Không có nút đánh giá; chatbot mời đăng nhập tài khoản sinh viên, không hiện tin |
 
 ### 4.4 Kết quả và hạn chế
-- [ ] Kết quả: thêm 4 tính năng, giao diện mới đồng nhất cho mọi trang, kiểm thử 111 ca.
+- [ ] Kết quả: thêm 4 tính năng, giao diện mới đồng nhất cho mọi trang, kiểm thử 118 ca.
 - [ ] Hạn chế, thay thế các ý cũ không còn đúng:
   - App mobile chưa có 4 tính năng mới.
   - Lượt xem tin chỉ có tổng cộng dồn, chưa có lượt xem theo ngày.

@@ -87,6 +87,13 @@
   cursor: pointer;
 }
 .chatbot__suggestion:hover { border-color: var(--pine); }
+.chatbot__suggestion.is-primary {
+  background: var(--pine);
+  border-color: var(--pine);
+  color: #fff;
+  font-weight: 600;
+}
+.chatbot__suggestion.is-primary:hover { background: color-mix(in srgb, var(--pine) 88%, #000); }
 
 .chatbot__pending { font-size: 13px; color: var(--ink-3); }
 

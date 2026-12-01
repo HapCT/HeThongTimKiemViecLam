@@ -133,7 +133,7 @@ const PROVINCES = ['Hà Nội', 'Hưng Yên', 'TP. Hồ Chí Minh', 'Hồ Chí M
  * cảnh báo đã lưu (+3), ngành học khớp nhóm ngành (+2), cùng tỉnh với địa chỉ (+1); bằng điểm thì tin mới hơn trước.
  * Bỏ các tin đã nộp.
  */
-async function getRecommendations(candidateId, limit = 6) {
+async function scoreOpenJobsForCandidate(candidateId) {
   const [[candidate]] = await pool.query('SELECT major, address FROM candidates WHERE id = ?', [candidateId]);
   const { whereSql, params } = buildJobFilters({ status: 'approved' });
   const [jobs] = await pool.query(
@@ -183,7 +183,13 @@ async function getRecommendations(candidateId, limit = 6) {
         reasons.push(`Gần bạn (${province})`);
       }
       return { ...job, recommend_score: score, recommend_reasons: reasons };
-    })
+    });
+}
+
+// Chỉ giữ tin có ít nhất một lý do
+async function getRecommendations(candidateId, limit = 6) {
+  const jobs = await scoreOpenJobsForCandidate(candidateId);
+  return jobs
     .filter((job) => job.recommend_score > 0)
     .sort((a, b) => b.recommend_score - a.recommend_score || new Date(b.created_at) - new Date(a.created_at))
     .slice(0, limit);
@@ -197,5 +203,6 @@ module.exports = {
   alertMatchesJob,
   onJobApproved,
   safeOnJobApproved,
-  getRecommendations
+  getRecommendations,
+  scoreOpenJobsForCandidate
 };

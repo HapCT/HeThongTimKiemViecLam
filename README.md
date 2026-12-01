@@ -17,7 +17,7 @@ Hệ thống kết nối sinh viên đang tìm chỗ thực tập với doanh ng
 
 ## Chức năng chính
 
-**Sinh viên:** tìm việc theo từ khoá, ngành, địa điểm, loại hình, mức lương, sắp xếp theo tin mới hoặc sắp hết hạn; tạo CV trên web hoặc tải CV PDF/DOCX; nộp đơn và theo dõi từng bước của hồ sơ; lưu tin; xác nhận hoặc từ chối lịch phỏng vấn; đánh giá doanh nghiệp; hỏi chatbot tìm việc.
+**Sinh viên:** tìm việc theo từ khoá, ngành, địa điểm, loại hình, mức lương, sắp xếp theo tin mới hoặc sắp hết hạn; tạo CV trên web hoặc tải CV PDF/DOCX; nộp đơn và theo dõi từng bước của hồ sơ; lưu tin; xác nhận hoặc từ chối lịch phỏng vấn; đánh giá doanh nghiệp; hỏi chatbot tìm việc, hoặc nhờ chatbot đọc CV mặc định để nhận xét và gợi ý tin hợp.
 
 **Doanh nghiệp:** đăng và sửa tin (sửa tin đã duyệt thì tin quay về chờ duyệt); xem hồ sơ ứng tuyển, đổi trạng thái theo đúng thứ tự (nộp → xem → phỏng vấn → kết quả); hẹn phỏng vấn; tìm ứng viên; xuất Excel; xem thống kê.
 

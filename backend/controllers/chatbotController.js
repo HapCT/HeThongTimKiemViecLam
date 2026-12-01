@@ -14,7 +14,9 @@ exports.chat = async (req, res) => {
   while (history[0].role !== 'user') history.shift();
 
   try {
-    const data = await chatbotService.chat(history);
+    // Chỉ sinh viên đăng nhập mới được đọc hồ sơ; khách và doanh nghiệp vẫn tìm việc như thường
+    const candidateId = req.user?.role === 'candidate' ? req.user.candidate_id : null;
+    const data = await chatbotService.chat(history, { candidateId });
     return res.json({ success: true, data });
   } catch (error) {
     console.error('chatbot error:', error.message);

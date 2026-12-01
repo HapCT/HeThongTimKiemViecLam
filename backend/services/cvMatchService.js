@@ -280,6 +280,7 @@ module.exports = {
   // xuất để kiểm thử
   buildJobText,
   buildCvParts,
+  buildProfileText,
   sanitizeResult,
   SYSTEM_INSTRUCTION
 };

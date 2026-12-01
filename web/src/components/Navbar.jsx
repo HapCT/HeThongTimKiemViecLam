@@ -144,9 +144,9 @@ export default function Navbar() {
             }}
           >
             <List.Item.Meta
-              avatar={<Avatar icon={<BellOutlined />} style={{ background: item.is_read ? '#cbd5e1' : '#3b82f6' }} />}
+              avatar={<Avatar icon={<BellOutlined />} style={{ background: item.is_read ? 'var(--line)' : 'var(--pine)' }} />}
               title={<span style={{ fontSize: 13, fontWeight: item.is_read ? 500 : 700 }}>{item.title}</span>}
-              description={<span style={{ fontSize: 12, color: '#64748b' }}>{item.body}</span>}
+              description={<span style={{ fontSize: 12, color: 'var(--ink-3)' }}>{item.body}</span>}
             />
           </List.Item>
         )}
@@ -162,7 +162,7 @@ export default function Navbar() {
           <div style={{ fontWeight: 700 }}>
             {getUserDisplayName()}
           </div>
-          <div style={{ fontSize: 12, color: '#64748b' }}>{user?.email}</div>
+          <div style={{ fontSize: 12, color: 'var(--ink-3)' }}>{user?.email}</div>
         </div>
       ),
       disabled: true
@@ -282,17 +282,17 @@ export default function Navbar() {
       <div className="header-container">
         {/* Logo Brand - Clean typography without icon */}
         <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0, textDecoration: 'none' }}>
-          <span style={{ fontSize: 22, fontWeight: 800, color: '#0f172a', letterSpacing: -0.6, lineHeight: 1 }}>
-            Job<span style={{ color: '#2563eb' }}>UTEHY</span>
+          <span className="display" style={{ fontSize: 23, fontWeight: 750, color: 'var(--ink)', lineHeight: 1 }}>
+            Job<span style={{ color: 'var(--pine)' }}>UTEHY</span>
           </span>
           <span
             className="desktop-only"
             style={{
               fontSize: 11,
               fontWeight: 700,
-              color: '#1d4ed8',
-              background: '#eff6ff',
-              border: '1px solid #bfdbfe',
+              color: 'var(--pine-dark)',
+              background: 'var(--pine-tint)',
+              border: '1px solid transparent',
               padding: '3px 9px',
               borderRadius: 20,
               letterSpacing: 0.2,
@@ -379,7 +379,7 @@ export default function Navbar() {
                   style={{
                     borderRadius: 8,
                     fontWeight: 600,
-                    background: '#2563eb',
+                    background: 'var(--pine)',
                     whiteSpace: 'nowrap',
                     height: 36,
                     padding: '0 14px'
@@ -394,9 +394,9 @@ export default function Navbar() {
                 <Badge count={unreadCount} overflowCount={9} offset={[-2, 4]}>
                   <Button
                     shape="circle"
-                    icon={<BellOutlined style={{ fontSize: 16, color: '#475569' }} />}
+                    icon={<BellOutlined style={{ fontSize: 16, color: 'var(--ink-2)' }} />}
                     style={{
-                      border: '1px solid #e2e8f0',
+                      border: '1px solid var(--line)',
                       background: '#f8fafc',
                       width: 36,
                       height: 36,
@@ -421,7 +421,7 @@ export default function Navbar() {
                           ? '#ef4444'
                           : user?.role === 'company'
                           ? '#0d9488'
-                          : '#2563eb',
+                          : 'var(--pine)',
                       flexShrink: 0
                     }}
                   />
@@ -429,7 +429,7 @@ export default function Navbar() {
                     style={{
                       fontSize: 13,
                       fontWeight: 700,
-                      color: '#0f172a',
+                      color: 'var(--ink)',
                       maxWidth: 130,
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
@@ -479,7 +479,7 @@ export default function Navbar() {
                     fontWeight: 600,
                     height: 36,
                     padding: '0 16px',
-                    borderColor: '#cbd5e1',
+                    borderColor: 'var(--line)',
                     color: '#1e293b'
                   }}
                 >
@@ -495,7 +495,7 @@ export default function Navbar() {
                     fontWeight: 600,
                     height: 36,
                     padding: '0 16px',
-                    background: 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)',
+                    background: 'var(--pine)',
                     border: 'none',
                     boxShadow: '0 2px 8px rgba(37, 99, 235, 0.3)'
                   }}
@@ -517,7 +517,7 @@ export default function Navbar() {
               height: 38,
               alignItems: 'center',
               justifyContent: 'center',
-              border: '1px solid #e2e8f0',
+              border: '1px solid var(--line)',
               borderRadius: 8
             }}
           />
@@ -528,8 +528,8 @@ export default function Navbar() {
       <Drawer
         title={
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ fontSize: 18, fontWeight: 800, color: '#0f172a' }}>
-              Job<span style={{ color: '#2563eb' }}>UTEHY</span>
+            <span style={{ fontSize: 18, fontWeight: 800, color: 'var(--ink)' }}>
+              Job<span style={{ color: 'var(--pine)' }}>UTEHY</span>
             </span>
           </div>
         }
@@ -540,7 +540,7 @@ export default function Navbar() {
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           {user && (
-            <div style={{ paddingBottom: 16, borderBottom: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', gap: 12 }}>
+            <div style={{ paddingBottom: 16, borderBottom: '1px solid var(--line)', display: 'flex', alignItems: 'center', gap: 12 }}>
               <Avatar
                 size={44}
                 src={user?.avatar_url || user?.logo_url}
@@ -551,11 +551,11 @@ export default function Navbar() {
                       ? '#ef4444'
                       : user?.role === 'company'
                       ? '#0d9488'
-                      : '#2563eb'
+                      : 'var(--pine)'
                 }}
               />
               <div style={{ overflow: 'hidden' }}>
-                <div style={{ fontWeight: 700, fontSize: 15, color: '#0f172a', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>
+                <div style={{ fontWeight: 700, fontSize: 15, color: 'var(--ink)', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>
                   {getUserDisplayName()}
                 </div>
                 <Tag color={user?.role === 'admin' ? 'red' : user?.role === 'company' ? 'cyan' : 'blue'} style={{ marginTop: 4, borderRadius: 4 }}>
@@ -631,7 +631,7 @@ export default function Navbar() {
             )}
           </div>
 
-          <div style={{ marginTop: 'auto', paddingTop: 16, borderTop: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div style={{ marginTop: 'auto', paddingTop: 16, borderTop: '1px solid var(--line)', display: 'flex', flexDirection: 'column', gap: 10 }}>
             {user ? (
               <>
                 <Button
@@ -664,7 +664,7 @@ export default function Navbar() {
                   <Button style={{ width: '100%', borderRadius: 8 }}>Đăng nhập</Button>
                 </Link>
                 <Link to="/register" onClick={() => setDrawerOpen(false)}>
-                  <Button type="primary" style={{ width: '100%', borderRadius: 8, background: '#2563eb' }}>Đăng ký</Button>
+                  <Button type="primary" style={{ width: '100%', borderRadius: 8, background: 'var(--pine)' }}>Đăng ký</Button>
                 </Link>
               </>
             )}
@@ -677,7 +677,7 @@ export default function Navbar() {
         open={changePasswordOpen}
         title={
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <KeyOutlined style={{ color: '#2563eb' }} />
+            <KeyOutlined style={{ color: 'var(--pine)' }} />
             <span>Đổi mật khẩu tài khoản</span>
           </div>
         }
@@ -697,7 +697,7 @@ export default function Navbar() {
             rules={[{ required: true, message: 'Vui lòng nhập mật khẩu hiện tại' }]}
           >
             <Input.Password
-              prefix={<LockOutlined style={{ color: '#94a3b8' }} />}
+              prefix={<LockOutlined style={{ color: 'var(--ink-3)' }} />}
               placeholder="Nhập mật khẩu hiện tại..."
             />
           </Form.Item>
@@ -711,7 +711,7 @@ export default function Navbar() {
             ]}
           >
             <Input.Password
-              prefix={<LockOutlined style={{ color: '#94a3b8' }} />}
+              prefix={<LockOutlined style={{ color: 'var(--ink-3)' }} />}
               placeholder="Nhập mật khẩu mới..."
             />
           </Form.Item>
@@ -733,7 +733,7 @@ export default function Navbar() {
             ]}
           >
             <Input.Password
-              prefix={<LockOutlined style={{ color: '#94a3b8' }} />}
+              prefix={<LockOutlined style={{ color: 'var(--ink-3)' }} />}
               placeholder="Nhập lại mật khẩu mới..."
             />
           </Form.Item>
@@ -744,7 +744,7 @@ export default function Navbar() {
               type="primary"
               htmlType="submit"
               loading={changingPwd}
-              style={{ background: '#2563eb' }}
+              style={{ background: 'var(--pine)' }}
             >
               Cập nhật mật khẩu
             </Button>

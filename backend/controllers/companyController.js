@@ -20,7 +20,7 @@ exports.getCompanies = async (req, res) => {
     const whereSql = where.length > 0 ? `WHERE ${where.join(' AND ')}` : '';
     const sql = `
       SELECT c.*,
-             (SELECT COUNT(*) FROM jobs j WHERE j.company_id = c.id AND j.status = 'approved' AND j.is_deleted = 0) AS active_jobs_count
+             (SELECT COUNT(*) FROM jobs j WHERE j.company_id = c.id AND j.status = 'approved' AND j.is_deleted = 0 AND (j.deadline IS NULL OR j.deadline >= CURDATE())) AS active_jobs_count
       FROM companies c
       ${whereSql}
       ORDER BY c.id ASC

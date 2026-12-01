@@ -48,15 +48,31 @@ export default function App() {
     <ConfigProvider
       locale={viVN}
       theme={{
+        // Khớp với biến CSS trong index.css
         token: {
-          colorPrimary: '#2563eb',
-          colorInfo: '#2563eb',
-          colorSuccess: '#059669',
-          colorWarning: '#f59e0b',
+          colorPrimary: '#1F6F5C',
+          colorInfo: '#1F6F5C',
+          colorLink: '#1F6F5C',
+          colorSuccess: '#2E7D4F',
+          colorWarning: '#C9A227',
+          colorError: '#B4412F',
+          colorText: '#1C2B27',
+          colorTextSecondary: '#4E5E59',
+          colorTextTertiary: '#7D8B86',
+          colorBorder: '#DDE3DE',
+          colorBorderSecondary: '#EAEEEA',
+          colorBgLayout: '#F6F7F4',
           borderRadius: 8,
-          borderRadiusSM: 4,
+          borderRadiusSM: 6,
           borderRadiusLG: 12,
-          fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+          controlHeight: 38,
+          fontSize: 14,
+          fontFamily: "'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif"
+        },
+        components: {
+          Button: { fontWeight: 600, primaryShadow: 'none', defaultShadow: 'none' },
+          Card: { boxShadowTertiary: 'none' },
+          Typography: { titleMarginBottom: 0 }
         }
       }}
     >

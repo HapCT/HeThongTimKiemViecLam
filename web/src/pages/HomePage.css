@@ -1,0 +1,191 @@
+/* ---------- Hero ---------- */
+.home-hero {
+  padding: 56px 0 48px;
+  border-bottom: 1px solid var(--line);
+}
+.home-hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 56px;
+  align-items: start;
+}
+
+.home-hero__title {
+  font-size: clamp(36px, 5.2vw, 60px);
+  line-height: 1.04;
+  font-weight: 750;
+  color: var(--ink);
+  max-width: 15ch;
+  text-wrap: balance;
+  margin: 8px 0 20px;
+}
+.home-hero__lead {
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--ink-2);
+  max-width: 52ch;
+  margin-bottom: 28px;
+}
+
+.home-search {
+  display: flex;
+  gap: 8px;
+  max-width: 640px;
+}
+.home-search__keyword { flex: 1 1 auto; min-width: 0; }
+.home-search__location { flex: 0 0 170px; }
+.home-search__submit { flex: 0 0 auto; padding-inline: 24px; }
+
+.home-quick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-top: 16px;
+  font-size: 14px;
+  color: var(--ink-3);
+}
+.home-quick a {
+  color: var(--pine);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--pine) 35%, transparent);
+  text-underline-offset: 3px;
+}
+.home-quick a:hover { text-decoration-color: var(--pine); }
+
+/* ---------- Bảng "Sắp đóng đơn" ---------- */
+.closing-board {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  padding: 20px 20px 8px;
+}
+.closing-board__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+.closing-board__head h2 { font-size: 20px; font-weight: 700; }
+.closing-board__head a { font-size: 13.5px; color: var(--pine); font-weight: 500; }
+.closing-board__empty { color: var(--ink-3); padding: 16px 0 20px; }
+
+.closing-board__list { list-style: none; }
+.closing-board__list li {
+  border-top: 1px solid var(--line-soft);
+  animation: board-row-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i) * 70ms);
+}
+.closing-board__list li:first-child { border-top: 0; }
+
+.closing-board__row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+}
+.closing-board__text { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.closing-board__text strong {
+  font-weight: 600;
+  font-size: 14.5px;
+  line-height: 1.35;
+  color: var(--ink);
+}
+.closing-board__text span {
+  font-size: 13px;
+  color: var(--ink-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.closing-board__row:hover strong { color: var(--pine); }
+
+@keyframes board-row-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- Các mục ---------- */
+.home-section { padding: 48px 0 8px; }
+.home-section--last { padding-bottom: 64px; }
+.home-section__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.home-section__head h2 { font-size: 26px; font-weight: 700; }
+.home-section__head a { color: var(--pine); font-weight: 500; font-size: 14px; white-space: nowrap; }
+.home-empty { color: var(--ink-3); }
+
+/* Ngành: danh sách hai cột có số tin, không dùng thẻ */
+.category-list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 40px;
+  border-top: 1px solid var(--line);
+}
+.category-list a {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.category-list a:hover { color: var(--pine); }
+.category-list a.is-empty { color: var(--ink-3); }
+.category-list__count { font-size: 13.5px; font-weight: 400; color: var(--ink-3); white-space: nowrap; }
+
+.home-jobs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 16px;
+}
+
+.company-strip {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+.company-strip a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--surface);
+}
+.company-strip a:hover { border-color: var(--pine); }
+.company-strip__text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.company-strip__text strong {
+  font-weight: 600;
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.company-strip__text span { font-size: 13px; color: var(--ink-3); }
+
+/* ---------- Màn hình nhỏ ---------- */
+@media (max-width: 960px) {
+  .home-hero__grid { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .category-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-jobs { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .home-hero { padding: 32px 0 32px; }
+  .home-search { flex-wrap: wrap; }
+  .home-search__keyword { flex-basis: 100%; }
+  .home-search__location { flex: 1 1 auto; }
+  .category-list { grid-template-columns: minmax(0, 1fr); }
+  .home-section__head h2 { font-size: 22px; }
+}

@@ -5,7 +5,7 @@ exports.getCategories = async (req, res) => {
   try {
     const sql = `
       SELECT c.*,
-             (SELECT COUNT(*) FROM jobs j WHERE j.category_id = c.id AND j.status = 'approved' AND j.is_deleted = 0) AS job_count
+             (SELECT COUNT(*) FROM jobs j WHERE j.category_id = c.id AND j.status = 'approved' AND j.is_deleted = 0 AND (j.deadline IS NULL OR j.deadline >= CURDATE())) AS job_count
       FROM categories c
       ORDER BY c.id ASC
     `;

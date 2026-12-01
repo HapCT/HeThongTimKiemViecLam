@@ -13,7 +13,7 @@ const dateTimeFromNow = (days, time = '09:00:00') => `${dateFromNow(days)} ${tim
 const viDateFromNow = (days) => dateFromNow(days).split('-').reverse().join('/');
 
 // Hạn nộp (số ngày kể từ hôm nay). Tin 8 và 10 cố ý đã hết hạn để demo lọc tin hết hạn.
-const DEADLINE_DAYS = { 1: 30, 2: 21, 3: 14, 4: 40, 5: 25, 6: 18, 7: 35, 8: -3, 9: 45, 10: -2, 11: 20, 12: 28, 13: 30, 14: 40, 15: 35 };
+const DEADLINE_DAYS = { 1: 30, 2: 21, 3: 2, 4: 40, 5: 25, 6: 6, 7: 35, 8: -3, 9: 45, 10: -2, 11: 12, 12: 28, 13: 30, 14: 40, 15: 35 };
 // Tin được đăng cách đây bao nhiêu ngày (rải trong 8 tuần cho biểu đồ)
 const POSTED_DAYS_AGO = { 1: 52, 2: 48, 3: 44, 4: 41, 5: 37, 6: 33, 7: 30, 8: 45, 9: 26, 10: 40, 11: 22, 12: 15, 13: 3, 14: 2, 15: 1 };
 // Ngày nộp của 7 đơn mẫu (số ngày trước hôm nay)

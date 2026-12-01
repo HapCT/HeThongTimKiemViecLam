@@ -24,7 +24,14 @@ Quy ước chung:
 Hiện tại: Ant Design gần như mặc định, xanh `#2563eb`, mỗi trang tự viết style inline nên không đồng nhất.
 - [ ] **Bộ nền**: màu nhận diện, chữ (font tiếng Việt đẹp), khoảng cách, bo góc, bóng đổ → token antd (`ConfigProvider`) + biến CSS trong `index.css`. Bỏ dần style inline lặp lại.
 - [ ] **Thành phần dùng chung**: `PageHeader`, `StatCard`, `EmptyState`, `StatusTag` (gom các bảng màu trạng thái đang lặp ở nhiều trang), khung trang cho dashboard có menu bên trái (doanh nghiệp, admin).
-- [ ] **Bước duyệt**: em làm trang chủ + thẻ tin theo giao diện mới trước, bạn xem trên trình duyệt và duyệt hướng đi, rồi mới làm các trang còn lại.
+- [x] **Bản mẫu để duyệt** (01/12): trang chủ, thẻ tin, footer, màu Navbar; chụp trước/sau ở `tasks/screenshots/` (git bỏ qua).
+  - Hướng: "bảng tin thực tập của khoa", hạn nộp là điểm nhấn duy nhất (ô lịch; ≤ 7 ngày tô vàng dạ quang, hết hạn tô đỏ gạch). Màu: nền `#F6F7F4`, chữ `#1C2B27`, chính xanh thông `#1F6F5C`, vàng `#F2D64B`, đỏ gạch `#B4412F`. Chữ: Bricolage Grotesque (tiêu đề) + Be Vietnam Pro (nội dung).
+  - Trang chủ: hero căn trái với câu nói thật về số tin đang mở + bảng "Sắp đóng đơn" (API mới `GET /jobs?sort=deadline`); ngành dạng danh sách; doanh nghiệp đang tuyển. Logo hỏng → chữ viết tắt (`CompanyMark`).
+  - Sửa kèm: số tin của ngành/doanh nghiệp đếm cả tin hết hạn → chỉ đếm tin còn hạn; footer bỏ "Firebase", "12 bảng"; `lang="vi"`.
+  - Seed: tin 3, 6 còn 2 và 6 ngày để ô vàng có dữ liệu.
+  - Kiểm chứng: `npm test` 65/65 (2 lần; thêm `tests/jobs.test.js` 3 test; bỏ phần sửa đếm tin thì fail); build được, lint 0 lỗi, 29 cảnh báo; 1280px qua Edge headless, 375px trên trình duyệt (không tràn ngang, 2 font đã nạp); `/jobs`, `/jobs/1`, `/companies/2` hiện thẻ mới.
+  - Lưu ý: Edge headless không chụp đúng khổ 375px (tối thiểu ~500px); khổ điện thoại kiểm bằng trình duyệt.
+- [ ] **Bạn duyệt hướng giao diện** rồi em mới làm các trang còn lại.
 - [ ] Nhóm trang công khai: Navbar, Footer, trang chủ, danh sách việc (bộ lọc), chi tiết tin, danh sách/chi tiết công ty, đăng nhập/đăng ký, 404.
 - [ ] Nhóm sinh viên: hồ sơ, CV, đơn đã nộp, việc đã lưu, lịch phỏng vấn, chatbot.
 - [ ] Nhóm doanh nghiệp + admin: chuyển sang khung dashboard, bảng có cuộn ngang trên điện thoại.

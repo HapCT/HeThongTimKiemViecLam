@@ -1,0 +1,76 @@
+/* ---------- Ô lịch hạn nộp ---------- */
+.deadline-stamp {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-control);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  line-height: 1;
+  text-align: center;
+}
+.deadline-stamp--md { width: 74px; height: 76px; }
+.deadline-stamp--sm { width: 54px; height: 60px; }
+
+.deadline-stamp__month {
+  font-size: 11px;
+  color: var(--ink-3);
+}
+.deadline-stamp__day {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 28px;
+  margin: 3px 0 4px;
+  letter-spacing: -0.03em;
+}
+.deadline-stamp--sm .deadline-stamp__day { font-size: 22px; margin: 2px 0 3px; }
+.deadline-stamp__note {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.deadline-stamp.is-soon {
+  background: var(--marker);
+  border-color: var(--marker);
+}
+.deadline-stamp.is-soon .deadline-stamp__month,
+.deadline-stamp.is-soon .deadline-stamp__note { color: var(--ink); }
+
+.deadline-stamp.is-closed {
+  background: var(--brick-tint);
+  border-color: var(--brick-tint);
+  color: var(--brick);
+}
+.deadline-stamp.is-closed .deadline-stamp__month,
+.deadline-stamp.is-closed .deadline-stamp__note { color: var(--brick); }
+
+.deadline-stamp.is-open-ended .deadline-stamp__day { color: var(--ink-3); }
+
+/* ---------- Logo công ty ---------- */
+.company-mark {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-control);
+  background: var(--pine-tint);
+  color: var(--pine-dark);
+  overflow: hidden;
+}
+.company-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: var(--surface);
+  padding: 4px;
+}
+.company-mark span {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}

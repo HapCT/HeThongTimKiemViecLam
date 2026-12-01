@@ -14,8 +14,16 @@ exports.getJobs = async (req, res) => {
       max_salary,
       page = 1,
       limit = 10,
-      company_id
+      company_id,
+      sort
     } = req.query;
+
+    // Chỉ nhận các kiểu sắp xếp trong danh sách, không ghép chuỗi người dùng vào SQL
+    const ORDER_BY = {
+      newest: 'j.created_at DESC',
+      deadline: 'j.deadline IS NULL, j.deadline ASC, j.created_at DESC'
+    };
+    const orderBySql = ORDER_BY[sort] || ORDER_BY.newest;
 
     // Giới hạn trần limit tối đa 50 và trang tối thiểu là 1 để chống DoS
     const safeLimit = Math.min(Math.max(parseInt(limit, 10) || 10, 1), 50);
@@ -63,7 +71,7 @@ exports.getJobs = async (req, res) => {
       LEFT JOIN companies comp ON j.company_id = comp.id
       LEFT JOIN categories cat ON j.category_id = cat.id
       ${whereSql}
-      ORDER BY j.created_at DESC
+      ORDER BY ${orderBySql}
       LIMIT ? OFFSET ?
     `;
 

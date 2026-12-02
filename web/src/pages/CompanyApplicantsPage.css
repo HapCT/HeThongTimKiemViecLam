@@ -64,9 +64,21 @@
 }
 .capp__cv { padding: 8px 0; }
 .capp__cv-head {
+  position: relative;
   padding-bottom: 16px;
   margin-bottom: 16px;
   border-bottom: 1px solid var(--line);
+}
+.capp__cv-head:has(.capp__cv-photo) { padding-right: 100px; min-height: 104px; }
+.capp__cv-photo {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 84px;
+  height: 84px;
+  object-fit: cover;
+  border-radius: var(--r-control);
+  border: 1px solid var(--line);
 }
 .capp__cv-name { margin: 0; font-size: 22px; font-weight: 700; color: var(--ink); }
 .capp__cv-title { margin-top: 2px; color: var(--pine); font-weight: 600; }

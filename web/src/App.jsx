@@ -32,6 +32,7 @@ const CompanyDashboardPage = lazy(() => import('./pages/CompanyDashboardPage'));
 const CompanyApplicantsPage = lazy(() => import('./pages/CompanyApplicantsPage'));
 const CompanyCandidateSearchPage = lazy(() => import('./pages/CompanyCandidateSearchPage'));
 const CompanyInterviewsPage = lazy(() => import('./pages/CompanyInterviewsPage'));
+const CompanyProfilePage = lazy(() => import('./pages/CompanyProfilePage'));
 
 const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage'));
 const AdminJobApprovalPage = lazy(() => import('./pages/AdminJobApprovalPage'));
@@ -159,6 +160,7 @@ export default function App() {
                     <Route path="/company/candidates" element={<CompanyCandidateSearchPage />} />
                     <Route path="/company/interviews" element={<CompanyInterviewsPage />} />
                     <Route path="/company/messages" element={<MessagesPage />} />
+                    <Route path="/company/profile" element={<CompanyProfilePage />} />
                   </Route>
 
                   {/* Quản trị */}

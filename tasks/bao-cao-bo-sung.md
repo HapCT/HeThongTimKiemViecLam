@@ -31,6 +31,7 @@ Lưu ý trước khi sửa:
 | Quản lý cảnh báo việc mới | Lưu bộ lọc ở trang Việc làm (tối đa 5), bật/tắt, xoá; nhận thông báo và email khi có tin khớp được duyệt |
 | Xem gợi ý việc làm | Trang chủ hiện tin hợp ngành học, tỉnh, cảnh báo đã lưu, kèm lý do |
 | Hỏi chatbot tìm việc | Hỏi bằng tiếng Việt, chatbot tra CSDL thật và trả thẻ tin |
+| Đặt ảnh trong CV | Tải ảnh ngay trong hộp tạo/sửa CV; ô "Hiện ảnh trong CV" bật/tắt cho từng CV; ảnh có ở bản xem trước, PDF và khi doanh nghiệp mở CV |
 | Sửa CV tải lên | Đổi tên, thay tệp PDF/Word, đặt mặc định. CV đã dùng ứng tuyển thì giữ bản cũ cho đơn đã nộp, tệp mới thành CV mới cùng tên |
 | Nhờ chatbot đánh giá hồ sơ | Bấm "Đánh giá hồ sơ của tôi" hoặc hỏi "hồ sơ mình hợp công ty nào"; AI đọc CV mặc định (cả PDF/DOCX), nêu điểm mạnh, điểm nên bổ sung, đề xuất tối đa 3 tin đang mở kèm lý do; nút "Sửa CV này" mở thẳng hộp sửa CV vừa đọc |
 
@@ -40,6 +41,7 @@ Lưu ý trước khi sửa:
 | Xem điểm phù hợp của hồ sơ | Cột "Độ phù hợp" trong bảng hồ sơ (sắp xếp được), xem chi tiết, chấm lại khi CV hoặc tin đổi |
 | Nhắn tin với ứng viên | Từ bảng hồ sơ, mỗi đơn một cuộc trò chuyện |
 | Tìm kiếm ứng viên | Tìm theo từ khoá, ngành, trường, GPA tối thiểu, hoặc xếp theo mức khớp với một tin |
+| Cập nhật hồ sơ doanh nghiệp | Trang "Hồ sơ doanh nghiệp": tải logo, sửa tên, mã số thuế, lĩnh vực, quy mô, địa chỉ, website, điện thoại, mô tả |
 | Xem thống kê tuyển dụng | Hồ sơ theo tuần, phễu tuyển dụng, tỉ lệ nộp từng tin, điểm AI trung bình (4/8/12 tuần) |
 
 Sửa mô tả use case "Cập nhật trạng thái hồ sơ": chỉ chuyển được theo thứ tự nộp → xem → phỏng vấn → trúng tuyển / từ chối. Hồ sơ đã có kết quả thì không đổi được nữa và không hẹn phỏng vấn được.
@@ -130,9 +132,12 @@ Gợi ý: chạy `npm run seed -- --yes` ngay trước khi chụp để ngày th
 | TC29 | Khách nhờ đánh giá hồ sơ | Chưa đăng nhập, hỏi "xem CV mình hợp công ty nào" | Không có nút đánh giá; chatbot mời đăng nhập tài khoản sinh viên, không hiện tin |
 | TC30 | Thay tệp CV đã dùng ứng tuyển | Sinh viên thay tệp của CV đã nộp cho một tin | Tạo CV mới cùng tên, nhận vai trò mặc định; đơn cũ vẫn mở được tệp cũ |
 | TC31 | Sửa CV từ chatbot | Sau khi chatbot đánh giá, bấm "Sửa CV này" | Mở trang CV với hộp sửa đúng CV vừa đọc |
+| TC32 | Doanh nghiệp tải logo | Vào "Hồ sơ doanh nghiệp", tải ảnh PNG | Logo hiện ở navbar, trang công ty; logo cũ bị xoá khỏi máy chủ |
+| TC33 | Chặn link ảnh độc | Gửi `logo_url = javascript:alert(1)` qua API | 400, DB không đổi |
+| TC34 | Ảnh trong CV | Sinh viên tải ảnh trong hộp sửa CV, rồi tắt "Hiện ảnh trong CV" | Bật: xem trước và PDF có ảnh; tắt: không còn ảnh |
 
 ### 4.4 Kết quả và hạn chế
-- [ ] Kết quả: thêm 4 tính năng, giao diện mới đồng nhất cho mọi trang, kiểm thử 124 ca.
+- [ ] Kết quả: thêm 4 tính năng, giao diện mới đồng nhất cho mọi trang, kiểm thử 131 ca.
 - [ ] Hạn chế, thay thế các ý cũ không còn đúng:
   - App mobile chưa có 4 tính năng mới.
   - Lượt xem tin chỉ có tổng cộng dồn, chưa có lượt xem theo ngày.

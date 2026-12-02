@@ -3,6 +3,17 @@
  * Formats candidate CV into an elegant, standard A4 CV layout and triggers native print-to-PDF
  */
 
+// Chỉ nhận ảnh http(s) hoặc ảnh hệ thống lưu; đổi đường dẫn tương đối thành tuyệt đối để cửa sổ in tải được
+export function resolvePhotoUrl(url) {
+  if (typeof url !== 'string' || !/^(https?:\/\/|\/uploads\/images\/)/i.test(url)) return '';
+  return new URL(url, window.location.origin).href;
+}
+
+// CV tạo trực tuyến hiện ảnh hồ sơ trừ khi sinh viên tắt ô "Hiện ảnh trong CV"
+export function cvShowsPhoto(content) {
+  return content?.showPhoto !== false;
+}
+
 export function parseCVData(cv, extraInfo = {}) {
   let content = {};
   const rawContent = cv?.content || cv?.cv_content;
@@ -92,6 +103,7 @@ export function parseCVData(cv, extraInfo = {}) {
       ];
 
   const coverLetter = cv?.cover_letter || extraInfo.cover_letter || '';
+  const photoUrl = cvShowsPhoto(content) ? resolvePhotoUrl(extraInfo.avatarUrl) : '';
 
   return {
     fullName,
@@ -105,7 +117,8 @@ export function parseCVData(cv, extraInfo = {}) {
     education,
     skills,
     projects,
-    coverLetter
+    coverLetter,
+    photoUrl
   };
 }
 
@@ -120,7 +133,7 @@ export function generateCVHTML(cv, extraInfo = {}) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${data.fullName} - ${data.title}</title>
+  <title>${escapeHTML(data.fullName)} - ${escapeHTML(data.title)}</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
@@ -214,6 +227,17 @@ export function generateCVHTML(cv, extraInfo = {}) {
       padding-bottom: 20px;
       margin-bottom: 22px;
       position: relative;
+    }
+    .cv-header.has-photo { padding-right: 116px; min-height: 120px; }
+    .cv-photo {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 100px;
+      height: 100px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
     }
     .cv-fullname {
       font-size: 26px;
@@ -393,7 +417,8 @@ export function generateCVHTML(cv, extraInfo = {}) {
   <!-- A4 CV Sheet -->
   <div class="cv-paper">
     <!-- Header -->
-    <div class="cv-header">
+    <div class="cv-header${data.photoUrl ? ' has-photo' : ''}">
+      ${data.photoUrl ? `<img class="cv-photo" src="${escapeHTML(data.photoUrl)}" alt="">` : ''}
       <h1 class="cv-fullname">${escapeHTML(data.fullName)}</h1>
       <div class="cv-title">${escapeHTML(data.title)}</div>
       

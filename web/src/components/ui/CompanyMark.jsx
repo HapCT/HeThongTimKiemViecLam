@@ -15,12 +15,13 @@ function companyInitials(name = '') {
 
 // Logo công ty; ảnh lỗi hoặc không có thì hiện chữ viết tắt thay vì ô "Logo" xám
 export default function CompanyMark({ name, logoUrl, size = 48 }) {
-  const [failed, setFailed] = useState(false);
-  const showImage = logoUrl && !failed;
+  // Nhớ link nào đã lỗi để đổi logo mới thì thử hiện lại
+  const [failedUrl, setFailedUrl] = useState(null);
+  const showImage = logoUrl && failedUrl !== logoUrl;
   return (
     <div className="company-mark" style={{ width: size, height: size }} aria-hidden="true">
       {showImage ? (
-        <img src={logoUrl} alt="" onError={() => setFailed(true)} />
+        <img src={logoUrl} alt="" onError={() => setFailedUrl(logoUrl)} />
       ) : (
         <span style={{ fontSize: Math.round(size * 0.3) }}>{companyInitials(name)}</span>
       )}

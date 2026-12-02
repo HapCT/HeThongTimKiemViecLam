@@ -11,7 +11,9 @@ import {
   Popconfirm,
   message,
   Checkbox,
-  Skeleton
+  Skeleton,
+  Avatar,
+  Upload
 } from 'antd';
 import {
   FileTextOutlined,
@@ -23,11 +25,12 @@ import {
   FilePdfOutlined,
   EditOutlined,
   PaperClipOutlined,
-  CheckCircleOutlined
+  CheckCircleOutlined,
+  UserOutlined
 } from '@ant-design/icons';
 import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
-import { downloadCVAsPDF } from '../utils/cvExporter';
+import { downloadCVAsPDF, cvShowsPhoto } from '../utils/cvExporter';
 import { fetchProtectedCvBlobUrl, openProtectedCvInNewTab } from '../api/fileHelper';
 import PageHeader from '../components/ui/PageHeader';
 import EmptyState from '../components/ui/EmptyState';
@@ -37,7 +40,8 @@ const { Paragraph } = Typography;
 const { TextArea } = Input;
 
 export default function CandidateCVPage() {
-  const { user } = useAuth();
+  const { user, refreshUser } = useAuth();
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
   const [cvs, setCvs] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -173,7 +177,8 @@ export default function CandidateCVPage() {
             role: 'Developer',
             tech: values.projectTech || ''
           }
-        ]
+        ],
+        showPhoto: values.showPhoto !== false
       };
 
       await api.post('/candidates/cvs', {
@@ -219,6 +224,7 @@ export default function CandidateCVPage() {
       skills: Array.isArray(content.skills) ? content.skills.join(', ') : '',
       projectName: content.projects?.[0]?.name || '',
       projectTech: content.projects?.[0]?.tech || '',
+      showPhoto: cvShowsPhoto(content),
       is_default: Boolean(cv.is_default)
     });
     setEditModalOpen(true);
@@ -247,7 +253,8 @@ export default function CandidateCVPage() {
             role: 'Developer',
             tech: values.projectTech || ''
           }
-        ]
+        ],
+        showPhoto: values.showPhoto !== false
       };
 
       await api.put(`/candidates/cvs/${editingCV.id}`, {
@@ -342,8 +349,57 @@ export default function CandidateCVPage() {
   const exportOwner = {
     fullName: user?.candidate_name || user?.full_name,
     email: user?.email,
-    phone: user?.phone
+    phone: user?.phone,
+    avatarUrl: user?.avatar_url
   };
+
+  // Ảnh trong CV là ảnh đại diện hồ sơ: tải ở đây thì đổi cho mọi CV
+  const uploadPhoto = async ({ file, onSuccess, onError }) => {
+    setUploadingPhoto(true);
+    try {
+      const formData = new FormData();
+      formData.append('image', file);
+      await api.post('/candidates/upload-avatar', formData, { headers: { 'Content-Type': 'multipart/form-data' } });
+      await refreshUser();
+      message.success('Đã cập nhật ảnh. Ảnh dùng chung cho mọi CV và hồ sơ.');
+      onSuccess();
+    } catch (err) {
+      message.error(err.message || 'Không tải được ảnh');
+      onError(err);
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
+
+  const beforePhotoUpload = (file) => {
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      message.error('Ảnh phải là JPG, PNG hoặc WEBP');
+      return Upload.LIST_IGNORE;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      message.error('Ảnh tối đa 2 MB');
+      return Upload.LIST_IGNORE;
+    }
+    return true;
+  };
+
+  // Khối ảnh trong hộp tạo/sửa CV
+  const renderPhotoField = () => (
+    <div className="cv-photo-field">
+      <Avatar shape="square" size={72} src={user?.avatar_url || undefined} icon={<UserOutlined />} />
+      <div className="cv-photo-field__body">
+        <Form.Item name="showPhoto" valuePropName="checked" noStyle>
+          <Checkbox>Hiện ảnh trong CV</Checkbox>
+        </Form.Item>
+        <span className="cv-photo-field__note">Dùng ảnh đại diện trong hồ sơ. Đổi ảnh ở đây thì mọi CV đều đổi theo.</span>
+        <Upload name="image" accept=".jpg,.jpeg,.png,.webp" showUploadList={false} beforeUpload={beforePhotoUpload} customRequest={uploadPhoto}>
+          <Button size="small" icon={<UploadOutlined />} loading={uploadingPhoto}>
+            {user?.avatar_url ? 'Đổi ảnh' : 'Tải ảnh lên'}
+          </Button>
+        </Upload>
+      </div>
+    </div>
+  );
 
   const openFile = (fileUrl) => openProtectedCvInNewTab(fileUrl).catch((err) => message.error(err.message));
 
@@ -588,10 +644,12 @@ export default function CandidateCVPage() {
             skills: 'JavaScript, TypeScript, React.js, Node.js, MySQL, Git',
             projectName: 'Dự án thực tập tốt nghiệp',
             projectTech: 'React, Node.js, MySQL',
+            showPhoto: true,
             is_default: true
           }}
           className="cv-modal__form"
         >
+          {renderPhotoField()}
           {renderCVFields({
             objectiveInitial:
               'Mong muốn tìm kiếm cơ hội thực tập vị trí Lập trình viên để áp dụng kiến thức Kỹ thuật phần mềm vào dự án doanh nghiệp thực tế.',
@@ -627,6 +685,7 @@ export default function CandidateCVPage() {
         width={680}
       >
         <Form form={editForm} layout="vertical" onFinish={handleUpdateCV} className="cv-modal__form">
+          {renderPhotoField()}
           {renderCVFields({
             fullNamePlaceholder: 'Họ và tên...',
             phonePlaceholder: 'Số điện thoại liên hệ...',
@@ -694,7 +753,10 @@ export default function CandidateCVPage() {
             const content = parseCVContent(previewCV);
             return (
               <div className="cv-sheet">
-                <header className="cv-sheet__head">
+                <header className={`cv-sheet__head${cvShowsPhoto(content) && user?.avatar_url ? ' has-photo' : ''}`}>
+                  {cvShowsPhoto(content) && user?.avatar_url && (
+                    <img className="cv-sheet__photo" src={user.avatar_url} alt="" />
+                  )}
                   <h2 className="cv-sheet__name display">{content.fullName || user?.candidate_name || 'Chưa có họ tên'}</h2>
                   <div className="cv-sheet__role">{previewCV.title}</div>
                   <div className="cv-sheet__contact">

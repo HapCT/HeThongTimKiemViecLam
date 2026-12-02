@@ -664,3 +664,51 @@ Nếu sắp bảo vệ, tối thiểu làm Ưu tiên 1, 2 và 7.
   - Với CV tải lên, bấm nút mở "Sửa CV tải lên". Đổi tên và thay tệp qua giao diện thì giữ nguyên mã CV.
   - CV tạm, mặc định và token tạm đã dọn.
 - Web build ổn; lint 27 cảnh báo (trước 29), 0 lỗi.
+
+---
+
+# Logo doanh nghiệp và ảnh trong CV (02/12/2026)
+
+Hiện trạng: doanh nghiệp chưa có trang nào tự sửa thông tin hay tải logo (logo đang thấy là link ảnh trong seed). Sinh viên tải được ảnh đại diện ở trang Hồ sơ nhưng CV chưa hiện ảnh.
+Đã chốt: làm trang "Hồ sơ doanh nghiệp"; CV tạo trực tuyến dùng ảnh hồ sơ, mỗi CV có ô "Hiện ảnh trong CV" (mặc định bật), tải ảnh được ngay trong hộp tạo/sửa CV.
+
+## Backend
+- [x] Route rõ ràng `POST /api/companies/upload-logo` (chỉ doanh nghiệp), dùng chung xử lý với tải ảnh đại diện. Tải ảnh mới thì xoá ảnh cũ trên máy (chỉ ảnh trong `uploads/images`, không đụng link ngoài).
+- [x] Kiểm dữ liệu `PUT /api/auth/profile` bằng zod (đang không kiểm gì):
+  - Tên doanh nghiệp không rỗng, độ dài theo cột DB.
+  - `logo_url`, `avatar_url` chỉ nhận `http(s)://` hoặc `/uploads/images/...`.
+  - website phải là http(s).
+- [x] Test: tải logo (doanh nghiệp được, sinh viên gọi route logo bị 403); ảnh cũ bị xoá; sai định dạng 400; profile URL `javascript:` bị 400; tên rỗng 400.
+
+## Web
+- [x] Trang `/company/profile` "Hồ sơ doanh nghiệp" (thêm vào menu): logo xem trước + nút tải, sửa tên, mã số thuế, lĩnh vực, quy mô, địa chỉ, website, điện thoại, mô tả. Lưu xong logo mới hiện ở navbar.
+- [x] CV tạo trực tuyến: ô "Hiện ảnh trong CV" (lưu trong `content.showPhoto`, mặc định bật); hộp tạo/sửa có ảnh hiện tại + nút tải ảnh.
+- [x] Ảnh hiện ở: bản xem trước CV, PDF tải về (sinh viên và doanh nghiệp xem hồ sơ ứng tuyển).
+- [x] Sửa lỗi có sẵn: thẻ `<title>` của trang in CV chèn tên chưa escape (chèn được HTML), escape như phần thân.
+
+## Kiểm chứng
+- [x] `npm test`, web build + lint; browser: doanh nghiệp tải logo và sửa thông tin → logo đổi ở navbar, trang công ty, thẻ tin; sinh viên tải ảnh trong hộp CV, bật/tắt ảnh, xem trước và PDF; doanh nghiệp xem CV ứng viên thấy ảnh.
+- [x] Review, commit.
+
+## Review
+- Backend:
+  - Thêm `POST /api/companies/upload-logo` (chỉ doanh nghiệp). `uploadAvatar` xoá ảnh cũ trong `uploads/images`, không đụng link ngoài; vai trò khác trả 403 và xoá tệp vừa nhận.
+  - `PUT /auth/profile` có schema zod:
+    - Link ảnh chỉ nhận http(s) hoặc `/uploads/images/`, không có dấu nháy hay ký tự `<>`.
+    - Website bắt buộc http(s); tên không rỗng; độ dài theo cột DB.
+    - Các trường khác vẫn đi qua như cũ (passthrough).
+- Web:
+  - Trang `/company/profile` "Hồ sơ doanh nghiệp" có trong menu bên trái, menu tài khoản và menu điện thoại.
+  - `CompanyMark` nhớ link nào lỗi, nên đổi logo thì hiện lại ảnh.
+  - CV tạo trực tuyến có khối ảnh (ô "Hiện ảnh trong CV" lưu ở `content.showPhoto`, kèm nút đổi ảnh).
+  - Ảnh hiện ở bản xem trước, file PDF (cả phía sinh viên và doanh nghiệp) và hộp xem CV của doanh nghiệp. CV dạng tệp thì không chèn ảnh, vì tệp đã có sẵn.
+  - Đã escape thẻ `<title>` của trang in CV.
+- Đính chính kế hoạch: thẻ tin ở trang Việc làm vốn dùng ô hạn nộp thay logo (theo DESIGN.md). Logo hiện ở trang chi tiết tin, trang công ty, danh sách doanh nghiệp, trang chủ, đơn đã nộp, lịch phỏng vấn và tin nhắn.
+- Test 131/131 (thêm 7 ca). Cố ý bỏ bước kiểm profile thì 1 ca fail. Chạy test xong `uploads/images` không đổi.
+- Browser:
+  - FPT tải logo: hiện ở trang hồ sơ, navbar, trang công ty và API danh sách. Website sai bị form chặn; sửa lĩnh vực và website thì lưu được.
+  - Huy Anh tải ảnh trong hộp sửa CV: bản xem trước và trang PDF có ảnh, tắt ô thì cả hai không còn ảnh.
+  - FPT mở CV tạo trực tuyến của Huy Anh thấy ảnh; CV dạng tệp không chèn ảnh.
+  - Khổ 375px không cuộn ngang. Log máy chủ không lỗi. Dữ liệu dev và ảnh thử đã trả về như cũ.
+- Web build ổn; lint 27 cảnh báo cũ, 0 lỗi.
+- Ghi nhận: logo FPT trong seed là link Wikimedia không tải được, nên đang hiện chữ "FPT". Doanh nghiệp tải logo lên là hết.

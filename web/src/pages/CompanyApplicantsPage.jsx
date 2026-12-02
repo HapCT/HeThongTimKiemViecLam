@@ -23,7 +23,7 @@ import {
 } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import api from '../api/client';
-import { downloadCVAsPDF } from '../utils/cvExporter';
+import { downloadCVAsPDF, cvShowsPhoto } from '../utils/cvExporter';
 import { useAuth } from '../context/AuthContext';
 import { fetchProtectedCvBlobUrl, openProtectedCvInNewTab } from '../api/fileHelper';
 import { getNextStatuses, canScheduleInterview } from '../utils/applicationStatus';
@@ -39,6 +39,16 @@ import './CompanyApplicantsPage.css';
 const { Text } = Typography;
 const { TextArea } = Input;
 const { Option } = Select;
+
+function parseCvContent(raw) {
+  if (!raw) return {};
+  if (typeof raw === 'object') return raw;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return {};
+  }
+}
 
 export default function CompanyApplicantsPage() {
   const { user } = useAuth();
@@ -519,7 +529,8 @@ export default function CompanyApplicantsPage() {
                     phone: viewingCv.candidate_phone,
                     university: viewingCv.university,
                     gpa: viewingCv.gpa,
-                    cover_letter: viewingCv.cover_letter
+                    cover_letter: viewingCv.cover_letter,
+                    avatarUrl: viewingCv.candidate_avatar
                   })
                 }
               >
@@ -553,7 +564,8 @@ export default function CompanyApplicantsPage() {
                   phone: viewingCv.candidate_phone,
                   university: viewingCv.university,
                   gpa: viewingCv.gpa,
-                  cover_letter: viewingCv.cover_letter
+                  cover_letter: viewingCv.cover_letter,
+                  avatarUrl: viewingCv.candidate_avatar
                 })
               }
             >
@@ -566,6 +578,10 @@ export default function CompanyApplicantsPage() {
         {viewingCv && (
           <div className="capp__cv">
             <div className="capp__cv-head">
+              {/* CV tạo trực tuyến hiện ảnh hồ sơ (trừ khi sinh viên tắt); CV tệp đã có ảnh trong tệp */}
+              {!viewingCv.cv_file_url && viewingCv.candidate_avatar && cvShowsPhoto(parseCvContent(viewingCv.cv_content)) && (
+                <img className="capp__cv-photo" src={viewingCv.candidate_avatar} alt="" />
+              )}
               <h3 className="capp__cv-name display">{viewingCv.candidate_name}</h3>
               <div className="capp__cv-title">{viewingCv.cv_title}</div>
               <div className="capp__cv-contact">

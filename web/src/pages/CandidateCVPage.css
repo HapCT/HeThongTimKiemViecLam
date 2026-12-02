@@ -192,9 +192,40 @@
   border-radius: var(--r-card);
 }
 .cv-sheet__head {
+  position: relative;
   padding-bottom: 18px;
   margin-bottom: 20px;
   border-bottom: 2px solid var(--pine);
+}
+.cv-sheet__head.has-photo { padding-right: 112px; min-height: 116px; }
+.cv-sheet__photo {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: var(--r-control);
+  border: 1px solid var(--line);
+}
+
+/* Ảnh trong hộp tạo/sửa CV */
+.cv-photo-field {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  margin-bottom: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--paper);
+}
+.cv-photo-field .ant-avatar { flex-shrink: 0; background: var(--pine-tint); color: var(--pine-dark); }
+.cv-photo-field__body { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+.cv-photo-field__note { font-size: 12.5px; line-height: 1.45; color: var(--ink-3); }
+@media (max-width: 480px) {
+  .cv-sheet__head.has-photo { padding-right: 0; padding-top: 88px; }
+  .cv-sheet__photo { width: 76px; height: 76px; left: 0; right: auto; }
 }
 .cv-sheet__name {
   font-size: 28px;

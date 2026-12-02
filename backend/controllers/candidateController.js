@@ -418,7 +418,19 @@ exports.uploadCVFile = async (req, res) => {
   }
 };
 
-// POST /api/candidates/upload-avatar
+// Xoá ảnh do hệ thống lưu (uploads/images); link ảnh ngoài thì bỏ qua
+function removeImageFile(imageUrl) {
+  if (!imageUrl || !imageUrl.startsWith('/uploads/images/')) return;
+  const filePath = path.join(__dirname, '../uploads/images', path.basename(imageUrl));
+  try {
+    if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+  } catch (err) {
+    console.error('Không thể xóa ảnh cũ:', err.message);
+  }
+}
+
+// POST /api/candidates/upload-avatar (sinh viên: ảnh đại diện, doanh nghiệp: logo)
+// POST /api/companies/upload-logo (chỉ doanh nghiệp)
 exports.uploadAvatar = async (req, res) => {
   try {
     if (!req.file) {
@@ -426,14 +438,18 @@ exports.uploadAvatar = async (req, res) => {
     }
 
     const fileUrl = `/uploads/images/${req.file.filename}`;
-    const userId = req.user.id;
-    const role = req.user.role;
-
-    if (role === 'candidate') {
-      await pool.query('UPDATE candidates SET avatar_url = ? WHERE user_id = ?', [fileUrl, userId]);
-    } else if (role === 'company') {
-      await pool.query('UPDATE companies SET logo_url = ? WHERE user_id = ?', [fileUrl, userId]);
+    const target = {
+      candidate: { table: 'candidates', column: 'avatar_url' },
+      company: { table: 'companies', column: 'logo_url' }
+    }[req.user.role];
+    if (!target) {
+      removeImageFile(fileUrl);
+      return res.status(403).json({ success: false, message: 'Tài khoản này không có ảnh đại diện' });
     }
+
+    const [[row]] = await pool.query(`SELECT ${target.column} AS url FROM ${target.table} WHERE user_id = ?`, [req.user.id]);
+    await pool.query(`UPDATE ${target.table} SET ${target.column} = ? WHERE user_id = ?`, [fileUrl, req.user.id]);
+    if (row?.url !== fileUrl) removeImageFile(row?.url);
 
     res.json({
       success: true,

@@ -12,7 +12,8 @@ const MENUS = {
       { to: '/company/applicants', label: 'Hồ sơ ứng tuyển' },
       { to: '/company/candidates', label: 'Tìm ứng viên' },
       { to: '/company/interviews', label: 'Lịch phỏng vấn' },
-      { to: '/company/messages', label: 'Tin nhắn', badge: 'messages' }
+      { to: '/company/messages', label: 'Tin nhắn', badge: 'messages' },
+      { to: '/company/profile', label: 'Hồ sơ doanh nghiệp' }
     ]
   },
   admin: {

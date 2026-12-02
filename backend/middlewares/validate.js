@@ -27,8 +27,41 @@ const validate = (schema, source = 'body') => {
   };
 };
 
+// Ảnh chỉ nhận link http(s) hoặc ảnh hệ thống đã lưu; chặn javascript:, data:... và ký tự phá HTML
+const IMAGE_URL = /^(https?:\/\/|\/uploads\/images\/)[^\s"'<>`]*$/i;
+const imageUrlField = z.union([
+  z.literal(''),
+  z.string().trim().max(500, 'Đường dẫn ảnh quá dài').regex(IMAGE_URL, 'Đường dẫn ảnh phải bắt đầu bằng http:// hoặc https://')
+]).nullable().optional();
+// Chuỗi tuỳ chọn có giới hạn độ dài theo cột DB
+const optText = (max, label) => z.string().trim().max(max, `${label} tối đa ${max} ký tự`).nullable().optional();
+
 // 1. Auth Schemas
 const authSchemas = {
+  // PUT /auth/profile: một schema cho cả sinh viên và doanh nghiệp, controller chỉ đọc trường của vai trò mình
+  updateProfile: z.object({
+    // Sinh viên
+    full_name: z.string().trim().min(1, 'Họ tên không được để trống').max(150, 'Họ tên tối đa 150 ký tự').nullable().optional(),
+    university: optText(200, 'Tên trường'),
+    major: optText(200, 'Chuyên ngành'),
+    bio: optText(2000, 'Giới thiệu'),
+    avatar_url: imageUrlField,
+    // Doanh nghiệp
+    name: z.string().trim().min(1, 'Tên doanh nghiệp không được để trống').max(255, 'Tên doanh nghiệp tối đa 255 ký tự').nullable().optional(),
+    tax_code: optText(20, 'Mã số thuế'),
+    industry: optText(150, 'Lĩnh vực'),
+    size: optText(50, 'Quy mô'),
+    website: z.union([
+      z.literal(''),
+      z.string().trim().max(255, 'Website tối đa 255 ký tự').regex(/^https?:\/\/[^\s"'<>`]+$/i, 'Website phải bắt đầu bằng http:// hoặc https://')
+    ]).nullable().optional(),
+    description: optText(5000, 'Mô tả'),
+    logo_url: imageUrlField,
+    // Chung
+    phone: optText(20, 'Số điện thoại'),
+    address: optText(255, 'Địa chỉ')
+  }).passthrough(),
+
   login: z.object({
     email: z.string({ error: 'Vui lòng nhập email' }).email('Email không đúng định dạng'),
     password: z.string({ error: 'Vui lòng nhập mật khẩu' }).min(1, 'Mật khẩu không được để trống')

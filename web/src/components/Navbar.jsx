@@ -34,7 +34,8 @@ import {
   AppstoreOutlined,
   KeyOutlined,
   LockOutlined,
-  MenuOutlined
+  MenuOutlined,
+  BankOutlined
 } from '@ant-design/icons';
 
 const { Text } = Typography;
@@ -251,6 +252,12 @@ export default function Navbar() {
             icon: <MessageOutlined />,
             label: 'Tin nhắn',
             onClick: () => navigate('/company/messages')
+          },
+          {
+            key: 'comp_profile',
+            icon: <BankOutlined />,
+            label: 'Hồ sơ doanh nghiệp',
+            onClick: () => navigate('/company/profile')
           }
         ]
       : []),
@@ -624,6 +631,9 @@ export default function Navbar() {
                 </Link>
                 <Link to="/candidate/messages" onClick={() => setDrawerOpen(false)} className={`nav-link-item ${location.pathname === '/candidate/messages' ? 'active' : ''}`}>
                   Tin nhắn{unreadMessages > 0 ? ` (${unreadMessages})` : ''}
+                </Link>
+                <Link to="/company/profile" onClick={() => setDrawerOpen(false)} className={`nav-link-item ${location.pathname === '/company/profile' ? 'active' : ''}`}>
+                  Hồ sơ doanh nghiệp
                 </Link>
               </>
             )}

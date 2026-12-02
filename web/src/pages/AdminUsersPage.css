@@ -74,3 +74,6 @@
   .ausers__search,
   .ausers__role-filter { width: 100%; }
 }
+
+.ausers__partner { display: flex; align-items: center; gap: 4px; }
+.ausers__partner-yes { color: var(--pine-dark); font-weight: 600; }

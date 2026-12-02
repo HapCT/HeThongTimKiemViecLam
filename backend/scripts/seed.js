@@ -1,6 +1,27 @@
 require('dotenv').config();
+const fs = require('fs');
+const path = require('path');
 const bcrypt = require('bcryptjs');
 const { pool } = require('../config/db');
+
+// Ảnh mẫu của 5 công ty (vẽ bằng scripts/draw_seed_images.py, có trong git).
+// Seed chép sang uploads/images (thư mục này không đưa lên git) rồi gán vào CSDL.
+const SEED_ASSETS = path.join(__dirname, '..', 'seed-assets', 'companies');
+const IMAGE_DIR = path.join(__dirname, '..', 'uploads', 'images');
+const PHOTO_CAPTIONS = { office: 'Không gian làm việc', training: 'Buổi đào tạo thực tập sinh', event: 'Ngày hội việc làm' };
+// Công ty là đối tác của khoa (Rikkeisoft cố ý chưa là đối tác để demo hai trạng thái)
+const PARTNERS = {
+  1: { since: 2018, note: 'Nhận sinh viên khoa CNTT thực tập mỗi học kỳ, cử kỹ sư hướng dẫn và gửi phiếu đánh giá về khoa.' },
+  2: { since: 2020, note: 'Phối hợp với khoa tổ chức chuyên đề an toàn thông tin và nhận thực tập sinh dữ liệu.' },
+  3: { since: 2021, note: 'Tham gia ngày hội việc làm của khoa, nhận thực tập sinh phát triển ứng dụng di động.' },
+  4: { since: 2022, note: 'Nhận thực tập sinh DevOps và marketing tăng trưởng, xét tuyển chính thức sau kỳ thực tập.' }
+};
+
+function copySeedImage(companyId, name) {
+  const target = `seed_company${companyId}_${name}.png`;
+  fs.copyFileSync(path.join(SEED_ASSETS, String(companyId), `${name}.png`), path.join(IMAGE_DIR, target));
+  return `/uploads/images/${target}`;
+}
 
 // Mọi mốc thời gian tính theo ngày chạy seed, để dữ liệu demo không bị hết hạn theo thời gian
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -62,6 +83,8 @@ async function seed() {
 
   try {
     await conn.query('SET FOREIGN_KEY_CHECKS = 0');
+    fs.mkdirSync(IMAGE_DIR, { recursive: true });
+    await conn.query('TRUNCATE TABLE company_photos');
     await conn.query('TRUNCATE TABLE job_invitations');
     await conn.query('TRUNCATE TABLE company_follows');
     await conn.query('TRUNCATE TABLE saved_jobs');
@@ -137,8 +160,7 @@ async function seed() {
         address: 'Tòa nhà FPT Cầu Giấy, Phố Duy Tân, Dịch Vọng Hậu, Cầu Giấy, Hà Nội',
         website: 'https://fptsoftware.com',
         phone: '02473007575',
-        description: 'FPT Software là công ty chuyển đổi số hàng đầu Đông Nam Á, cung cấp dịch vụ công nghệ toàn cầu và mở rộng nhiều cơ hội thực tập, đào tạo bài bản cho sinh viên.',
-        logo_url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/FPT_logo_2010.svg/1200px-FPT_logo_2010.svg.png'
+        description: 'FPT Software là công ty chuyển đổi số hàng đầu Đông Nam Á, cung cấp dịch vụ công nghệ toàn cầu và mở rộng nhiều cơ hội thực tập, đào tạo bài bản cho sinh viên.'
       },
       {
         id: 2,
@@ -150,8 +172,7 @@ async function seed() {
         address: 'Tòa nhà Viettel, Số 1 Trần Hữu Dực, Nam Từ Liêm, Hà Nội',
         website: 'https://viettel.vn',
         phone: '02462556789',
-        description: 'Đơn vị tiên phong của Tập đoàn Công nghiệp - Viễn thông Quân đội trong phát triển hệ sinh thái tài chính số, dữ liệu lớn và an toàn thông tin.',
-        logo_url: 'https://cdn.haitrieu.com/wp-content/uploads/2022/01/Logo-Viettel-Teal.png'
+        description: 'Đơn vị tiên phong của Tập đoàn Công nghiệp - Viễn thông Quân đội trong phát triển hệ sinh thái tài chính số, dữ liệu lớn và an toàn thông tin.'
       },
       {
         id: 3,
@@ -163,8 +184,7 @@ async function seed() {
         address: 'VNG Campus, Đường số 13, KCX Tân Thuận, Quận 7, TP. Hồ Chí Minh',
         website: 'https://vng.com.vn',
         phone: '02839623888',
-        description: 'Kỳ lân công nghệ đầu tiên của Việt Nam với các sản phẩm hàng chục triệu người dùng: Zalo, ZaloPay, Zing MP3 cùng các tựa game nổi tiếng.',
-        logo_url: 'https://cdn.haitrieu.com/wp-content/uploads/2022/01/Logo-VNG.png'
+        description: 'Kỳ lân công nghệ đầu tiên của Việt Nam với các sản phẩm hàng chục triệu người dùng: Zalo, ZaloPay, Zing MP3 cùng các tựa game nổi tiếng.'
       },
       {
         id: 4,
@@ -176,8 +196,7 @@ async function seed() {
         address: 'Tòa nhà Phú Mỹ Hưng, 08 Hoàng Văn Thái, Quận 7, TP. Hồ Chí Minh',
         website: 'https://momo.vn',
         phone: '02854145555',
-        description: 'Siêu ứng dụng tài chính số hàng đầu Việt Nam, môi trường làm việc sáng tạo công nghệ cao, đón nhận hàng trăm thực tập sinh mỗi năm.',
-        logo_url: 'https://upload.wikimedia.org/wikipedia/vi/f/fe/MoMo_Logo.png'
+        description: 'Siêu ứng dụng tài chính số hàng đầu Việt Nam, môi trường làm việc sáng tạo công nghệ cao, đón nhận hàng trăm thực tập sinh mỗi năm.'
       },
       {
         id: 5,
@@ -189,19 +208,24 @@ async function seed() {
         address: 'Tòa nhà Handico, Đường Phạm Hùng, Nam Từ Liêm, Hà Nội',
         website: 'https://rikkeisoft.com',
         phone: '02436231685',
-        description: 'Doanh nghiệp CNTT Việt Nam hàng đầu tại thị trường Nhật Bản và Hoa Kỳ, có nhiều trung tâm đào tạo lập trình viên chất lượng cao.',
-        logo_url: 'https://cdn.haitrieu.com/wp-content/uploads/2022/03/Logo-Rikkeisoft-Blue.png'
+        description: 'Doanh nghiệp CNTT Việt Nam hàng đầu tại thị trường Nhật Bản và Hoa Kỳ, có nhiều trung tâm đào tạo lập trình viên chất lượng cao.'
       }
     ];
 
     for (const c of companies) {
       await conn.query(
-        `INSERT INTO companies (id, user_id, name, tax_code, industry, size, address, website, phone, description, logo_url)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [c.id, c.user_id, c.name, c.tax_code, c.industry, c.size, c.address, c.website, c.phone, c.description, c.logo_url]
+        `INSERT INTO companies (id, user_id, name, tax_code, industry, size, address, website, phone, description,
+                                logo_url, cover_url, is_partner, partner_since, partner_note)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [c.id, c.user_id, c.name, c.tax_code, c.industry, c.size, c.address, c.website, c.phone, c.description,
+          copySeedImage(c.id, 'logo'), copySeedImage(c.id, 'cover'),
+          PARTNERS[c.id] ? 1 : 0, PARTNERS[c.id]?.since || null, PARTNERS[c.id]?.note || null]
       );
+      for (const [name, caption] of Object.entries(PHOTO_CAPTIONS)) {
+        await conn.query('INSERT INTO company_photos (company_id, url, caption) VALUES (?, ?, ?)', [c.id, copySeedImage(c.id, name), caption]);
+      }
     }
-    console.log(`✓ Đã thêm ${companies.length} hồ sơ doanh nghiệp`);
+    console.log(`✓ Đã thêm ${companies.length} hồ sơ doanh nghiệp (kèm logo, ảnh bìa, 3 ảnh album)`);
 
     // 4. Candidates Profile (5 sinh viên tiêu biểu trường UTEHY)
     const candidates = [

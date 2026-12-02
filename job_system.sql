@@ -52,6 +52,10 @@ CREATE TABLE companies (
   phone       VARCHAR(20),
   description TEXT,
   logo_url    VARCHAR(500),
+  cover_url   VARCHAR(500),                    -- ảnh bìa trang công ty
+  is_partner  TINYINT(1) NOT NULL DEFAULT 0,    -- admin đánh dấu đối tác của khoa
+  partner_since YEAR,
+  partner_note  VARCHAR(500),
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
   INDEX idx_company_name (name)
 ) ENGINE=InnoDB;
@@ -288,6 +292,17 @@ CREATE TABLE job_invitations (
   FOREIGN KEY (candidate_id) REFERENCES candidates(id) ON DELETE CASCADE,
   INDEX idx_invite_candidate (candidate_id, status),
   INDEX idx_invite_company_day (company_id, created_at)
+) ENGINE=InnoDB;
+
+-- ---------- 16. ẢNH CÔNG TY ----------
+CREATE TABLE company_photos (
+  id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  company_id  INT UNSIGNED NOT NULL,
+  url         VARCHAR(500) NOT NULL,
+  caption     VARCHAR(150) NULL,
+  created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE CASCADE,
+  INDEX idx_photo_company (company_id, id)
 ) ENGINE=InnoDB;
 
 -- ---------- DỮ LIỆU MẪU ----------

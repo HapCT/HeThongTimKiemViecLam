@@ -46,6 +46,7 @@ Lưu ý trước khi sửa:
 | Tìm kiếm ứng viên | Tìm theo từ khoá, ngành, trường, GPA tối thiểu, hoặc xếp theo mức khớp với một tin; lọc riêng sinh viên quan tâm công ty |
 | Mời ứng tuyển | Chọn tin đang mở và viết lời nhắn; sinh viên nhận thông báo ngay; xem trạng thái ở tab "Lời mời đã gửi" (tối đa 30 lời mời/ngày) |
 | Cập nhật hồ sơ doanh nghiệp | Trang "Hồ sơ doanh nghiệp": tải logo, sửa tên, mã số thuế, lĩnh vực, quy mô, địa chỉ, website, điện thoại, mô tả |
+| Quản lý ảnh công ty | Đổi ảnh bìa; album tối đa 8 ảnh có chú thích, thêm và xoá; ảnh hiện ở trang công ty, bấm để phóng to |
 | Xem thống kê tuyển dụng | Hồ sơ theo tuần, phễu tuyển dụng, tỉ lệ nộp từng tin, điểm AI trung bình (4/8/12 tuần) |
 
 Sửa mô tả use case "Cập nhật trạng thái hồ sơ": chỉ chuyển được theo thứ tự nộp → xem → phỏng vấn → trúng tuyển / từ chối. Hồ sơ đã có kết quả thì không đổi được nữa và không hẹn phỏng vấn được.
@@ -54,6 +55,7 @@ Sửa mô tả use case "Cập nhật trạng thái hồ sơ": chỉ chuyển đ
 | Use case | Mô tả |
 |---|---|
 | Xem thống kê theo thời gian | Tài khoản mới theo tuần, tin mới theo tuần, ngành nhiều tin, tỉ lệ duyệt tin |
+| Đánh dấu đối tác của khoa | Ở trang Người dùng, bật/tắt "Đối tác của khoa" cho doanh nghiệp, nhập năm ký và ghi chú; chỉ công ty được bật mới hiện nhãn và đoạn hợp tác |
 
 Sửa mô tả "Duyệt tin": khi duyệt, hệ thống tự báo cho sinh viên có cảnh báo khớp.
 
@@ -61,7 +63,7 @@ Sửa mô tả "Duyệt tin": khi duyệt, hệ thống tự báo cho sinh viên
 - Biểu đồ use case tổng quát: thêm các use case ở trên.
 - Biểu đồ lớp: thêm 5 lớp ở Bảng 3.4 bên dưới và quan hệ của chúng.
 
-### Bảng 3.4: 11 → 18 lớp (đổi tên bảng thành "Bảng chi tiết 18 lớp thực thể")
+### Bảng 3.4: 11 → 19 lớp (đổi tên bảng thành "Bảng chi tiết 19 lớp thực thể")
 | Lớp | Vai trò | Thuộc tính chính |
 |---|---|---|
 | CvJobMatch | Kết quả AI chấm độ phù hợp một CV với một tin (bộ nhớ đệm) | cv_id, job_id, score, summary, matched_skills, missing_skills, suggestions, input_hash, model |
@@ -72,7 +74,11 @@ Sửa mô tả "Duyệt tin": khi duyệt, hệ thống tự báo cho sinh viên
 | CompanyFollow | Sinh viên quan tâm một doanh nghiệp | candidate_id + company_id (khoá chính), created_at |
 | JobInvitation | Lời mời ứng tuyển doanh nghiệp gửi sinh viên | job_id, company_id, candidate_id, message, status (pending/accepted/declined), responded_at; (job_id, candidate_id) duy nhất |
 
+| CompanyPhoto | Một ảnh trong album của doanh nghiệp | company_id, url, caption |
+
 Thêm thuộc tính `is_discoverable` vào lớp Candidate (cho doanh nghiệp tìm thấy hay không).
+Thêm thuộc tính `cover_url`, `is_partner`, `partner_since`, `partner_note` vào lớp Company.
+Sửa đoạn mô tả trang công ty: trước đây mọi công ty đều ghi "Đối tác UTEHY, đã ký kết"; nay chỉ công ty admin đánh dấu mới hiện, ô còn lại là số sinh viên trúng tuyển và số người quan tâm.
 
 ### Thêm mục mới (đề xuất 3.2.5 hoặc 3.3): thiết kế 4 tính năng mới
 Mỗi tính năng nên có một sơ đồ tuần tự (sequence diagram) ngắn.
@@ -110,8 +116,8 @@ Mỗi tính năng nên có một sơ đồ tuần tự (sequence diagram) ngắn
 
 ### 4.1 Môi trường
 - [ ] Thêm thư viện mới: Socket.IO 4.8.3 (backend và web), Recharts 3.10.1, mammoth 1.13.0, @google/genai 2.31.
-- [ ] Cấu trúc thư mục: thêm `backend/migrations/` (4 file nâng cấp CSDL, chạy `npm run migrate`), `web/src/components/ui/`, `web/src/components/charts/`, `web/src/layouts/`, `web/DESIGN.md`.
-- [ ] Số bảng CSDL: 18.
+- [ ] Cấu trúc thư mục: thêm `backend/migrations/` (5 file nâng cấp CSDL, chạy `npm run migrate`), `backend/seed-assets/` (ảnh mẫu công ty), `web/src/components/ui/`, `web/src/components/charts/`, `web/src/layouts/`, `web/DESIGN.md`.
+- [ ] Số bảng CSDL: 19.
 
 ### 4.2 Ảnh giao diện: chụp lại toàn bộ (giao diện đã đổi)
 Ảnh cũ (Hình 4.1–4.16) không còn đúng. Chụp lại cùng các trang đó, rồi thêm:
@@ -154,9 +160,12 @@ Gợi ý: chạy `npm run seed -- --yes` ngay trước khi chụp để ngày th
 | TC37 | Mời ứng tuyển | FPT lọc "chỉ sinh viên quan tâm", mời Trần Thị Mai vào tin Java | Tin Mai đã nộp bị khoá trong danh sách; Mai thấy lời mời và lời nhắn; bấm "Xem tin và ứng tuyển" mở sẵn hộp nộp; nộp xong FPT thấy "Đã nhận" |
 | TC38 | Chặn mời sai | Mời lặp, mời vào tin hết hạn / tin công ty khác, quá 30 lời mời/ngày | 409 / 400 / 404 / 429 |
 | TC39 | Ẩn hồ sơ | Sinh viên tắt "Cho doanh nghiệp tìm thấy tôi" | Không hiện trong tìm kiếm (kể cả lọc quan tâm), mời → 404 |
+| TC40 | Ảnh bìa và album | Rikkeisoft đổi ảnh bìa, thêm ảnh có chú thích, xoá ảnh | Trang công ty hiện ảnh mới; ảnh cũ và ảnh đã xoá biến khỏi máy chủ; album quá 8 ảnh bị chặn |
+| TC41 | Đối tác của khoa | Admin bật đối tác cho Rikkeisoft, năm 2026, có ghi chú | Trang công ty và danh sách doanh nghiệp hiện nhãn "Đối tác của khoa từ 2026" và đoạn ghi chú; công ty chưa bật thì không hiện |
+| TC42 | Chặn sửa đối tác | Doanh nghiệp tự gọi API bật đối tác; admin nhập năm 1999 | 403 / 400 |
 
 ### 4.4 Kết quả và hạn chế
-- [ ] Kết quả: thêm 4 tính năng, giao diện mới đồng nhất cho mọi trang, kiểm thử 141 ca.
+- [ ] Kết quả: thêm 4 tính năng, giao diện mới đồng nhất cho mọi trang, kiểm thử 146 ca.
 - [ ] Hạn chế, thay thế các ý cũ không còn đúng:
   - App mobile chưa có 4 tính năng mới.
   - Lượt xem tin chỉ có tổng cộng dồn, chưa có lượt xem theo ngày.

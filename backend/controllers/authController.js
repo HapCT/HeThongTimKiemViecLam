@@ -24,7 +24,8 @@ async function getUserFullProfile(userId) {
             c.address, c.university, c.major, c.graduation_year, c.gpa, c.bio, c.avatar_url, c.is_discoverable,
             comp.id AS company_id, comp.name AS company_name, comp.name, comp.tax_code, comp.industry,
             comp.size, comp.address AS company_address, comp.website, comp.phone AS company_phone,
-            comp.description AS company_description, comp.logo_url
+            comp.description AS company_description, comp.logo_url, comp.cover_url,
+            comp.is_partner, comp.partner_since, comp.partner_note
      FROM users u
      LEFT JOIN candidates c ON u.id = c.user_id
      LEFT JOIN companies comp ON u.id = comp.user_id

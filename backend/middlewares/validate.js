@@ -218,6 +218,18 @@ const cvSchemas = {
   })
 };
 
+// Admin đánh dấu đối tác của khoa
+const adminSchemas = {
+  partner: z.object({
+    is_partner: z.boolean({ error: 'is_partner phải là true hoặc false' }),
+    partner_since: z.coerce.number().int('Năm ký phải là số nguyên')
+      .min(2000, 'Năm ký từ 2000 trở đi')
+      .max(new Date().getFullYear(), 'Năm ký không được ở tương lai')
+      .optional().nullable(),
+    partner_note: z.string().trim().max(500, 'Ghi chú tối đa 500 ký tự').optional().nullable()
+  })
+};
+
 // Lời mời ứng tuyển
 const invitationSchemas = {
   create: z.object({
@@ -308,5 +320,6 @@ module.exports = {
   reviewSchemas,
   cvSchemas,
   chatbotSchemas,
-  invitationSchemas
+  invitationSchemas,
+  adminSchemas
 };

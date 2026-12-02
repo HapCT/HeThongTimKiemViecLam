@@ -10,3 +10,14 @@
   font-weight: 500;
   color: var(--pine);
 }
+
+.company-profile__partner {
+  max-width: 28ch;
+  padding: 6px 10px;
+  border-radius: var(--r-control);
+  background: var(--paper);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+.company-profile__partner.is-partner { background: var(--pine-tint); color: var(--pine-dark); font-weight: 600; }

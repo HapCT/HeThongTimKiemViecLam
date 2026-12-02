@@ -81,6 +81,7 @@ export default function CompaniesPage() {
                       <div className="companies-page__titles">
                         <h2 className="companies-page__name display">{comp.name}</h2>
                         <span className="companies-page__industry">{comp.industry || 'Công nghệ'}</span>
+                        {Boolean(comp.is_partner) && <span className="companies-page__partner">Đối tác của khoa</span>}
                       </div>
                     </div>
 

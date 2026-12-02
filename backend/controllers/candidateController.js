@@ -436,9 +436,11 @@ exports.uploadCVFile = async (req, res) => {
   }
 };
 
-// Xoá ảnh do hệ thống lưu (uploads/images); link ảnh ngoài thì bỏ qua
+// Xoá ảnh do người dùng tải lên (uploads/images); link ảnh ngoài thì bỏ qua.
+// Ảnh mẫu seed_* dùng chung cho CSDL dev và CSDL test nên không bao giờ xoá (seed chép lại mỗi lần chạy).
 function removeImageFile(imageUrl) {
   if (!imageUrl || !imageUrl.startsWith('/uploads/images/')) return;
+  if (path.basename(imageUrl).startsWith('seed_')) return;
   const filePath = path.join(__dirname, '../uploads/images', path.basename(imageUrl));
   try {
     if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
@@ -446,6 +448,8 @@ function removeImageFile(imageUrl) {
     console.error('Không thể xóa ảnh cũ:', err.message);
   }
 }
+
+exports.removeImageFile = removeImageFile;
 
 // POST /api/candidates/upload-avatar (sinh viên: ảnh đại diện, doanh nghiệp: logo)
 // POST /api/companies/upload-logo (chỉ doanh nghiệp)

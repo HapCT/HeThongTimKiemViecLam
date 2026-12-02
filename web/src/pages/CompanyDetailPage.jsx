@@ -11,7 +11,8 @@ import {
   Avatar,
   Form,
   Input,
-  Modal
+  Modal,
+  Image
 } from 'antd';
 import {
   EnvironmentOutlined,
@@ -180,13 +181,22 @@ export default function CompanyDetailPage() {
         </div>
 
         {/* Đầu trang doanh nghiệp */}
-        <header className="panel company-detail__head">
+        <header className={`panel company-detail__head${company.cover_url ? ' has-cover' : ''}`}>
+          {company.cover_url && (
+            <div className="company-detail__cover">
+              <img src={company.cover_url} alt="" />
+            </div>
+          )}
           <div className="company-detail__identity">
             <CompanyMark name={company.name} logoUrl={company.logo_url} size={72} />
             <div className="company-detail__titles">
               <h1 className="company-detail__name display">{company.name}</h1>
               <p className="company-detail__meta">
-                <span className="company-detail__partner"><CheckCircleFilled /> Đối tác UTEHY</span>
+                {Boolean(company.is_partner) && (
+                  <span className="company-detail__partner">
+                    <CheckCircleFilled /> Đối tác của khoa{company.partner_since ? ` từ ${company.partner_since}` : ''}
+                  </span>
+                )}
                 {company.industry && <span>{company.industry}</span>}
                 {company.address && (
                   <span><EnvironmentOutlined /> {company.address.split(',').pop() || company.address}</span>
@@ -234,16 +244,16 @@ export default function CompanyDetailPage() {
               <dd className="display company-detail__count">{jobs.length}</dd>
             </div>
             <div>
-              <dt>Lĩnh vực</dt>
-              <dd>{company.industry || 'Chưa cập nhật'}</dd>
+              <dt>Sinh viên đã trúng tuyển</dt>
+              <dd className="display company-detail__count">{company.hired_count ?? 0}</dd>
+            </div>
+            <div>
+              <dt>Người quan tâm</dt>
+              <dd className="display company-detail__count">{company.follower_count ?? 0}</dd>
             </div>
             <div>
               <dt>Quy mô nhân sự</dt>
               <dd>{company.size || 'Chưa cập nhật'}</dd>
-            </div>
-            <div>
-              <dt>Thoả thuận hợp tác</dt>
-              <dd>Đã ký kết với UTEHY</dd>
             </div>
           </dl>
         </header>
@@ -254,9 +264,25 @@ export default function CompanyDetailPage() {
             <section className="panel company-detail__about">
               <h2 className="panel__title">Giới thiệu</h2>
               <div className="company-detail__text">
-                {company.description || 'Doanh nghiệp đối tác tuyển dụng của Trường Đại học Sư phạm Kỹ thuật Hưng Yên.'}
+                {company.description || 'Doanh nghiệp chưa thêm phần giới thiệu.'}
               </div>
             </section>
+
+            {company.photos?.length > 0 && (
+              <section className="panel company-detail__photos">
+                <h2 className="panel__title">Hình ảnh</h2>
+                <Image.PreviewGroup>
+                  <div className="company-detail__gallery">
+                    {company.photos.map((photo) => (
+                      <figure key={photo.id}>
+                        <Image src={photo.url} alt={photo.caption || `Ảnh của ${company.name}`} />
+                        {photo.caption && <figcaption>{photo.caption}</figcaption>}
+                      </figure>
+                    ))}
+                  </div>
+                </Image.PreviewGroup>
+              </section>
+            )}
 
             {/* Active Recruitment Jobs */}
             <section className="company-detail__jobs">
@@ -398,15 +424,14 @@ export default function CompanyDetailPage() {
               </dl>
             </div>
 
-            <div className="panel company-detail__partnership">
-              <h2 className="company-detail__partnership-title">
-                <SafetyCertificateOutlined /> Thoả thuận hợp tác với Khoa CNTT
-              </h2>
-              <p>
-                {company.name} là đơn vị thường niên tiếp nhận sinh viên Đại học Sư phạm Kỹ thuật Hưng Yên tham gia kỳ thực tập doanh nghiệp.
-                Sinh viên được cử người hướng dẫn, nhận phiếu đánh giá thực tập và được ưu tiên khi doanh nghiệp tuyển chính thức.
-              </p>
-            </div>
+            {Boolean(company.is_partner) && (
+              <div className="panel company-detail__partnership">
+                <h2 className="company-detail__partnership-title">
+                  <SafetyCertificateOutlined /> Đối tác của Khoa CNTT{company.partner_since ? ` từ ${company.partner_since}` : ''}
+                </h2>
+                <p>{company.partner_note || `${company.name} đã ký thoả thuận nhận sinh viên của khoa thực tập.`}</p>
+              </div>
+            )}
 
             <Button block size="large" className="company-detail__more" onClick={() => navigate('/companies')}>
               Xem các doanh nghiệp khác

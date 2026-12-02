@@ -19,7 +19,41 @@
   align-items: center;
   padding: 24px;
   margin-bottom: 24px;
+  overflow: hidden;
 }
+/* Ảnh bìa tràn sát mép khối, logo đè lên mép dưới ảnh */
+.company-detail__cover {
+  grid-column: 1 / -1;
+  margin: -24px -24px 0;
+  height: clamp(120px, 22vw, 220px);
+  background: var(--pine-tint);
+}
+.company-detail__cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Chỉ logo đè lên mép ảnh bìa; tên luôn nằm dưới ảnh bìa dù xuống mấy dòng */
+.company-detail__head.has-cover .company-detail__identity { align-items: flex-start; }
+.company-detail__head.has-cover .company-mark {
+  margin-top: -56px;
+  border: 4px solid var(--surface);
+  box-sizing: content-box;
+  background: var(--surface);
+}
+
+/* ---------- Album ảnh ---------- */
+.company-detail__gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
+  gap: 12px;
+}
+.company-detail__gallery figure { margin: 0; min-width: 0; }
+.company-detail__gallery .ant-image { display: block; width: 100%; }
+.company-detail__gallery .ant-image-img {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: var(--r-control);
+  border: 1px solid var(--line);
+}
+.company-detail__gallery figcaption { margin-top: 6px; font-size: 13px; color: var(--ink-2); }
 .company-detail__identity { display: flex; gap: 18px; align-items: center; min-width: 0; }
 .company-detail__titles { min-width: 0; }
 .company-detail__name {
@@ -98,6 +132,7 @@
 }
 
 .company-detail__jobs { margin: 28px 0; }
+.company-detail__photos { margin-top: 24px; }
 .company-detail__section-head { margin-bottom: 14px; }
 .company-detail__section-head h2 { font-size: 22px; font-weight: 700; color: var(--ink); }
 

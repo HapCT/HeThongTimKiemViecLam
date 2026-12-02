@@ -29,6 +29,15 @@
 }
 .companies-page__card:hover .companies-page__name { color: var(--pine); }
 .companies-page__industry { font-size: 13px; color: var(--ink-3); }
+.companies-page__partner {
+  align-self: flex-start;
+  padding: 1px 7px;
+  border-radius: var(--r-tag);
+  background: var(--pine-tint);
+  color: var(--pine-dark);
+  font-size: 12px;
+  font-weight: 600;
+}
 
 .companies-page__desc {
   margin-bottom: 14px;

@@ -25,6 +25,7 @@ import api from '../api/client';
 import PageHeader from '../components/ui/PageHeader';
 import StatusTag from '../components/ui/StatusTag';
 import EmptyState from '../components/ui/EmptyState';
+import PartnerModal from '../components/PartnerModal';
 import { statusText } from '../utils/statusLabels';
 import './AdminUsersPage.css';
 
@@ -36,6 +37,7 @@ export default function AdminUsersPage() {
   const [roleFilter, setRoleFilter] = useState('all');
   const [keyword, setKeyword] = useState('');
   const [loading, setLoading] = useState(true);
+  const [partnerEditing, setPartnerEditing] = useState(null); // dòng doanh nghiệp đang sửa trạng thái đối tác
 
   // Realtime Tax Modal
   const [taxModalOpen, setTaxModalOpen] = useState(false);
@@ -203,6 +205,15 @@ export default function AdminUsersPage() {
               )}
               {record.address && <div><span className="ausers__key">Trụ sở:</span> {record.address}</div>}
               {record.company_phone && <div><span className="ausers__key">SĐT:</span> {record.company_phone}</div>}
+              <div className="ausers__partner">
+                <span className="ausers__key">Đối tác:</span>{' '}
+                {record.is_partner
+                  ? <span className="ausers__partner-yes">Có{record.partner_since ? ` (từ ${record.partner_since})` : ''}</span>
+                  : <span className="ausers__missing">Chưa</span>}
+                <Button size="small" type="link" onClick={() => setPartnerEditing(record)} className="ausers__tax-btn">
+                  Sửa
+                </Button>
+              </div>
             </div>
           );
         }
@@ -280,6 +291,16 @@ export default function AdminUsersPage() {
 
   return (
     <div className="ausers">
+      {partnerEditing && (
+        <PartnerModal
+          company={partnerEditing}
+          onClose={() => setPartnerEditing(null)}
+          onSaved={() => {
+            setPartnerEditing(null);
+            fetchUsers();
+          }}
+        />
+      )}
       <div className="app-container">
         <PageHeader
           title="Tài khoản người dùng"

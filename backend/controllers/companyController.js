@@ -61,6 +61,18 @@ exports.getCompanyById = async (req, res) => {
       [candidateId, candidateId, id]
     );
 
+    const [photos] = await pool.query(
+      'SELECT id, url, caption FROM company_photos WHERE company_id = ? ORDER BY id',
+      [id]
+    );
+    // Số sinh viên trúng tuyển qua hệ thống (đếm theo người, một người trúng 2 tin vẫn tính 1)
+    const [[hired]] = await pool.query(
+      `SELECT COUNT(DISTINCT a.candidate_id) AS total
+       FROM applications a JOIN jobs j ON j.id = a.job_id
+       WHERE j.company_id = ? AND a.status = 'accepted'`,
+      [id]
+    );
+
     const [[follow]] = await pool.query(
       `SELECT COUNT(*) AS follower_count,
               COALESCE(SUM(candidate_id = ?), 0) AS is_following
@@ -70,7 +82,14 @@ exports.getCompanyById = async (req, res) => {
 
     res.json({
       success: true,
-      data: { ...company, jobs, follower_count: Number(follow.follower_count), is_following: Number(follow.is_following) > 0 }
+      data: {
+        ...company,
+        jobs,
+        photos,
+        hired_count: Number(hired.total),
+        follower_count: Number(follow.follower_count),
+        is_following: Number(follow.is_following) > 0
+      }
     });
   } catch (error) {
     console.error('getCompanyById error:', error);

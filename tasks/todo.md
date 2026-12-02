@@ -842,3 +842,88 @@ Hiện trạng: chỉ nhắn tin được sau khi nộp đơn; doanh nghiệp t�
 - Sửa khi thử: hộp mời gọi `inviteForm` trước khi form gắn vào (antd cảnh báo). Đổi sang `initialValues`.
 - Lint 29 cảnh báo (trước 27): thêm 2 cảnh báo cùng loại "gọi hàm tải dữ liệu trong useEffect" như các trang cũ, ở trang lời mời và tab "Lời mời đã gửi".
 - Mobile không sửa. API cũ giữ nguyên dạng (bộ test cũ vẫn pass); app chưa có nút quan tâm hay lời mời.
+
+---
+
+# Ảnh công ty và dữ liệu đối tác động (02/12/2026)
+
+Hiện trạng:
+- Logo 5 công ty mẫu là link ảnh ngoài (Wikimedia, haitrieu), một số không tải được.
+- Trang công ty viết cứng cho mọi công ty: "Đối tác UTEHY", "Thoả thuận hợp tác: Đã ký kết với UTEHY", đoạn "Thoả thuận hợp tác với Khoa CNTT".
+
+Đã chốt:
+- Mỗi công ty có logo, ảnh bìa và album tối đa 8 ảnh, doanh nghiệp tự quản lý.
+- Admin đánh dấu đối tác (năm ký, ghi chú); ô còn lại đổi thành số liệu thật.
+- Ảnh mẫu do em tự vẽ bằng code, không tải từ mạng.
+
+## CSDL (migration 005, chạy lại an toàn; cập nhật job_system.sql)
+- [x] `companies`: thêm `cover_url`, `is_partner` (mặc định 0), `partner_since` (năm), `partner_note`.
+- [x] Bảng `company_photos (id, company_id, url, caption, created_at)`.
+
+## Ảnh mẫu
+- [x] Script Python (Pillow) vẽ cho 5 công ty: logo chữ theo màu riêng, ảnh bìa, 3 ảnh album minh hoạ (văn phòng, buổi đào tạo, sự kiện). Lưu ở `backend/seed-assets/companies/` (có trong git, vì `uploads/` bị bỏ qua).
+- [x] Seed chép ảnh mẫu vào `uploads/images/` rồi gán `logo_url`, `cover_url`, `company_photos`. Bỏ link logo ngoài.
+- [x] Đặt 4 công ty là đối tác (Rikkeisoft để chưa), để thấy cả hai trạng thái.
+
+## Backend
+- [x] `POST /api/companies/upload-cover` (doanh nghiệp): lưu ảnh bìa, xoá ảnh bìa cũ trong `uploads/images`.
+- [x] `POST /api/companies/photos` (ảnh + chú thích ≤ 150 ký tự): tối đa 8 ảnh. `DELETE /api/companies/photos/:id`: chỉ xoá ảnh của công ty mình, xoá cả tệp.
+- [x] `GET /api/companies/:id` trả thêm:
+  - `photos`;
+  - `hired_count` (số đơn trúng tuyển vào tin của công ty);
+  - `is_partner`, `partner_since`, `partner_note`.
+- [x] `PATCH /api/admin/companies/:id/partner` (admin): bật/tắt đối tác, năm ký (2000 → năm nay), ghi chú ≤ 500 ký tự.
+- [x] Test:
+  - Tải ảnh bìa (ảnh cũ bị xoá).
+  - Album: thêm, quá 8 ảnh → 400, công ty khác xoá → 404, xoá thì mất cả tệp.
+  - Sinh viên gọi các route này → 403.
+  - Admin bật/tắt đối tác; doanh nghiệp tự bật → 403; năm sai → 400.
+  - Trang công ty trả đúng `photos`, `hired_count`, trạng thái đối tác.
+
+## Web
+- [x] Trang công ty:
+  - Ảnh bìa ở đầu trang (không có thì giữ nền hiện tại).
+  - Mục "Hình ảnh" có xem phóng to.
+  - Nhãn và đoạn đối tác chỉ hiện khi `is_partner`, kèm năm ký và ghi chú.
+  - Ô "Thoả thuận hợp tác" đổi thành "Sinh viên đã trúng tuyển" và "Người quan tâm".
+- [x] Danh sách doanh nghiệp: nhãn đối tác chỉ hiện cho công ty là đối tác.
+- [x] Hồ sơ doanh nghiệp:
+  - Khối ảnh bìa (xem trước, đổi ảnh).
+  - Khối album (lưới ảnh, thêm ảnh kèm chú thích, xoá, đếm x/8).
+  - Dòng trạng thái đối tác (chỉ xem, kèm cách liên hệ khoa).
+- [x] Admin › Người dùng: dòng doanh nghiệp có nút "Đối tác" mở hộp bật/tắt, năm ký, ghi chú.
+
+## Kiểm chứng
+- [x] `npm test`, web build + lint; reseed DB dev để thấy ảnh mẫu.
+- [x] Browser:
+  - Trang công ty FPT (đối tác) và Rikkeisoft (chưa) khác nhau đúng.
+  - Doanh nghiệp đổi ảnh bìa, thêm/xoá ảnh album; admin bật đối tác cho Rikkeisoft.
+  - Khổ 375px.
+- [x] Review, commit, cập nhật báo cáo bổ sung.
+
+## Review
+- CSDL: migration `005_company_media.sql` chạy lại hai lần đều ổn; `job_system.sql` có 19 bảng.
+- Ảnh mẫu:
+  - `scripts/draw_seed_images.py` vẽ 25 ảnh (5 công ty × logo, bìa, 3 ảnh album), tổng 248 KB, lưu ở `seed-assets/companies/`.
+  - Seed chép sang `uploads/images/seed_company<id>_<tên>.png`. Không còn logo link ngoài.
+- Backend: `companyMediaController` (ảnh bìa, album tối đa 8, đối tác) và `PATCH /admin/companies/:id/partner` (zod).
+  - Trang công ty trả `photos`, `hired_count` (đếm người trúng tuyển, không đếm đơn).
+  - Tắt đối tác thì xoá luôn năm ký và ghi chú.
+- Lỗi chặn trước khi xảy ra:
+  - Test tải logo MoMo sẽ xoá `seed_company4_logo.png`, tệp này dùng chung với CSDL dev.
+  - `removeImageFile` giờ bỏ qua tệp `seed_*`; có test kiểm, bỏ chốt thì test fail.
+- Web:
+  - Trang công ty: ảnh bìa (logo đè mép), mục "Hình ảnh" xem phóng to, nhãn/đoạn đối tác theo dữ liệu, ô "Sinh viên đã trúng tuyển" và "Người quan tâm".
+  - Danh sách doanh nghiệp có nhãn đối tác.
+  - Hồ sơ doanh nghiệp: khối ảnh bìa + album, dòng trạng thái đối tác.
+  - Admin › Người dùng: "Đối tác: Có/Chưa · Sửa" mở `PartnerModal`.
+- Sửa khi thử: trên điện thoại tên công ty đè lên ảnh bìa. Giờ chỉ logo kéo lên (margin âm), tên luôn dưới ảnh bìa.
+- Test 146/146 (thêm 5 ca). Bỏ giới hạn 8 ảnh hoặc bỏ chốt `seed_*` thì có ca fail. Chạy test xong `uploads/images` chỉ còn ảnh mẫu và 1 ảnh cũ có từ trước.
+- Browser:
+  - Khách xem FPT (đối tác từ 2018, 3 ảnh) và Rikkeisoft (không nhãn, không đoạn hợp tác); danh sách hiện logo cả 5 công ty.
+  - Rikkeisoft đổi ảnh bìa, thêm ảnh có chú thích (4/8), xoá ảnh (tệp trả 404).
+  - Admin bật đối tác Rikkeisoft 2026 kèm ghi chú.
+  - Khổ 375px không cuộn ngang.
+  - Đã trả dữ liệu Rikkeisoft về như seed và xoá ảnh thử.
+- Web build ổn, lint 29 cảnh báo (không tăng).
+- CSDL dev đã seed lại theo kế hoạch.

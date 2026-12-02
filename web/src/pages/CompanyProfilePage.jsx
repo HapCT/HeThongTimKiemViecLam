@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import api from '../api/client';
 import PageHeader from '../components/ui/PageHeader';
 import CompanyMark from '../components/ui/CompanyMark';
+import CompanyMediaPanel from '../components/CompanyMediaPanel';
 import './CandidateProfilePage.css';
 import './CompanyProfilePage.css';
 
@@ -105,6 +106,11 @@ export default function CompanyProfilePage() {
 
             <h2 className="profile-summary__name display">{companyName}</h2>
             <p className="profile-summary__major">{user?.industry || 'Chưa cập nhật lĩnh vực'}</p>
+            <p className={`company-profile__partner${user?.is_partner ? ' is-partner' : ''}`}>
+              {user?.is_partner
+                ? `Đối tác của Khoa CNTT${user.partner_since ? ` từ ${user.partner_since}` : ''}`
+                : 'Chưa là đối tác của khoa. Liên hệ văn phòng khoa để ký thoả thuận nhận thực tập sinh.'}
+            </p>
             {user?.company_id && (
               <Link to={`/companies/${user.company_id}`} className="company-profile__public">
                 Xem trang công ty như sinh viên thấy
@@ -179,6 +185,10 @@ export default function CompanyProfilePage() {
             </Form>
           </div>
         </div>
+
+        {user?.company_id && (
+          <CompanyMediaPanel companyId={user.company_id} coverUrl={user.cover_url} onCoverChange={refreshUser} />
+        )}
       </div>
     </div>
   );

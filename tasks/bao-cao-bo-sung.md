@@ -135,6 +135,7 @@ Gợi ý: chạy `npm run seed -- --yes` ngay trước khi chụp để ngày th
 | TC32 | Doanh nghiệp tải logo | Vào "Hồ sơ doanh nghiệp", tải ảnh PNG | Logo hiện ở navbar, trang công ty; logo cũ bị xoá khỏi máy chủ |
 | TC33 | Chặn link ảnh độc | Gửi `logo_url = javascript:alert(1)` qua API | 400, DB không đổi |
 | TC34 | Ảnh trong CV | Sinh viên tải ảnh trong hộp sửa CV, rồi tắt "Hiện ảnh trong CV" | Bật: xem trước và PDF có ảnh; tắt: không còn ảnh |
+| TC35 | Linh vật cú | Di chuột quanh trang; rê vào cú; bấm cú; bấm nhanh 3 lần | Mắt nhìn theo chuột; cú vẫy cánh và chào; mở/đóng trợ lý; cú nhảy, trợ lý chỉ mở một lần |
 
 ### 4.4 Kết quả và hạn chế
 - [ ] Kết quả: thêm 4 tính năng, giao diện mới đồng nhất cho mọi trang, kiểm thử 131 ca.

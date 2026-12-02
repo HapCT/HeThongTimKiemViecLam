@@ -29,7 +29,8 @@ import DeadlineStamp from '../components/ui/DeadlineStamp';
 import CompanyMark from '../components/ui/CompanyMark';
 import StatusTag from '../components/ui/StatusTag';
 import EmptyState from '../components/ui/EmptyState';
-import { isDeadlinePassed } from '../utils/jobDeadline';
+import { isDeadlinePassed, daysUntilDeadline } from '../utils/jobDeadline';
+import { mascotSay } from '../utils/mascot';
 import { formatSalary, JOB_TYPE_LABELS } from '../utils/jobFormat';
 import CvMatchPanel from '../components/CvMatchPanel';
 import './JobDetailPage.css';
@@ -37,6 +38,16 @@ import './JobDetailPage.css';
 const { Paragraph } = Typography;
 
 const formatDate = (value) => new Date(value).toLocaleDateString('vi-VN');
+
+// Tin còn ≤ 3 ngày thì nhờ cú linh vật nhắc nộp sớm (mỗi tin một lần mỗi phiên)
+function remindDeadline(job) {
+  const days = daysUntilDeadline(job.deadline);
+  if (days === null || days < 0 || days > 3) return;
+  const text = days === 0
+    ? 'Tin này hết hạn nộp hôm nay, nộp ngay kẻo lỡ nhé!'
+    : `Tin này còn ${days} ngày là hết hạn, nộp sớm nhé!`;
+  mascotSay({ key: `job-${job.id}`, text });
+}
 
 export default function JobDetailPage() {
   const { id } = useParams();
@@ -64,6 +75,7 @@ export default function JobDetailPage() {
       if (res?.data) {
         setJob(res.data);
         setSaved(Boolean(res.data.is_saved));
+        remindDeadline(res.data);
 
         // Fetch related jobs in same category
         if (res.data.category_id) {

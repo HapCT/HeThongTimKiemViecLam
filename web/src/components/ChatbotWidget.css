@@ -1,10 +1,11 @@
+/* Khung chat nằm trên cú linh vật (cú cao 84px, đứng cách đáy 10px) */
 .chatbot {
   position: fixed;
   right: 16px;
-  bottom: 16px;
+  bottom: 102px;
   z-index: 1000;
   width: min(380px, calc(100vw - 32px));
-  height: min(560px, calc(100vh - 96px));
+  height: min(560px, calc(100vh - 182px));
   display: flex;
   flex-direction: column;
   background: var(--surface);
@@ -22,7 +23,7 @@
   border-bottom: 1px solid var(--line);
   color: var(--ink);
 }
-.chatbot__head-icon { font-size: 18px; color: var(--pine); }
+.chatbot__head-icon { width: 26px; height: 27px; flex-shrink: 0; }
 .chatbot__head-title { flex: 1; font-size: 16px; font-weight: 700; }
 
 .chatbot__list { flex: 1; overflow-y: auto; padding: 12px; background: var(--paper); }
@@ -131,4 +132,9 @@
   padding: 12px;
   border-top: 1px solid var(--line);
   background: var(--surface);
+}
+
+/* Điện thoại: cú nhỏ hơn (68px) nên khung hạ xuống theo */
+@media (max-width: 600px) {
+  .chatbot { right: 12px; bottom: 80px; width: calc(100vw - 24px); height: calc(100dvh - 150px); }
 }

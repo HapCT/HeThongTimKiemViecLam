@@ -1,9 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Button, FloatButton, Input } from 'antd';
-import { CloseOutlined, EditOutlined, EnvironmentOutlined, PlusOutlined, RobotOutlined, SendOutlined, WalletOutlined } from '@ant-design/icons';
+import { Button, Input } from 'antd';
+import { CloseOutlined, EditOutlined, EnvironmentOutlined, PlusOutlined, SendOutlined, WalletOutlined } from '@ant-design/icons';
 import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import Mascot from './mascot/Mascot';
+import OwlSvg from './mascot/OwlSvg';
 import './ChatbotWidget.css';
 
 // Server nhận tối đa 20 tin mỗi lần gọi
@@ -115,25 +117,19 @@ export default function ChatbotWidget() {
     navigate(`/jobs/${id}`);
   }
 
-  // Trang tin nhắn đã có ô soạn ở góc dưới; ẩn nút chatbot để không che nút Gửi
+  // Trang tin nhắn đã có ô soạn ở góc dưới; ẩn cú và trợ lý để không che nút Gửi
   if (pathname.endsWith('/messages')) return null;
 
-  if (!open) {
-    return (
-      <FloatButton
-        type="primary"
-        icon={<RobotOutlined />}
-        tooltip="Trợ lý tìm việc"
-        onClick={() => setOpen(true)}
-        style={{ insetInlineEnd: 24, insetBlockEnd: 24 }}
-      />
-    );
-  }
+  // Cú luôn đứng ở góc; khung chat mở phía trên cú, bấm cú lần nữa để đóng
+  const mascot = <Mascot chatOpen={open} onToggle={() => setOpen((v) => !v)} />;
+  if (!open) return mascot;
 
   return (
+    <>
+    {mascot}
     <div className="chatbot" role="dialog" aria-label="Trợ lý tìm việc">
       <div className="chatbot__head">
-        <RobotOutlined className="chatbot__head-icon" />
+        <OwlSvg className="chatbot__head-icon" />
         <span className="chatbot__head-title display">Trợ lý tìm việc</span>
         <Button type="text" size="small" icon={<CloseOutlined />} onClick={() => setOpen(false)} aria-label="Đóng" />
       </div>
@@ -180,5 +176,6 @@ export default function ChatbotWidget() {
         <Button type="primary" icon={<SendOutlined />} onClick={() => send(input)} loading={sending} aria-label="Gửi" />
       </div>
     </div>
+    </>
   );
 }

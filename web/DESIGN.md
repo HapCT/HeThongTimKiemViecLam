@@ -35,6 +35,12 @@ Không gradient, không bóng đổ đậm, không nền màu cả khối lớn.
 - Class CSS: `.page` (khung trang thường, có lề trên/dưới), `.panel` + `.panel__title` (khối có viền thay cho `Card` mặc định), `.app-container`.
 - Định dạng: `utils/jobFormat.js` (`formatSalary`, `JOB_TYPE_LABELS`), `utils/jobDeadline.js`.
 
+## Linh vật cú (`src/components/mascot/`)
+- `Mascot` đứng góc dưới phải, thay nút mở trợ lý (nằm trong `ChatbotWidget`). `OwlSvg` là hình vẽ, dùng lại được ở cỡ nhỏ (đầu khung chat).
+- Màu riêng của cú: thân `--pine`, mặt và mí mắt `#2B8570`, mỏ/chân/tua mũ vàng đất `#D9A441` (biến `--owl-ochre` trong `Mascot.css`). **Không** dùng `--marker` cho cú vì màu đó chỉ báo hạn nộp.
+- Trang muốn cú nói một câu thì gọi `mascotSay({ key, text })` (`utils/mascot.js`). Mỗi key chỉ nói một lần mỗi phiên, câu chỉ hiện trên trang đã gọi. Dùng tiết kiệm: chỉ cho điều có ích ngay (sắp hết hạn, gợi ý tính năng), không quảng cáo.
+- Chuyển động đặt trong `@media (prefers-reduced-motion: no-preference)`.
+
 ## Khung trang
 - Trang thường: `<div className="page"><div className="app-container"><PageHeader .../> ...</div></div>`.
 - Trang doanh nghiệp, admin đã nằm trong `layouts/DashboardLayout` (menu trái, lề sẵn). Trong các trang này **không** tự thêm nền/padding ngoài cùng, không lặp lại menu.

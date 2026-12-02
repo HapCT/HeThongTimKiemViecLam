@@ -712,3 +712,44 @@ Hiện trạng: doanh nghiệp chưa có trang nào tự sửa thông tin hay t�
   - Khổ 375px không cuộn ngang. Log máy chủ không lỗi. Dữ liệu dev và ảnh thử đã trả về như cũ.
 - Web build ổn; lint 27 cảnh báo cũ, 0 lỗi.
 - Ghi nhận: logo FPT trong seed là link Wikimedia không tải được, nên đang hiện chữ "FPT". Doanh nghiệp tải logo lên là hết.
+
+---
+
+# Linh vật cú mèo (02/12/2026)
+
+Đã chốt: cú mèo đội mũ cử nhân, thay nút chatbot ở góc dưới phải trên mọi trang. Mắt nhìn theo chuột; nháy mắt, nhún nhẹ; rê chuột thì vẫy cánh và chào; câu nói theo trang; bấm nhanh nhiều lần thì nhảy, xoay mũ.
+
+## Làm
+- [x] `components/Mascot.jsx` + `Mascot.css`: cú vẽ bằng SVG ngay trong code (không cần tệp ảnh), màu theo DESIGN.md (thân xanh thông, mỏ và tua mũ vàng dạ quang, mũ màu mực).
+  - Mắt: con ngươi dịch về phía chuột, tối đa vài px, cập nhật bằng requestAnimationFrame. Màn cảm ứng thì nhìn về chỗ vừa chạm.
+  - Nháy mắt ngẫu nhiên 3–6 giây/lần; thân nhún nhẹ (CSS).
+  - Rê chuột: vẫy cánh + bong bóng "Hỏi mình về việc làm nhé!".
+  - Bấm: mở/đóng trợ lý. Bấm thêm 2 lần nữa trong vòng 0,6 giây thì nhảy và xoay mũ, không đóng/mở lại khung chat (tránh nháy).
+  - Người dùng bật "giảm chuyển động" của hệ điều hành thì tắt nhún, nhảy, vẫy (mắt vẫn nhìn theo).
+- [x] Câu nói theo trang (bong bóng tự ẩn sau ~6 giây, mỗi trang chỉ nói 1 lần mỗi phiên, không nói khi khung chat đang mở):
+  - Trang chủ: lời chào.
+  - Trang Việc làm: gợi ý lọc theo ngành, địa điểm.
+  - Trang CV (sinh viên): mời bấm để AI đánh giá hồ sơ.
+  - Trang chi tiết tin còn ≤ 3 ngày: nhắc "Tin này sắp hết hạn, nộp sớm nhé!". Trang tin báo cho cú qua một sự kiện nhỏ `mascotSay()`, cú không tự gọi API.
+- [x] `ChatbotWidget`: thay FloatButton bằng cú; cú vẫn hiện khi khung chat mở (khung đẩy lên trên cú), bấm cú để đóng. Vẫn ẩn trên trang Tin nhắn như cũ.
+- [x] Khả năng tiếp cận: cú là `<button>` có nhãn "Mở trợ lý tìm việc", bong bóng `aria-live="polite"`, dùng được bằng bàn phím.
+
+## Kiểm chứng
+- [x] Web build + lint.
+- [x] Browser: mắt đổi hướng khi chuột di chuyển (đo bằng JS), rê chuột ra bong bóng, bấm mở/đóng chat, bấm nhanh 3 lần thì nhảy và chat chỉ mở một lần, câu nói đúng từng trang và không lặp, khổ 375px không che nút Gửi của khung chat.
+- [x] Review, commit.
+
+## Review
+- Tệp mới:
+  - `components/mascot/OwlSvg.jsx` (hình cú SVG), `Mascot.jsx` + `Mascot.css` (tương tác), `utils/mascot.js` (`mascotSay`).
+  - `ChatbotWidget` bỏ FloatButton: cú luôn đứng ở góc, khung chat mở phía trên cú, đầu khung chat dùng cú nhỏ thay icon robot.
+- Đổi so với kế hoạch: mỏ, chân và tua mũ dùng vàng đất `#D9A441`, không dùng `--marker`, vì DESIGN.md giữ màu đó riêng cho hạn nộp. Đã ghi vào mục "Linh vật cú" của DESIGN.md.
+- Sửa khi thử: câu nhắc hạn của tin còn hiện sau khi rời trang. Giờ câu nói gắn với trang đã nói (`speech.path`).
+- Browser:
+  - Đo con ngươi với chuột ở 4 phía: trái-trên (-3.2, -2.4), ngay trên (0.2, -4), bên trái (-4, 0), sát cú phía phải-dưới (1.6, 1.3).
+  - Rê chuột: vẫy cánh và chào; rời chuột thì thôi.
+  - Bấm: mở, bấm nữa: đóng. Bấm nhanh 3 lần: nhảy, khung chat chỉ mở một lần.
+  - Câu nói: trang chủ, Việc làm, tin 3 (còn 1 ngày) nói đúng. Quay lại không nói lặp; rời trang thì câu tắt.
+  - Khổ 375px: khung chat 70–732px, cú từ 738px, nút Gửi không bị che, không cuộn ngang.
+- Lưu ý khi kiểm: khung trình duyệt không hiện trên màn hình thì `requestAnimationFrame` gần như dừng, nên phải tạm thay bằng `setTimeout` để đo mắt. Trên trình duyệt thật mắt chạy theo khung hình.
+- Web build ổn, lint 27 cảnh báo cũ, 0 lỗi. Không có test tự động cho web (dự án chưa cài vitest).

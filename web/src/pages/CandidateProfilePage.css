@@ -60,6 +60,11 @@
   border-top: 1px solid var(--line-soft);
 }
 .profile-form__full { width: 100%; }
+.profile-form__discover { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 20px; }
+.profile-form__discover .ant-switch { flex-shrink: 0; margin-top: 2px; }
+.profile-form__discover label { display: flex; flex-direction: column; gap: 4px; cursor: pointer; }
+.profile-form__discover strong { font-weight: 600; color: var(--ink); }
+.profile-form__discover span { font-size: 13.5px; line-height: 1.55; color: var(--ink-2); }
 .profile-form__footer {
   display: flex;
   justify-content: flex-end;

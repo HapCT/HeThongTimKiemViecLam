@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate, Link, useSearchParams } from 'react-router-dom';
 import {
   Typography,
   Button,
@@ -52,6 +52,7 @@ function remindDeadline(job) {
 export default function JobDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { isCandidate } = useAuth();
 
   const [job, setJob] = useState(null);
@@ -76,6 +77,13 @@ export default function JobDetailPage() {
         setJob(res.data);
         setSaved(Boolean(res.data.is_saved));
         remindDeadline(res.data);
+        // Đến từ "Xem tin và ứng tuyển" của lời mời: mở sẵn hộp nộp đơn nếu còn nộp được
+        if (searchParams.get('apply') === '1') {
+          if (isCandidate && !res.data.application_status && !isDeadlinePassed(res.data.deadline)) {
+            setApplyModalOpen(true);
+          }
+          setSearchParams({}, { replace: true });
+        }
 
         // Fetch related jobs in same category
         if (res.data.category_id) {

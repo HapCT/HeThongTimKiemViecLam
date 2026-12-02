@@ -10,7 +10,8 @@ import {
   DatePicker,
   Avatar,
   message,
-  Upload
+  Upload,
+  Switch
 } from 'antd';
 import {
   UserOutlined,
@@ -49,7 +50,9 @@ export default function CandidateProfilePage() {
         graduation_year: user.graduation_year || 2026,
         gpa: user.gpa || 3.65,
         bio: user.bio,
-        avatar_url: user.avatar_url
+        avatar_url: user.avatar_url,
+        // Cột mới có giá trị mặc định 1; tài khoản cũ chưa tải lại /auth/me thì coi như bật
+        is_discoverable: user.is_discoverable !== 0
       });
     }
   }, [user]);
@@ -215,6 +218,20 @@ export default function CandidateProfilePage() {
               <Form.Item name="bio" label="Giới thiệu bản thân & Mục tiêu nghề nghiệp">
                 <TextArea rows={4} placeholder="Tóm tắt ngắn gọn kỹ năng, dự án tâm đắc và định hướng thực tập..." />
               </Form.Item>
+
+              <h2 className="panel__title profile-form__section">Hiển thị với doanh nghiệp</h2>
+              <div className="profile-form__discover">
+                <Form.Item name="is_discoverable" valuePropName="checked" noStyle>
+                  <Switch id="is_discoverable" />
+                </Form.Item>
+                <label htmlFor="is_discoverable">
+                  <strong>Cho doanh nghiệp tìm thấy tôi</strong>
+                  <span>
+                    Doanh nghiệp thấy tên, ảnh, trường, ngành, GPA và phần giới thiệu, rồi có thể mời bạn ứng tuyển.
+                    Email, số điện thoại và CV chỉ gửi đi khi bạn nộp đơn. Tắt thì bạn không hiện trong tìm kiếm và không nhận lời mời.
+                  </span>
+                </label>
+              </div>
 
               <div className="profile-form__footer">
                 <Button

@@ -753,3 +753,92 @@ Hiện trạng: doanh nghiệp chưa có trang nào tự sửa thông tin hay t�
   - Khổ 375px: khung chat 70–732px, cú từ 738px, nút Gửi không bị che, không cuộn ngang.
 - Lưu ý khi kiểm: khung trình duyệt không hiện trên màn hình thì `requestAnimationFrame` gần như dừng, nên phải tạm thay bằng `setTimeout` để đo mắt. Trên trình duyệt thật mắt chạy theo khung hình.
 - Web build ổn, lint 27 cảnh báo cũ, 0 lỗi. Không có test tự động cho web (dự án chưa cài vitest).
+
+---
+
+# Kết nối hai chiều: Quan tâm công ty + Lời mời ứng tuyển (02/12/2026)
+
+Hiện trạng: chỉ nhắn tin được sau khi nộp đơn; doanh nghiệp tìm được ứng viên nhưng không liên hệ được; sinh viên xem trang công ty nhưng không làm gì thêm được.
+Đã chốt: sinh viên "Quan tâm" công ty; doanh nghiệp gửi "Lời mời ứng tuyển" vào một tin; doanh nghiệp chỉ thấy hồ sơ công khai (không email, SĐT, CV); sinh viên có ô "Cho doanh nghiệp tìm thấy tôi" (mặc định bật).
+
+## CSDL (migration 004, chạy lại nhiều lần vẫn an toàn; cập nhật cả job_system.sql)
+- [x] `candidates.is_discoverable` (mặc định 1).
+- [x] `company_follows (candidate_id, company_id, created_at)`, khoá chính hai cột.
+- [x] `job_invitations (id, job_id, company_id, candidate_id, message, status pending|accepted|declined, created_at, responded_at)`, UNIQUE (job_id, candidate_id).
+- [x] `notifications.type` thêm `invitation`.
+
+## Backend
+- [x] Quan tâm (chỉ sinh viên):
+  - `POST` / `DELETE /api/companies/:id/follow`.
+  - `GET /api/companies/following`: danh sách công ty đang quan tâm.
+  - `GET /api/companies/:id` trả thêm `is_following` và `follower_count`.
+- [x] Tin của công ty được duyệt thì báo cho sinh viên quan tâm (thông báo loại `job`), không báo trùng nếu sinh viên đã nhận thông báo cảnh báo việc mới cho tin đó.
+- [x] Tìm ứng viên:
+  - Luôn bỏ sinh viên đã tắt "Cho doanh nghiệp tìm thấy tôi".
+  - Thêm lọc `followers=1`: chỉ sinh viên quan tâm công ty mình.
+  - Trả thêm `is_follower`.
+- [x] Lời mời:
+  - `POST /api/invitations` (doanh nghiệp). Chỉ mời được khi:
+    - tin là của công ty mình, đã duyệt, còn hạn;
+    - sinh viên đang hoạt động, cho phép tìm thấy và chưa nộp tin đó;
+    - mỗi (tin, sinh viên) chỉ một lời mời;
+    - tối đa 30 lời mời/ngày/công ty.
+  - Mời xong thì báo cho sinh viên (thông báo + realtime).
+  - `GET /api/invitations`: sinh viên xem lời mời nhận được, doanh nghiệp xem lời mời đã gửi kèm trạng thái.
+  - `PATCH /api/invitations/:id` (sinh viên): `accepted` / `declined`. Từ chối thì báo doanh nghiệp.
+  - Sinh viên nộp đơn vào tin đang có lời mời thì lời mời tự chuyển `accepted`.
+- [x] `PUT /auth/profile` nhận `is_discoverable`; `/auth/me` trả về.
+- [x] Test:
+  - Quan tâm / bỏ quan tâm, đếm người quan tâm, doanh nghiệp không bấm quan tâm được.
+  - Duyệt tin thì người quan tâm có thông báo, không trùng.
+  - Tắt "tìm thấy tôi" thì biến mất khỏi tìm kiếm và không mời được.
+  - Mời đúng/sai (tin người khác, tin hết hạn, đã nộp, mời lặp, quá 30/ngày).
+  - Nhận/từ chối; nộp đơn tự chấp nhận lời mời.
+  - Sinh viên khác không sửa được lời mời không phải của mình.
+
+## Web
+- [x] Trang công ty: nút "Quan tâm" / "Đang quan tâm" + số người quan tâm (khách bấm thì sang đăng nhập).
+- [x] Sinh viên:
+  - Trang mới "Lời mời & công ty quan tâm" (`/candidate/invitations`, thêm vào menu).
+  - Lời mời chờ trả lời: "Xem tin và ứng tuyển" (mở trang tin, bật sẵn hộp ứng tuyển) / "Từ chối"; các lời mời đã trả lời xếp bên dưới.
+  - Công ty đang quan tâm: bấm vào mở trang công ty, có nút bỏ quan tâm.
+- [x] Hồ sơ sinh viên: ô "Cho doanh nghiệp tìm thấy tôi" kèm giải thích ngắn.
+- [x] Tìm ứng viên (doanh nghiệp):
+  - Lọc "Chỉ sinh viên quan tâm công ty" và nhãn "Quan tâm công ty bạn" trên từng hồ sơ.
+  - Nút "Mời ứng tuyển" mở hộp chọn tin đang mở của mình và lời nhắn; mời rồi thì nút thành "Đã mời".
+  - Tab "Lời mời đã gửi" xem trạng thái.
+- [x] Chuông thông báo: loại `invitation` bấm vào mở trang lời mời.
+
+## Kiểm chứng
+- [x] `npm test`, web build + lint.
+- [x] Browser hai tài khoản (localhost và 127.0.0.1): sinh viên quan tâm FPT; FPT thấy sinh viên trong lọc "quan tâm", mời vào một tin; chuông sinh viên sáng ngay; sinh viên nhận và nộp đơn; FPT thấy "Đã nhận"; tắt "tìm thấy tôi" thì biến mất khỏi tìm kiếm.
+- [x] Mobile vẫn chạy: các API cũ trả đúng dạng.
+- [x] Review, commit; cập nhật bao-cao-bo-sung.md (use case + ca test).
+
+## Review
+- CSDL: migration `004_connections.sql` chạy lại hai lần đều ổn.
+  - `ADD COLUMN` dùng information_schema + PREPARE vì MySQL 8 chưa có `IF NOT EXISTS` cho cột.
+  - Đã cập nhật `job_system.sql` (18 bảng) và seed xoá hai bảng mới.
+- Backend:
+  - `followController`, `invitationController`, `routes/invitationRoutes.js`.
+  - Trang công ty trả `is_following`, `follower_count`.
+  - `onJobApproved` báo người quan tâm, bỏ qua ai đã có thông báo `job` cho tin đó.
+  - Tìm ứng viên: doanh nghiệp không thấy sinh viên đã ẩn (admin vẫn thấy); trả thêm `followers=1`, `is_follower`, `invited_job_ids`, `applied_job_ids`.
+  - Nộp đơn tự chuyển lời mời thành accepted.
+  - `PUT /auth/profile` nhận `is_discoverable`.
+- Web:
+  - Nút "Quan tâm" + số người ở trang công ty.
+  - Trang `/candidate/invitations` (menu tài khoản và menu điện thoại).
+  - Ô "Cho doanh nghiệp tìm thấy tôi" ở hồ sơ.
+  - Trang Tìm ứng viên có tab "Lời mời đã gửi", lọc quan tâm, nhãn "Quan tâm công ty bạn", hộp mời (khoá tin đã mời / đã nộp).
+  - Chuông: thông báo `invitation` mở đúng trang; `/jobs/:id?apply=1` mở sẵn hộp nộp đơn.
+- Test 141/141 (thêm 10 ca). Cố ý cho mời sinh viên đã ẩn và bỏ tự nhận lời mời thì 3 ca fail.
+- Browser, hai tài khoản (localhost và 127.0.0.1):
+  - Huy Anh quan tâm FPT. FPT lọc quan tâm thì thấy Huy Anh, nhưng nút Mời bị khoá vì Huy Anh đã nộp cả 3 tin đang mở của FPT (đúng).
+  - Mai quan tâm FPT. FPT mời Mai vào tin Java; tin UI/UX Mai đã nộp bị khoá.
+  - Chuông Mai sáng, trang lời mời hiện lời nhắn. "Xem tin và ứng tuyển" mở sẵn hộp nộp; nộp xong FPT thấy "Đã nhận".
+  - Mai tắt "tìm thấy tôi" thì biến mất khỏi tìm kiếm của FPT.
+  - Log máy chủ không lỗi; dữ liệu dev đã dọn.
+- Sửa khi thử: hộp mời gọi `inviteForm` trước khi form gắn vào (antd cảnh báo). Đổi sang `initialValues`.
+- Lint 29 cảnh báo (trước 27): thêm 2 cảnh báo cùng loại "gọi hàm tải dữ liệu trong useEffect" như các trang cũ, ở trang lời mời và tab "Lời mời đã gửi".
+- Mobile không sửa. API cũ giữ nguyên dạng (bộ test cũ vẫn pass); app chưa có nút quan tâm hay lời mời.

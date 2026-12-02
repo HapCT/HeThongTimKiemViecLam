@@ -61,7 +61,17 @@ exports.getCompanyById = async (req, res) => {
       [candidateId, candidateId, id]
     );
 
-    res.json({ success: true, data: { ...company, jobs } });
+    const [[follow]] = await pool.query(
+      `SELECT COUNT(*) AS follower_count,
+              COALESCE(SUM(candidate_id = ?), 0) AS is_following
+       FROM company_follows WHERE company_id = ?`,
+      [candidateId, id]
+    );
+
+    res.json({
+      success: true,
+      data: { ...company, jobs, follower_count: Number(follow.follower_count), is_following: Number(follow.is_following) > 0 }
+    });
   } catch (error) {
     console.error('getCompanyById error:', error);
     res.status(500).json({ success: false, message: 'Lỗi server' });

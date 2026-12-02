@@ -21,7 +21,7 @@ async function getUserFullProfile(userId) {
   const [users] = await pool.query(
     `SELECT u.id, u.firebase_uid, u.email, u.role, u.status, u.created_at,
             c.id AS candidate_id, c.full_name AS candidate_name, c.full_name, c.phone, c.birth_date, c.gender,
-            c.address, c.university, c.major, c.graduation_year, c.gpa, c.bio, c.avatar_url,
+            c.address, c.university, c.major, c.graduation_year, c.gpa, c.bio, c.avatar_url, c.is_discoverable,
             comp.id AS company_id, comp.name AS company_name, comp.name, comp.tax_code, comp.industry,
             comp.size, comp.address AS company_address, comp.website, comp.phone AS company_phone,
             comp.description AS company_description, comp.logo_url
@@ -183,7 +183,7 @@ exports.updateProfile = async (req, res) => {
     const role = req.user.role;
 
     if (role === 'candidate') {
-      const { full_name, phone, birth_date, gender, address, university, major, graduation_year, gpa, bio, avatar_url } = req.body;
+      const { full_name, phone, birth_date, gender, address, university, major, graduation_year, gpa, bio, avatar_url, is_discoverable } = req.body;
       await pool.query(
         `UPDATE candidates
          SET full_name = COALESCE(?, full_name),
@@ -196,9 +196,11 @@ exports.updateProfile = async (req, res) => {
              graduation_year = COALESCE(?, graduation_year),
              gpa = COALESCE(?, gpa),
              bio = COALESCE(?, bio),
-             avatar_url = COALESCE(?, avatar_url)
+             avatar_url = COALESCE(?, avatar_url),
+             is_discoverable = COALESCE(?, is_discoverable)
          WHERE user_id = ?`,
-        [full_name, phone, birth_date || null, gender, address, university, major, graduation_year || null, gpa || null, bio, avatar_url, userId]
+        [full_name, phone, birth_date || null, gender, address, university, major, graduation_year || null, gpa || null, bio, avatar_url,
+          is_discoverable === undefined ? null : Number(Boolean(is_discoverable)), userId]
       );
     } else if (role === 'company') {
       const { name, tax_code, industry, size, address, website, phone, description, logo_url } = req.body;

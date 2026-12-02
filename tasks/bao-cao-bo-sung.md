@@ -31,6 +31,9 @@ Lưu ý trước khi sửa:
 | Quản lý cảnh báo việc mới | Lưu bộ lọc ở trang Việc làm (tối đa 5), bật/tắt, xoá; nhận thông báo và email khi có tin khớp được duyệt |
 | Xem gợi ý việc làm | Trang chủ hiện tin hợp ngành học, tỉnh, cảnh báo đã lưu, kèm lý do |
 | Hỏi chatbot tìm việc | Hỏi bằng tiếng Việt, chatbot tra CSDL thật và trả thẻ tin |
+| Quan tâm doanh nghiệp | Bấm "Quan tâm" ở trang công ty; nhận thông báo khi công ty có tin mới được duyệt; xem và bỏ quan tâm ở trang "Lời mời & công ty quan tâm" |
+| Trả lời lời mời ứng tuyển | Xem lời mời và lời nhắn của doanh nghiệp; "Xem tin và ứng tuyển" mở sẵn hộp nộp đơn, hoặc từ chối |
+| Ẩn hồ sơ khỏi doanh nghiệp | Tắt "Cho doanh nghiệp tìm thấy tôi" ở trang hồ sơ: không hiện trong tìm kiếm, không nhận lời mời |
 | Đặt ảnh trong CV | Tải ảnh ngay trong hộp tạo/sửa CV; ô "Hiện ảnh trong CV" bật/tắt cho từng CV; ảnh có ở bản xem trước, PDF và khi doanh nghiệp mở CV |
 | Sửa CV tải lên | Đổi tên, thay tệp PDF/Word, đặt mặc định. CV đã dùng ứng tuyển thì giữ bản cũ cho đơn đã nộp, tệp mới thành CV mới cùng tên |
 | Nhờ chatbot đánh giá hồ sơ | Bấm "Đánh giá hồ sơ của tôi" hoặc hỏi "hồ sơ mình hợp công ty nào"; AI đọc CV mặc định (cả PDF/DOCX), nêu điểm mạnh, điểm nên bổ sung, đề xuất tối đa 3 tin đang mở kèm lý do; nút "Sửa CV này" mở thẳng hộp sửa CV vừa đọc |
@@ -40,7 +43,8 @@ Lưu ý trước khi sửa:
 |---|---|
 | Xem điểm phù hợp của hồ sơ | Cột "Độ phù hợp" trong bảng hồ sơ (sắp xếp được), xem chi tiết, chấm lại khi CV hoặc tin đổi |
 | Nhắn tin với ứng viên | Từ bảng hồ sơ, mỗi đơn một cuộc trò chuyện |
-| Tìm kiếm ứng viên | Tìm theo từ khoá, ngành, trường, GPA tối thiểu, hoặc xếp theo mức khớp với một tin |
+| Tìm kiếm ứng viên | Tìm theo từ khoá, ngành, trường, GPA tối thiểu, hoặc xếp theo mức khớp với một tin; lọc riêng sinh viên quan tâm công ty |
+| Mời ứng tuyển | Chọn tin đang mở và viết lời nhắn; sinh viên nhận thông báo ngay; xem trạng thái ở tab "Lời mời đã gửi" (tối đa 30 lời mời/ngày) |
 | Cập nhật hồ sơ doanh nghiệp | Trang "Hồ sơ doanh nghiệp": tải logo, sửa tên, mã số thuế, lĩnh vực, quy mô, địa chỉ, website, điện thoại, mô tả |
 | Xem thống kê tuyển dụng | Hồ sơ theo tuần, phễu tuyển dụng, tỉ lệ nộp từng tin, điểm AI trung bình (4/8/12 tuần) |
 
@@ -57,7 +61,7 @@ Sửa mô tả "Duyệt tin": khi duyệt, hệ thống tự báo cho sinh viên
 - Biểu đồ use case tổng quát: thêm các use case ở trên.
 - Biểu đồ lớp: thêm 5 lớp ở Bảng 3.4 bên dưới và quan hệ của chúng.
 
-### Bảng 3.4: 11 → 16 lớp (đổi tên bảng thành "Bảng chi tiết 16 lớp thực thể")
+### Bảng 3.4: 11 → 18 lớp (đổi tên bảng thành "Bảng chi tiết 18 lớp thực thể")
 | Lớp | Vai trò | Thuộc tính chính |
 |---|---|---|
 | CvJobMatch | Kết quả AI chấm độ phù hợp một CV với một tin (bộ nhớ đệm) | cv_id, job_id, score, summary, matched_skills, missing_skills, suggestions, input_hash, model |
@@ -65,6 +69,10 @@ Sửa mô tả "Duyệt tin": khi duyệt, hệ thống tự báo cho sinh viên
 | Message | Một tin nhắn | conversation_id, sender_id, body, created_at, read_at |
 | JobAlert | Cảnh báo việc mới của sinh viên | candidate_id, keyword, location, job_type, category_id, min_salary, max_salary, is_active |
 | JobAlertHit | Ghi nhận đã báo tin nào cho sinh viên nào (chống gửi trùng) | candidate_id + job_id (khoá chính), alert_id |
+| CompanyFollow | Sinh viên quan tâm một doanh nghiệp | candidate_id + company_id (khoá chính), created_at |
+| JobInvitation | Lời mời ứng tuyển doanh nghiệp gửi sinh viên | job_id, company_id, candidate_id, message, status (pending/accepted/declined), responded_at; (job_id, candidate_id) duy nhất |
+
+Thêm thuộc tính `is_discoverable` vào lớp Candidate (cho doanh nghiệp tìm thấy hay không).
 
 ### Thêm mục mới (đề xuất 3.2.5 hoặc 3.3): thiết kế 4 tính năng mới
 Mỗi tính năng nên có một sơ đồ tuần tự (sequence diagram) ngắn.
@@ -87,6 +95,12 @@ Mỗi tính năng nên có một sơ đồ tuần tự (sequence diagram) ngắn
 - Phễu: mỗi bậc đếm hồ sơ đã tới hoặc đi qua bậc đó.
 - Tỉ lệ nộp = tổng hồ sơ / tổng lượt xem, cả hai tính từ khi đăng tin.
 
+**Kết nối hai chiều (quan tâm + lời mời)**
+- Doanh nghiệp chỉ thấy hồ sơ công khai; email, SĐT, CV chỉ hiện khi sinh viên nộp đơn.
+- Mời được khi: tin của chính công ty, đã duyệt, còn hạn; sinh viên đang hoạt động, bật "tìm thấy tôi", chưa nộp tin đó; chưa mời (tin, sinh viên) này; chưa quá 30 lời mời trong ngày.
+- Sinh viên nộp đơn vào tin có lời mời thì lời mời tự chuyển "đã nhận", kể cả khi trước đó đã từ chối.
+- Tin mới được duyệt: báo cho người quan tâm công ty, bỏ qua ai đã nhận thông báo về tin đó (từ cảnh báo việc mới).
+
 **Cảnh báo việc mới**
 - Cả 3 cách duyệt tin đều gọi chung một hàm. Hàm này dùng lại bộ lọc của trang tìm việc để so cảnh báo với tin.
 - Khoá chính (sinh viên, tin) đảm bảo mỗi người chỉ được báo một lần cho mỗi tin.
@@ -96,8 +110,8 @@ Mỗi tính năng nên có một sơ đồ tuần tự (sequence diagram) ngắn
 
 ### 4.1 Môi trường
 - [ ] Thêm thư viện mới: Socket.IO 4.8.3 (backend và web), Recharts 3.10.1, mammoth 1.13.0, @google/genai 2.31.
-- [ ] Cấu trúc thư mục: thêm `backend/migrations/` (3 file nâng cấp CSDL, chạy `npm run migrate`), `web/src/components/ui/`, `web/src/components/charts/`, `web/src/layouts/`, `web/DESIGN.md`.
-- [ ] Số bảng CSDL: 16.
+- [ ] Cấu trúc thư mục: thêm `backend/migrations/` (4 file nâng cấp CSDL, chạy `npm run migrate`), `web/src/components/ui/`, `web/src/components/charts/`, `web/src/layouts/`, `web/DESIGN.md`.
+- [ ] Số bảng CSDL: 18.
 
 ### 4.2 Ảnh giao diện: chụp lại toàn bộ (giao diện đã đổi)
 Ảnh cũ (Hình 4.1–4.16) không còn đúng. Chụp lại cùng các trang đó, rồi thêm:
@@ -136,9 +150,13 @@ Gợi ý: chạy `npm run seed -- --yes` ngay trước khi chụp để ngày th
 | TC33 | Chặn link ảnh độc | Gửi `logo_url = javascript:alert(1)` qua API | 400, DB không đổi |
 | TC34 | Ảnh trong CV | Sinh viên tải ảnh trong hộp sửa CV, rồi tắt "Hiện ảnh trong CV" | Bật: xem trước và PDF có ảnh; tắt: không còn ảnh |
 | TC35 | Linh vật cú | Di chuột quanh trang; rê vào cú; bấm cú; bấm nhanh 3 lần | Mắt nhìn theo chuột; cú vẫy cánh và chào; mở/đóng trợ lý; cú nhảy, trợ lý chỉ mở một lần |
+| TC36 | Quan tâm công ty | Sinh viên bấm "Quan tâm" FPT; admin duyệt tin mới của FPT | Nút thành "Đang quan tâm", số người tăng; sinh viên nhận thông báo tin mới đúng một lần |
+| TC37 | Mời ứng tuyển | FPT lọc "chỉ sinh viên quan tâm", mời Trần Thị Mai vào tin Java | Tin Mai đã nộp bị khoá trong danh sách; Mai thấy lời mời và lời nhắn; bấm "Xem tin và ứng tuyển" mở sẵn hộp nộp; nộp xong FPT thấy "Đã nhận" |
+| TC38 | Chặn mời sai | Mời lặp, mời vào tin hết hạn / tin công ty khác, quá 30 lời mời/ngày | 409 / 400 / 404 / 429 |
+| TC39 | Ẩn hồ sơ | Sinh viên tắt "Cho doanh nghiệp tìm thấy tôi" | Không hiện trong tìm kiếm (kể cả lọc quan tâm), mời → 404 |
 
 ### 4.4 Kết quả và hạn chế
-- [ ] Kết quả: thêm 4 tính năng, giao diện mới đồng nhất cho mọi trang, kiểm thử 131 ca.
+- [ ] Kết quả: thêm 4 tính năng, giao diện mới đồng nhất cho mọi trang, kiểm thử 141 ca.
 - [ ] Hạn chế, thay thế các ý cũ không còn đúng:
   - App mobile chưa có 4 tính năng mới.
   - Lượt xem tin chỉ có tổng cộng dồn, chưa có lượt xem theo ngày.

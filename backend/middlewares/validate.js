@@ -46,6 +46,7 @@ const authSchemas = {
     major: optText(200, 'Chuyên ngành'),
     bio: optText(2000, 'Giới thiệu'),
     avatar_url: imageUrlField,
+    is_discoverable: z.union([z.boolean(), z.literal(0), z.literal(1)]).optional(),
     // Doanh nghiệp
     name: z.string().trim().min(1, 'Tên doanh nghiệp không được để trống').max(255, 'Tên doanh nghiệp tối đa 255 ký tự').nullable().optional(),
     tax_code: optText(20, 'Mã số thuế'),
@@ -217,6 +218,18 @@ const cvSchemas = {
   })
 };
 
+// Lời mời ứng tuyển
+const invitationSchemas = {
+  create: z.object({
+    job_id: z.coerce.number({ error: 'Vui lòng chọn tin tuyển dụng' }).int().positive('Vui lòng chọn tin tuyển dụng'),
+    candidate_id: z.coerce.number({ error: 'Thiếu sinh viên' }).int().positive('Thiếu sinh viên'),
+    message: z.string().trim().max(500, 'Lời nhắn tối đa 500 ký tự').optional().nullable()
+  }),
+  respond: z.object({
+    status: z.enum(['accepted', 'declined'], { error: 'Trạng thái phải là accepted hoặc declined' })
+  })
+};
+
 // 7. Chatbot Schemas
 const chatbotSchemas = {
   chat: z.object({
@@ -294,5 +307,6 @@ module.exports = {
   interviewSchemas,
   reviewSchemas,
   cvSchemas,
-  chatbotSchemas
+  chatbotSchemas,
+  invitationSchemas
 };

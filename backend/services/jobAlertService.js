@@ -53,7 +53,7 @@ const alertMatchesJob = async (alert, jobId) => (await matchingJobIds(alert, job
  */
 async function onJobApproved(jobId) {
   const [[job]] = await pool.query(
-    `SELECT j.id, j.title, j.location, j.status, comp.name AS company_name
+    `SELECT j.id, j.title, j.location, j.status, j.company_id, comp.name AS company_name
      FROM jobs j JOIN companies comp ON comp.id = j.company_id
      WHERE j.id = ? AND j.status = 'approved' AND j.is_deleted = 0`,
     [jobId]
@@ -101,7 +101,27 @@ async function onJobApproved(jobId) {
     }).catch((err) => console.error('job alert email error:', err.message));
     notified += 1;
   }
-  return { notified };
+
+  // Sinh viên quan tâm công ty: báo tin mới, bỏ qua ai đã nhận thông báo về tin này (từ cảnh báo, hay lần duyệt trước)
+  const [followers] = await pool.query(
+    `SELECT c.user_id
+     FROM company_follows f
+     JOIN candidates c ON c.id = f.candidate_id
+     JOIN users u ON u.id = c.user_id
+     WHERE f.company_id = ? AND u.status = 'active'
+       AND NOT EXISTS (SELECT 1 FROM notifications n WHERE n.user_id = c.user_id AND n.type = 'job' AND n.ref_id = ?)`,
+    [job.company_id, jobId]
+  );
+  for (const follower of followers) {
+    await notify({
+      userId: follower.user_id,
+      title: `${job.company_name} có tin tuyển dụng mới`,
+      body: `"${job.title}"${job.location ? ` tại ${job.location}` : ''}.`,
+      type: 'job',
+      refId: jobId
+    });
+  }
+  return { notified, followers: followers.length };
 }
 
 // Gọi onJobApproved mà không để lỗi gửi thông báo làm hỏng thao tác duyệt tin

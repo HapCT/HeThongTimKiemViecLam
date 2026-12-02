@@ -35,6 +35,7 @@ CREATE TABLE candidates (
   gpa         DECIMAL(3,2),
   bio         TEXT,
   avatar_url  VARCHAR(500),
+  is_discoverable TINYINT(1) NOT NULL DEFAULT 1,   -- tắt: không hiện trong Tìm ứng viên, không nhận lời mời
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
@@ -162,7 +163,7 @@ CREATE TABLE notifications (
   sender_id   INT UNSIGNED NULL,                -- người gửi (DN / hệ thống)
   title       VARCHAR(255) NOT NULL,
   body        TEXT,
-  type        ENUM('application','interview','system','job') NOT NULL DEFAULT 'system',
+  type        ENUM('application','interview','system','job','invitation') NOT NULL DEFAULT 'system',
   ref_id      INT UNSIGNED NULL,                -- id đơn ứng tuyển / lịch PV / tin
   is_read     TINYINT(1) NOT NULL DEFAULT 0,
   created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -259,6 +260,34 @@ CREATE TABLE job_alert_hits (
   FOREIGN KEY (candidate_id) REFERENCES candidates(id) ON DELETE CASCADE,
   FOREIGN KEY (job_id)       REFERENCES jobs(id) ON DELETE CASCADE,
   FOREIGN KEY (alert_id)     REFERENCES job_alerts(id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+-- ---------- 15. KẾT NỐI HAI CHIỀU ----------
+CREATE TABLE company_follows (
+  candidate_id  INT UNSIGNED NOT NULL,
+  company_id    INT UNSIGNED NOT NULL,
+  created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (candidate_id, company_id),
+  FOREIGN KEY (candidate_id) REFERENCES candidates(id) ON DELETE CASCADE,
+  FOREIGN KEY (company_id)   REFERENCES companies(id) ON DELETE CASCADE,
+  INDEX idx_follow_company (company_id)
+) ENGINE=InnoDB;
+
+CREATE TABLE job_invitations (
+  id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  job_id        INT UNSIGNED NOT NULL,
+  company_id    INT UNSIGNED NOT NULL,
+  candidate_id  INT UNSIGNED NOT NULL,
+  message       VARCHAR(500) NULL,
+  status        ENUM('pending','accepted','declined') NOT NULL DEFAULT 'pending',
+  created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  responded_at  DATETIME NULL,
+  UNIQUE KEY uq_invite_job_candidate (job_id, candidate_id),
+  FOREIGN KEY (job_id)       REFERENCES jobs(id) ON DELETE CASCADE,
+  FOREIGN KEY (company_id)   REFERENCES companies(id) ON DELETE CASCADE,
+  FOREIGN KEY (candidate_id) REFERENCES candidates(id) ON DELETE CASCADE,
+  INDEX idx_invite_candidate (candidate_id, status),
+  INDEX idx_invite_company_day (company_id, created_at)
 ) ENGINE=InnoDB;
 
 -- ---------- DỮ LIỆU MẪU ----------

@@ -21,7 +21,9 @@ import {
   ArrowLeftOutlined,
   CheckCircleFilled,
   SafetyCertificateOutlined,
-  CommentOutlined
+  CommentOutlined,
+  CheckOutlined,
+  PlusOutlined
 } from '@ant-design/icons';
 import api from '../api/client';
 import JobCard from '../components/JobCard';
@@ -35,10 +37,31 @@ const { TextArea } = Input;
 export default function CompanyDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { isCandidate } = useAuth();
+  const { isCandidate, isAuthenticated } = useAuth();
 
   const [company, setCompany] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [followBusy, setFollowBusy] = useState(false);
+
+  // Khách bấm thì sang đăng nhập; doanh nghiệp/admin không thấy nút
+  const toggleFollow = async () => {
+    if (!isAuthenticated) {
+      navigate('/login');
+      return;
+    }
+    setFollowBusy(true);
+    try {
+      const res = company.is_following
+        ? await api.delete(`/companies/${company.id}/follow`)
+        : await api.post(`/companies/${company.id}/follow`);
+      setCompany((c) => ({ ...c, ...res.data }));
+      if (res.data.is_following) message.success('Bạn sẽ nhận thông báo khi công ty có tin mới');
+    } catch (err) {
+      message.error(err.message);
+    } finally {
+      setFollowBusy(false);
+    }
+  };
 
   // Reviews states
   const [reviewsData, setReviewsData] = useState({ avg_rating: 5, total_reviews: 0, reviews: [] });
@@ -173,6 +196,18 @@ export default function CompanyDetailPage() {
           </div>
 
           <div className="company-detail__actions">
+            {(isCandidate || !isAuthenticated) && (
+              <Button
+                type={company.is_following ? 'default' : 'primary'}
+                icon={company.is_following ? <CheckOutlined /> : <PlusOutlined />}
+                loading={followBusy}
+                onClick={toggleFollow}
+                aria-pressed={Boolean(company.is_following)}
+              >
+                {company.is_following ? 'Đang quan tâm' : 'Quan tâm'}
+                {company.follower_count > 0 && <span className="company-detail__followers">{company.follower_count}</span>}
+              </Button>
+            )}
             {company.website && (
               <Button
                 icon={<GlobalOutlined />}

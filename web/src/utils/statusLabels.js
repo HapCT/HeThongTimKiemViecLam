@@ -21,6 +21,11 @@ export const STATUS = {
     rejected: { text: 'Bị từ chối', tone: 'bad' },
     closed: { text: 'Đã đóng', tone: 'muted' }
   },
+  invitation: {
+    pending: { text: 'Chờ trả lời', tone: 'neutral' },
+    accepted: { text: 'Đã nhận', tone: 'good' },
+    declined: { text: 'Đã từ chối', tone: 'muted' }
+  },
   user: {
     active: { text: 'Hoạt động', tone: 'good' },
     locked: { text: 'Đã khoá', tone: 'bad' }

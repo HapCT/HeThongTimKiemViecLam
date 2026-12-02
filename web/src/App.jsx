@@ -27,6 +27,7 @@ const CandidateCVPage = lazy(() => import('./pages/CandidateCVPage'));
 const CandidateApplicationsPage = lazy(() => import('./pages/CandidateApplicationsPage'));
 const CandidateSavedJobsPage = lazy(() => import('./pages/CandidateSavedJobsPage'));
 const CandidateInterviewsPage = lazy(() => import('./pages/CandidateInterviewsPage'));
+const CandidateInvitationsPage = lazy(() => import('./pages/CandidateInvitationsPage'));
 
 const CompanyDashboardPage = lazy(() => import('./pages/CompanyDashboardPage'));
 const CompanyApplicantsPage = lazy(() => import('./pages/CompanyApplicantsPage'));
@@ -135,6 +136,14 @@ export default function App() {
                     element={
                       <ProtectedRoute allowedRoles={['candidate']}>
                         <CandidateInterviewsPage />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/candidate/invitations"
+                    element={
+                      <ProtectedRoute allowedRoles={['candidate']}>
+                        <CandidateInvitationsPage />
                       </ProtectedRoute>
                     }
                   />

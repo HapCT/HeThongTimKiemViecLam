@@ -13,13 +13,13 @@ Hệ thống kết nối sinh viên đang tìm chỗ thực tập với doanh ng
 | `backend/` | REST API và Socket.IO | Node.js, Express 5, MySQL 8, JWT, Zod, Multer, Socket.IO 4.8, Gemini API |
 | `web/` | Web cho sinh viên, doanh nghiệp, admin | React 19, Vite, Ant Design 6, Recharts |
 | `mobile/` | App cho sinh viên | React Native, Expo SDK 57, Expo Router |
-| `job_system.sql` | Cấu trúc CSDL (16 bảng) | MySQL |
+| `job_system.sql` | Cấu trúc CSDL (18 bảng) | MySQL |
 
 ## Chức năng chính
 
-**Sinh viên:** tìm việc theo từ khoá, ngành, địa điểm, loại hình, mức lương, sắp xếp theo tin mới hoặc sắp hết hạn; tạo CV trên web hoặc tải CV PDF/DOCX; nộp đơn và theo dõi từng bước của hồ sơ; lưu tin; xác nhận hoặc từ chối lịch phỏng vấn; đánh giá doanh nghiệp; hỏi chatbot tìm việc, hoặc nhờ chatbot đọc CV mặc định để nhận xét và gợi ý tin hợp.
+**Sinh viên:** tìm việc theo từ khoá, ngành, địa điểm, loại hình, mức lương, sắp xếp theo tin mới hoặc sắp hết hạn; tạo CV trên web hoặc tải CV PDF/DOCX; nộp đơn và theo dõi từng bước của hồ sơ; lưu tin; xác nhận hoặc từ chối lịch phỏng vấn; đánh giá doanh nghiệp; hỏi chatbot tìm việc, hoặc nhờ chatbot đọc CV mặc định để nhận xét và gợi ý tin hợp; bấm "Quan tâm" công ty để nhận tin mới của họ; nhận lời mời ứng tuyển từ doanh nghiệp rồi nộp đơn hoặc từ chối; tắt "Cho doanh nghiệp tìm thấy tôi" nếu không muốn hiện trong tìm kiếm.
 
-**Doanh nghiệp:** đăng và sửa tin (sửa tin đã duyệt thì tin quay về chờ duyệt); xem hồ sơ ứng tuyển, đổi trạng thái theo đúng thứ tự (nộp → xem → phỏng vấn → kết quả); hẹn phỏng vấn; tìm ứng viên; xuất Excel; xem thống kê.
+**Doanh nghiệp:** đăng và sửa tin (sửa tin đã duyệt thì tin quay về chờ duyệt); xem hồ sơ ứng tuyển, đổi trạng thái theo đúng thứ tự (nộp → xem → phỏng vấn → kết quả); hẹn phỏng vấn; tìm ứng viên (lọc riêng sinh viên đang quan tâm công ty) và mời họ ứng tuyển vào một tin, tối đa 30 lời mời mỗi ngày; sửa hồ sơ và tải logo; xuất Excel; xem thống kê.
 
 **Admin (Khoa):** duyệt hoặc từ chối tin kèm lý do; quản lý tài khoản, ngành nghề; xem thống kê toàn hệ thống; xuất Excel.
 
@@ -103,7 +103,7 @@ cd backend
 npm test
 ```
 
-Lệnh này tạo một CSDL riêng `job_system_test` từ `job_system.sql`, seed dữ liệu, bật server ở cổng 5005, chạy 111 test rồi tắt server. CSDL dev không bị đụng tới: số dòng các bảng được đếm trước và sau khi chạy. Test không gọi Gemini thật (dùng Gemini giả) nên không tốn lượt.
+Lệnh này tạo một CSDL riêng `job_system_test` từ `job_system.sql`, seed dữ liệu, bật server ở cổng 5005, chạy 141 test rồi tắt server. CSDL dev không bị đụng tới: số dòng các bảng được đếm trước và sau khi chạy. Test không gọi Gemini thật (dùng Gemini giả) nên không tốn lượt.
 
 Web: `npm run lint` và `npm run build` trong `web/`. Mobile: `npx tsc --noEmit` trong `mobile/`.
 

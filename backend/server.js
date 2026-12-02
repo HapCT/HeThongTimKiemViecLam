@@ -113,6 +113,7 @@ const chatbotRoutes = require('./routes/chatbotRoutes');
 const matchRoutes = require('./routes/matchRoutes');
 const conversationRoutes = require('./routes/conversationRoutes');
 const jobAlertRoutes = require('./routes/jobAlertRoutes');
+const invitationRoutes = require('./routes/invitationRoutes');
 
 // Mount routes
 app.use('/api/auth', authRoutes);
@@ -130,6 +131,7 @@ app.use('/api/chatbot', chatbotRoutes);
 app.use('/api/matches', matchRoutes);
 app.use('/api/conversations', conversationRoutes);
 app.use('/api/job-alerts', jobAlertRoutes);
+app.use('/api/invitations', invitationRoutes);
 
 // 404 Handler
 app.use((req, res) => {

@@ -35,7 +35,8 @@ import {
   KeyOutlined,
   LockOutlined,
   MenuOutlined,
-  BankOutlined
+  BankOutlined,
+  MailOutlined
 } from '@ant-design/icons';
 
 const { Text } = Typography;
@@ -146,6 +147,10 @@ export default function Navbar() {
               if (item.type === 'job' && isCandidate && item.ref_id) {
                 setNotifOpen(false);
                 navigate(`/jobs/${item.ref_id}`);
+              } else if (item.type === 'invitation') {
+                // Sinh viên: lời mời nhận được; doanh nghiệp: lời mời đã gửi (bị từ chối)
+                setNotifOpen(false);
+                navigate(isCandidate ? '/candidate/invitations' : '/company/candidates?tab=sent');
               }
             }}
             style={{
@@ -212,6 +217,12 @@ export default function Navbar() {
             icon: <CalendarOutlined />,
             label: 'Lịch phỏng vấn',
             onClick: () => navigate('/candidate/interviews')
+          },
+          {
+            key: 'cand_invitations',
+            icon: <MailOutlined />,
+            label: 'Lời mời & công ty quan tâm',
+            onClick: () => navigate('/candidate/invitations')
           },
           {
             key: 'cand_messages',
@@ -628,6 +639,9 @@ export default function Navbar() {
                 </Link>
                 <Link to="/candidate/interviews" onClick={() => setDrawerOpen(false)} className={`nav-link-item ${location.pathname === '/candidate/interviews' ? 'active' : ''}`}>
                   Lịch phỏng vấn
+                </Link>
+                <Link to="/candidate/invitations" onClick={() => setDrawerOpen(false)} className={`nav-link-item ${location.pathname === '/candidate/invitations' ? 'active' : ''}`}>
+                  Lời mời & công ty quan tâm
                 </Link>
                 <Link to="/candidate/messages" onClick={() => setDrawerOpen(false)} className={`nav-link-item ${location.pathname === '/candidate/messages' ? 'active' : ''}`}>
                   Tin nhắn{unreadMessages > 0 ? ` (${unreadMessages})` : ''}

@@ -60,6 +60,13 @@ exports.searchCandidates = async (req, res) => {
 
     const filters = ['u.role = \'candidate\'', 'u.status = \'active\''];
     const filterParams = [];
+    // Doanh nghiệp không thấy sinh viên đã tắt "Cho doanh nghiệp tìm thấy tôi" (admin vẫn thấy để quản lý)
+    const companyId = req.user.role === 'company' ? req.user.company_id : null;
+    if (companyId) filters.push('c.is_discoverable = 1');
+    if (companyId && (req.query.followers === '1' || req.query.followers === 'true')) {
+      filters.push('EXISTS (SELECT 1 FROM company_follows f WHERE f.candidate_id = c.id AND f.company_id = ?)');
+      filterParams.push(companyId);
+    }
     if (query) {
       filters.push('(c.full_name LIKE ? OR c.major LIKE ? OR c.university LIKE ? OR c.bio LIKE ?)');
       const pattern = `%${query}%`;
@@ -96,7 +103,11 @@ exports.searchCandidates = async (req, res) => {
       `SELECT c.id, c.full_name, c.university, c.major, c.graduation_year,
               c.gpa, c.bio, c.avatar_url,
               cv.id AS cv_id, cv.title AS cv_title,
-              ${matchScoreSql} AS match_score
+              ${matchScoreSql} AS match_score,
+              EXISTS (SELECT 1 FROM company_follows f WHERE f.candidate_id = c.id AND f.company_id = ?) AS is_follower,
+              (SELECT GROUP_CONCAT(i.job_id) FROM job_invitations i WHERE i.candidate_id = c.id AND i.company_id = ?) AS invited_job_ids,
+              (SELECT GROUP_CONCAT(a.job_id) FROM applications a JOIN jobs aj ON aj.id = a.job_id
+                 WHERE a.candidate_id = c.id AND aj.company_id = ?) AS applied_job_ids
        FROM candidates c
        JOIN users u ON u.id = c.user_id
        LEFT JOIN cvs cv ON cv.id = (
@@ -108,13 +119,20 @@ exports.searchCandidates = async (req, res) => {
        WHERE ${whereSql}
        ORDER BY match_score DESC, c.full_name ASC
        LIMIT ? OFFSET ?`,
-      [...matchParams, ...filterParams, limit, offset]
+      [...matchParams, companyId || 0, companyId || 0, companyId || 0, ...filterParams, limit, offset]
     );
 
     const total = Number(countRows[0]?.total || 0);
+    // "1,4" -> [1, 4] để giao diện biết tin nào đã mời / sinh viên đã nộp
+    const toIds = (value) => (value ? String(value).split(',').map(Number) : []);
     res.json({
       success: true,
-      data: rows,
+      data: rows.map((row) => ({
+        ...row,
+        is_follower: Boolean(row.is_follower),
+        invited_job_ids: toIds(row.invited_job_ids),
+        applied_job_ids: toIds(row.applied_job_ids)
+      })),
       meta: { page, limit, total, total_pages: Math.ceil(total / limit) }
     });
   } catch (error) {

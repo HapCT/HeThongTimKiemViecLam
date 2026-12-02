@@ -68,6 +68,12 @@ exports.applyJob = async (req, res) => {
       refId: result.insertId
     });
 
+    // Có lời mời vào tin này (kể cả đã từ chối trước đó) thì coi như đã nhận
+    await pool.query(
+      "UPDATE job_invitations SET status = 'accepted', responded_at = NOW() WHERE job_id = ? AND candidate_id = ? AND status <> 'accepted'",
+      [job_id, candidateId]
+    );
+
     // AI chấm độ phù hợp chạy nền, không làm chậm việc nộp đơn
     scoreInBackground(cv_id, job_id);
 

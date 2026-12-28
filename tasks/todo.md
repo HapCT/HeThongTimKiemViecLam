@@ -999,3 +999,76 @@ Mục tiêu: sinh viên nhìn thẻ tin là biết thực tập bao lâu, mấy 
 - `skills` là JSON nên so chữ phân biệt hoa thường; phải đổi collation khi tìm.
 - CSDL dev chưa chạy migration: người dùng tự chạy `npm run migrate`.
 - Chưa thử Gemini thật với tin có kỹ năng (test dùng nội dung gửi đi, không gọi AI).
+
+# Theo dõi thực tập sau khi trúng tuyển (28/12/2026) — đợt 1 xong, đợt 2 chưa làm
+
+Mục tiêu: hệ thống không dừng ở "Trúng tuyển". Sinh viên, doanh nghiệp và Khoa cùng theo dõi một kỳ thực tập từ lúc nhận việc đến lúc có điểm.
+
+Luồng: trúng tuyển → sinh viên xác nhận → ghi nhật ký tuần → nộp báo cáo → doanh nghiệp đánh giá → Khoa chấm và kết thúc.
+
+Chia hai đợt, mỗi đợt dùng được riêng và commit riêng:
+- **Đợt 1:** đủ cả luồng trên, Khoa (tài khoản admin) theo dõi và chấm. Chưa thêm vai trò mới.
+- **Đợt 2:** thêm vai trò giảng viên hướng dẫn, Khoa phân sinh viên cho giảng viên.
+
+## Quyết định
+- Kỳ thực tập là bảng riêng gắn 1–1 với đơn ứng tuyển. Không thêm trạng thái vào `applications`, vì tuyển dụng kết thúc ở "Trúng tuyển" và thống kê phễu đang dựa vào các trạng thái đó.
+- Đơn vào tin `internship` chuyển sang `accepted` thì tự tạo kỳ thực tập ở trạng thái chờ xác nhận. Tin toàn thời gian, bán thời gian không tạo.
+- Sinh viên chỉ có một kỳ đang diễn ra. Trúng nhiều nơi thì xác nhận một, nơi khác tự bấm từ chối.
+- Khi xác nhận, sinh viên chọn ngày bắt đầu (điền sẵn theo tin). Ngày kết thúc tính từ `duration_months`; tin không ghi thì sinh viên nhập số tháng.
+- Hiện riêng điểm doanh nghiệp và điểm Khoa (0–10, lẻ 0,5), không tự tính điểm tổng vì chưa biết tỉ lệ của trường.
+- Doanh nghiệp đọc được nhật ký và báo cáo của sinh viên thực tập ở mình. Trang sinh viên ghi rõ điều này.
+- Không có tác vụ chạy nền: "thiếu nhật ký 2 tuần" được tính khi mở trang.
+
+Trạng thái: `pending` → `active` → `completed`; `pending` → `declined` (sinh viên từ chối); `active` → `stopped` (Khoa dừng, bắt buộc có lý do).
+
+## Đợt 1: CSDL (`migrations/007_internships.sql`, `job_system.sql`)
+- [x] `internships`: `application_id` UNIQUE, `status`, `start_date`, `end_date`, `stop_reason`; báo cáo (`report_url`, `report_name`, `report_submitted_at`); doanh nghiệp (`company_score`, `company_comment`, `company_evaluated_at`); Khoa (`faculty_score`, `faculty_comment`, `graded_at`, `graded_by`).
+- [x] `internship_logs`: `internship_id`, `week_no`, `content`, `company_feedback`, `faculty_feedback`; UNIQUE (`internship_id`, `week_no`).
+- [x] `notifications.type` thêm `internship`.
+- [x] Đơn thực tập đã trúng tuyển từ trước: tạo kỳ thực tập chờ xác nhận. Chạy lại không tạo trùng, không gửi thông báo.
+
+## Đợt 1: Backend (`/api/internships`)
+- [x] Tạo kỳ thực tập cùng giao dịch với việc chuyển đơn sang `accepted`.
+- [x] `GET /` theo vai trò: sinh viên thấy của mình, doanh nghiệp thấy của công ty mình, Khoa thấy tất cả (lọc trạng thái, từ khoá; phân trang ở máy chủ).
+- [x] `GET /:id` kèm nhật ký. Người không liên quan: 404.
+- [x] `POST /:id/confirm`, `POST /:id/decline` (sinh viên).
+- [x] `PUT /:id/logs/:week` (sinh viên): chỉ tuần đã bắt đầu và nằm trong kỳ; tuần đã có nhận xét thì khoá.
+- [x] `PATCH /:id/logs/:week/feedback` (doanh nghiệp, Khoa).
+- [x] `POST /:id/report` (sinh viên): PDF hoặc DOCX, tối đa 10 MB, nộp lại được cho tới khi Khoa chấm; tệp cũ bị xoá.
+- [x] `GET /:id/report`: chỉ sinh viên đó, công ty đó và Khoa. Tệp ở `uploads/reports/`, không công khai.
+- [x] `PUT /:id/company-evaluation` (doanh nghiệp): sửa được cho tới khi Khoa chấm.
+- [x] `POST /:id/grade` (Khoa): cần có báo cáo và đánh giá của doanh nghiệp, chấm xong thì `completed`. `POST /:id/stop` (Khoa).
+- [x] Sinh viên chỉ thấy điểm khi kỳ thực tập đã `completed`.
+- [x] Thông báo cho bên liên quan ở mỗi bước; bấm chuông mở đúng kỳ thực tập.
+
+## Đợt 1: Web (theo `web/DESIGN.md`)
+- [x] Sinh viên `/candidate/internship`: lời mời chờ xác nhận; khi đang thực tập có tiến độ tuần, việc cần làm tiếp, nhật ký từng tuần, nộp báo cáo; xong thì có hai điểm và nhận xét.
+- [x] Doanh nghiệp `/company/internships`: danh sách thực tập sinh, xem nhật ký, nhận xét, đánh giá cuối kỳ.
+- [x] Khoa `/admin/internships`: danh sách có cột tiến độ, số tuần thiếu nhật ký, báo cáo, đánh giá; trang chi tiết để chấm hoặc dừng; xuất Excel.
+- [x] Thêm vào menu, trang "Đã ứng tuyển" (đơn trúng tuyển có nút xác nhận thực tập) và số liệu tổng quan của Khoa.
+- [x] `seed.js`: một kỳ đang diễn ra có vài tuần nhật ký, một kỳ đã xong có điểm, một kỳ chờ xác nhận.
+
+## Đợt 2: Giảng viên hướng dẫn
+- [ ] `users.role` thêm `lecturer`; bảng `lecturers` (họ tên, bộ môn, điện thoại); `internships.lecturer_id` cho phép trống.
+- [ ] Khoa tạo tài khoản giảng viên ở trang Người dùng. Trang đăng ký công khai không cho chọn vai trò này.
+- [ ] Khoa phân giảng viên, chọn nhiều sinh viên một lần; hiện số sinh viên mỗi giảng viên đang nhận.
+- [ ] Giảng viên `/lecturer/internships`: chỉ thấy sinh viên được phân, nhận xét nhật ký, chấm báo cáo. Khoa vẫn làm thay được.
+- [ ] Rà mọi chỗ đang ngầm hiểu chỉ có ba vai trò: Navbar, đăng nhập, `ProtectedRoute`, lọc người dùng, app mobile.
+
+## Kiểm chứng (mỗi đợt)
+- [x] Test: cả luồng thành công; sai vai trò, sai chủ; hai kỳ cùng lúc; tuần tương lai; chấm khi thiếu báo cáo; tệp sai loại, quá cỡ; người ngoài tải báo cáo; điểm bị lộ trước khi kết thúc; bỏ thử một chỗ kiểm quyền thì test phải hỏng.
+- [x] Migration chạy hai lần trên CSDL tạm có đơn trúng tuyển cũ, dữ liệu cũ không đổi.
+- [x] Browser: ba vai trò đi hết luồng, khổ máy tính và 375px. Toàn bộ test cũ vẫn đạt.
+- [x] Cập nhật `README.md` và `bao-cao-bo-sung.md`: use case, bảng dữ liệu, sơ đồ tuần tự, ca kiểm thử. Mục 1.3.2 của báo cáo đang ghi phạm vi chỉ gồm "tìm kiếm, ứng tuyển và tuyển dụng", phải thêm theo dõi thực tập.
+
+## Không làm
+- Quản lý theo đợt hoặc học kỳ, tỉ lệ điểm và điểm tổng, chữ ký số hay giấy giới thiệu in sẵn, chấm công, thực tập ở công ty ngoài hệ thống, app mobile.
+
+## Review đợt 1 (28/12/2026)
+- 169/169 test đạt (thêm 11). Bỏ thử khoá theo sinh viên, điều kiện công ty, điều kiện ẩn điểm: test tương ứng đều hỏng.
+- Migration 007 chạy hai lần trên CSDL tạm: cấu trúc khớp `job_system.sql`, dữ liệu cũ không đổi, đơn thực tập đã trúng tuyển có đủ kỳ chờ xác nhận.
+- Trình duyệt: ba vai trò đi hết luồng, trang tự cập nhật khi có nhận xét hoặc điểm, nháp đang viết không mất.
+- Khác kế hoạch: nhận xét của doanh nghiệp và của Khoa lưu hai cột riêng, nếu chung một cột thì bên sau ghi đè bên trước.
+- Thêm biến `RATE_LIMIT` (mặc định 500 như cũ) vì bộ test đã vượt 500 lượt gọi trong 15 phút.
+- Seed: thêm tin 16 (đã đóng) và lùi ngày tạo tài khoản 1, 2, 10 để có một kỳ đã hoàn thành.
+- Lỗi có sẵn, chưa sửa: khổ 375px, thanh trên cùng của tài khoản doanh nghiệp rộng hơn màn hình khoảng 20px do nút "Đăng tin"; khổ 1280px, menu trên của sinh viên và doanh nghiệp bị cắt mục cuối (sinh viên vào Thực tập qua menu tài khoản, chuông hoặc trang Đã ứng tuyển).

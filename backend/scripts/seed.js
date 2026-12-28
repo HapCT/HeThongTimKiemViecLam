@@ -8,6 +8,7 @@ const { pool } = require('../config/db');
 // Seed chép sang uploads/images (thư mục này không đưa lên git) rồi gán vào CSDL.
 const SEED_ASSETS = path.join(__dirname, '..', 'seed-assets', 'companies');
 const IMAGE_DIR = path.join(__dirname, '..', 'uploads', 'images');
+const REPORT_DIR = path.join(__dirname, '..', 'uploads', 'reports');
 const PHOTO_CAPTIONS = { office: 'Không gian làm việc', training: 'Buổi đào tạo thực tập sinh', event: 'Ngày hội việc làm' };
 // Công ty là đối tác của khoa (Rikkeisoft cố ý chưa là đối tác để demo hai trạng thái)
 const PARTNERS = {
@@ -23,6 +24,27 @@ function copySeedImage(companyId, name) {
   return `/uploads/images/${target}`;
 }
 
+// PDF một trang để demo tải báo cáo thực tập (phông có sẵn của PDF nên chỉ viết không dấu)
+function buildPdf(line) {
+  const stream = `BT /F1 18 Tf 72 760 Td (${line}) Tj ET`;
+  const objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+    `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`,
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'
+  ];
+  let pdf = '%PDF-1.4\n';
+  const offsets = objects.map((body, i) => {
+    const at = pdf.length;
+    pdf += `${i + 1} 0 obj\n${body}\nendobj\n`;
+    return at;
+  });
+  const xref = pdf.length;
+  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets.map((o) => `${String(o).padStart(10, '0')} 00000 n \n`).join('')}`;
+  return `${pdf}trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+}
+
 // Mọi mốc thời gian tính theo ngày chạy seed, để dữ liệu demo không bị hết hạn theo thời gian
 const DAY_MS = 24 * 60 * 60 * 1000;
 const pad = (n) => String(n).padStart(2, '0');
@@ -34,7 +56,7 @@ const dateTimeFromNow = (days, time = '09:00:00') => `${dateFromNow(days)} ${tim
 const viDateFromNow = (days) => dateFromNow(days).split('-').reverse().join('/');
 
 // Hạn nộp (số ngày kể từ hôm nay). Tin 8 và 10 cố ý đã hết hạn để demo lọc tin hết hạn.
-const DEADLINE_DAYS = { 1: 30, 2: 21, 3: 2, 4: 40, 5: 25, 6: 6, 7: 35, 8: -3, 9: 45, 10: -2, 11: 12, 12: 28, 13: 30, 14: 40, 15: 35 };
+const DEADLINE_DAYS = { 1: 30, 2: 21, 3: 2, 4: 40, 5: 25, 6: 6, 7: 35, 8: -3, 9: 45, 10: -2, 11: 12, 12: 28, 13: 30, 14: 40, 15: 35, 16: -85 };
 // Thông tin thực tập: [số tháng, số buổi/tuần, hỗ trợ báo cáo, bắt đầu sau hạn nộp bao nhiêu ngày (null: linh hoạt), kỹ năng]
 const INTERNSHIP_INFO = {
   1: [3, 8, 1, 14, ['Node.js', 'React', 'TypeScript', 'MySQL', 'Git']],
@@ -51,15 +73,17 @@ const INTERNSHIP_INFO = {
   12: [3, 8, 1, null, ['C/C++', 'IoT']],
   13: [2, 8, 1, 14, ['Java', 'Python', 'Kiểm thử phần mềm']],
   14: [3, 6, 0, null, ['Photoshop', 'Clip Studio Paint']],
-  15: [6, 10, 0, 21, ['Golang', 'C/C++']]
+  15: [6, 10, 0, 21, ['Golang', 'C/C++']],
+  16: [2, 8, 1, 7, ['Selenium', 'Kiểm thử phần mềm', 'SQL']]
 };
 // Tin được đăng cách đây bao nhiêu ngày (rải trong 8 tuần cho biểu đồ)
-const POSTED_DAYS_AGO = { 1: 52, 2: 48, 3: 44, 4: 41, 5: 37, 6: 33, 7: 30, 8: 45, 9: 26, 10: 40, 11: 22, 12: 15, 13: 3, 14: 2, 15: 1 };
+const POSTED_DAYS_AGO = { 1: 52, 2: 48, 3: 44, 4: 41, 5: 37, 6: 33, 7: 30, 8: 45, 9: 26, 10: 40, 11: 22, 12: 15, 13: 3, 14: 2, 15: 1, 16: 115 };
 // Ngày tạo tài khoản, rải trong 12 tuần cho biểu đồ "tài khoản mới".
-// Doanh nghiệp tạo trước tin sớm nhất của mình (≤ 52 ngày), sinh viên tạo trước đơn sớm nhất (≤ 56 ngày).
-const USER_CREATED_DAYS_AGO = { 1: 90, 2: 83, 3: 76, 4: 69, 5: 62, 6: 57, 7: 80, 8: 73, 9: 66, 10: 59, 11: 57 };
+// Doanh nghiệp tạo trước tin sớm nhất của mình, sinh viên tạo trước đơn sớm nhất.
+// FPT (2) và Lê Quang Minh (10) có kỳ thực tập đã xong nên tài khoản tạo sớm hơn, nằm ngoài biểu đồ 12 tuần.
+const USER_CREATED_DAYS_AGO = { 1: 130, 2: 125, 3: 76, 4: 69, 5: 62, 6: 57, 7: 80, 8: 73, 9: 66, 10: 110, 11: 57 };
 // Ngày nộp của 7 đơn mẫu (số ngày trước hôm nay)
-const APPLIED_DAYS_AGO = { 1: 18, 2: 20, 3: 4, 4: 10, 5: 12, 6: 30, 7: 21 };
+const APPLIED_DAYS_AGO = { 1: 18, 2: 20, 3: 4, 4: 10, 5: 12, 6: 30, 7: 21, 8: 100 };
 
 // Sinh số giả ngẫu nhiên cố định để mỗi lần seed ra cùng một bộ dữ liệu
 // (mulberry32)
@@ -113,6 +137,8 @@ async function seed() {
     await conn.query('TRUNCATE TABLE job_alerts');
     await conn.query('TRUNCATE TABLE company_reviews');
     await conn.query('TRUNCATE TABLE interviews');
+    await conn.query('TRUNCATE TABLE internship_logs');
+    await conn.query('TRUNCATE TABLE internships');
     await conn.query('TRUNCATE TABLE applications');
     await conn.query('TRUNCATE TABLE notifications');
     await conn.query('TRUNCATE TABLE cvs');
@@ -701,6 +727,25 @@ async function seed() {
         deadline: null, // gán theo DEADLINE_DAYS
         status: 'pending',
         view_count: 15
+      },
+      // Tin của kỳ trước, đã đóng: có một sinh viên thực tập xong để demo kết quả
+      {
+        id: 16,
+        company_id: 1, // FPT
+        category_id: 1, // CNTT
+        title: 'Thực tập sinh Kiểm thử Web (kỳ trước)',
+        description: 'Kiểm thử chức năng các cổng thông tin nội bộ, viết kịch bản kiểm thử và báo cáo lỗi cùng đội phát triển.',
+        requirements: '• Hiểu quy trình phát triển phần mềm.\n• Cẩn thận, biết SQL cơ bản.',
+        benefits: '• Trợ cấp: 4.000.000 - 6.000.000 VNĐ / tháng.\n• Hỗ trợ số liệu và xác nhận báo cáo thực tập.',
+        job_type: 'internship',
+        location: 'Hà Nội',
+        salary_min: 4000000,
+        salary_max: 6000000,
+        salary_negotiable: 0,
+        quantity: 2,
+        deadline: null, // gán theo DEADLINE_DAYS
+        status: 'closed',
+        view_count: 64
       }
     ];
 
@@ -713,7 +758,7 @@ async function seed() {
           months, sessions, report, startAfter === null ? null : dateFromNow(DEADLINE_DAYS[j.id] + startAfter), JSON.stringify(skills)]
       );
     }
-    console.log(`✓ Đã thêm ${jobs.length} tin tuyển dụng (12 approved, trong đó 2 tin đã hết hạn; 2 pending, 1 bị từ chối để demo duyệt)`);
+    console.log(`✓ Đã thêm ${jobs.length} tin tuyển dụng (12 approved, trong đó 2 tin đã hết hạn; 2 pending, 1 bị từ chối để demo duyệt, 1 đã đóng)`);
 
     // 7. Applications (Đơn ứng tuyển với các trạng thái khác nhau)
     const applications = [
@@ -779,6 +824,15 @@ async function seed() {
         cover_letter: 'Kính gửi VNG, em rất ấn tượng với hệ sinh thái ứng dụng của công ty và muốn thử sức ở vị trí lập trình di động.',
         status: 'rejected',
         note: 'Cảm ơn bạn đã quan tâm. Hiện tại yêu cầu kỹ thuật ưu tiên ứng viên có kinh nghiệm React Native chuyên sâu hơn.'
+      },
+      {
+        id: 8,
+        job_id: 16, // FPT Kiểm thử Web (kỳ trước)
+        candidate_id: 4, // Lê Quang Minh
+        cv_id: 5,
+        cover_letter: 'Kính gửi FPT Software, em là Lê Quang Minh. Em muốn thực tập ở vị trí kiểm thử web để hiểu quy trình đảm bảo chất lượng trong dự án thật.',
+        status: 'accepted',
+        note: 'Tiếp nhận thực tập kỳ trước.'
       }
     ];
 
@@ -821,6 +875,45 @@ async function seed() {
       app.id = result.insertId;
     }
     console.log(`✓ Đã thêm ${extraApplications.length} đơn bổ sung rải trong 8 tuần (cho biểu đồ)`);
+
+    // 7c. Kỳ thực tập: mọi đơn trúng tuyển vào tin thực tập đều có một kỳ, mặc định chờ sinh viên xác nhận
+    await conn.query(
+      `INSERT INTO internships (application_id)
+       SELECT a.id FROM applications a JOIN jobs j ON j.id = a.job_id
+       WHERE a.status = 'accepted' AND j.job_type = 'internship' ORDER BY a.id`
+    );
+    // Phạm Huy Anh đang thực tập 3 tháng ở Rikkeisoft, đang ở tuần 3 (đã viết 2 tuần)
+    await conn.query(
+      "UPDATE internships SET status = 'active', start_date = ?, end_date = DATE_SUB(DATE_ADD(?, INTERVAL 3 MONTH), INTERVAL 1 DAY) WHERE application_id = 2",
+      [dateFromNow(-16), dateFromNow(-16)]
+    );
+    // Lê Quang Minh đã thực tập xong 2 tháng ở FPT, có báo cáo và hai điểm
+    fs.mkdirSync(REPORT_DIR, { recursive: true });
+    fs.writeFileSync(path.join(REPORT_DIR, 'seed_report_1.pdf'), buildPdf('Bao cao thuc tap - Le Quang Minh (du lieu mau)'));
+    await conn.query(
+      `UPDATE internships SET status = 'completed', start_date = ?, end_date = DATE_SUB(DATE_ADD(?, INTERVAL 2 MONTH), INTERVAL 1 DAY),
+         report_url = 'seed_report_1.pdf', report_name = 'Báo cáo thực tập - Lê Quang Minh.pdf', report_submitted_at = ?,
+         company_score = 8.5, company_comment = 'Cẩn thận, viết kịch bản kiểm thử rõ ràng. Cần chủ động hỏi hơn khi gặp vướng mắc.', company_evaluated_at = ?,
+         faculty_score = 8, faculty_comment = 'Báo cáo đủ nội dung, nên phân tích sâu hơn phần kiểm thử tự động.', graded_at = ?, graded_by = 1
+       WHERE application_id = 8`,
+      [dateFromNow(-78), dateFromNow(-78), dateTimeFromNow(-15), dateTimeFromNow(-14), dateTimeFromNow(-10)]
+    );
+    const internshipLogs = [
+      [2, 1, 'Làm quen quy trình của nhóm, cài môi trường và đọc tài liệu thư viện giao diện dùng chung. Sửa 2 lỗi hiển thị nhỏ trên trang danh sách.', 'Nắm quy trình nhanh. Tuần tới tập trung viết kiểm thử cho component.', null],
+      [2, 2, 'Viết component bảng có sắp xếp và phân trang, thêm kiểm thử đơn vị. Còn vướng phần tối ưu số lần vẽ lại khi dữ liệu lớn.', null, null],
+      ...['Tìm hiểu dự án và quy trình báo lỗi trên Jira.', 'Viết 25 ca kiểm thử cho chức năng đăng nhập và phân quyền.', 'Kiểm thử hồi quy phiên bản mới, báo 9 lỗi.',
+        'Học Selenium, tự động hoá luồng đăng nhập.', 'Tự động hoá luồng tạo đơn và duyệt đơn.', 'Kiểm thử hiệu năng trang báo cáo, tổng hợp số liệu.',
+        'Viết tài liệu hướng dẫn chạy bộ kiểm thử.', 'Kiểm thử nghiệm thu cùng khách hàng nội bộ.', 'Bàn giao công việc và hoàn thiện báo cáo thực tập.'
+      ].map((content, i) => [8, i + 1, content, i === 3 ? 'Kịch bản Selenium chạy ổn định, tốt.' : null, i === 5 ? 'Nên đưa số liệu tuần này vào báo cáo.' : null])
+    ];
+    for (const [applicationId, week, content, companyFeedback, facultyFeedback] of internshipLogs) {
+      await conn.query(
+        `INSERT INTO internship_logs (internship_id, week_no, content, company_feedback, faculty_feedback)
+         SELECT id, ?, ?, ?, ? FROM internships WHERE application_id = ?`,
+        [week, content, companyFeedback, facultyFeedback, applicationId]
+      );
+    }
+    console.log('✓ Đã tạo kỳ thực tập mẫu: 1 đang diễn ra, 1 đã xong, còn lại chờ xác nhận');
 
     // 8. Interviews (Lịch phỏng vấn liên kết với Application)
     const interviews = [

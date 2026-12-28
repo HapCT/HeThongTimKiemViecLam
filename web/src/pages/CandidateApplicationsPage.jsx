@@ -175,6 +175,11 @@ export default function CandidateApplicationsPage() {
                     {record.interview_status === 'declined' && (
                       <StatusTag kind="interview" status="declined">Bạn đã từ chối phỏng vấn</StatusTag>
                     )}
+                    {record.internship_id && (
+                      <Button type={record.internship_status === 'pending' ? 'primary' : 'default'} onClick={() => navigate('/candidate/internship')}>
+                        {record.internship_status === 'pending' ? 'Trả lời nhận thực tập' : 'Xem kỳ thực tập'}
+                      </Button>
+                    )}
                     <Button
                       icon={<MessageOutlined />}
                       onClick={() => openConversation(record.id, 'candidate', navigate).catch((err) => message.error(err.message))}

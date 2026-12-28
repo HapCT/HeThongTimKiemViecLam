@@ -43,3 +43,20 @@ export async function openProtectedCvInNewTab(cvFileUrl) {
     throw error;
   }
 }
+
+/** Tải báo cáo thực tập về máy (tệp có kiểm tra quyền nên phải gửi kèm token) */
+export async function downloadInternshipReport(internship) {
+  const res = await fetch(`/api/internships/${internship.id}/report`, {
+    headers: { Authorization: `Bearer ${localStorage.getItem('token')}` }
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => null);
+    throw new Error(data?.message || 'Không tải được báo cáo');
+  }
+  const url = URL.createObjectURL(await res.blob());
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = internship.report_name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}

@@ -14,6 +14,7 @@ Lưu ý trước khi sửa:
 
 - [ ] 1.2.2 Mục tiêu cụ thể: thêm nhắn tin giữa sinh viên và doanh nghiệp, AI đánh giá độ phù hợp CV, thống kê theo thời gian, cảnh báo việc mới.
 - [ ] 1.3.2 Phạm vi: app mobile chỉ có các chức năng cũ (tìm việc, lưu tin, nộp đơn, lịch phỏng vấn, chatbot). Bốn tính năng mới chỉ có trên web.
+- [ ] 1.3.2 Phạm vi: câu đang ghi hệ thống "phục vụ tìm kiếm, ứng tuyển và tuyển dụng" không còn đủ. Thêm: theo dõi thực tập sau trúng tuyển (nhật ký tuần, báo cáo, đánh giá của doanh nghiệp, chấm điểm của Khoa). Không gồm: quản lý theo đợt hay học kỳ, tính điểm tổng, chấm công, thực tập ở công ty ngoài hệ thống.
 
 ## Chương 2
 
@@ -37,6 +38,9 @@ Lưu ý trước khi sửa:
 | Đặt ảnh trong CV | Tải ảnh ngay trong hộp tạo/sửa CV; ô "Hiện ảnh trong CV" bật/tắt cho từng CV; ảnh có ở bản xem trước, PDF và khi doanh nghiệp mở CV |
 | Sửa CV tải lên | Đổi tên, thay tệp PDF/Word, đặt mặc định. CV đã dùng ứng tuyển thì giữ bản cũ cho đơn đã nộp, tệp mới thành CV mới cùng tên |
 | Nhờ chatbot đánh giá hồ sơ | Bấm "Đánh giá hồ sơ của tôi" hoặc hỏi "hồ sơ mình hợp công ty nào"; AI đọc CV mặc định (cả PDF/DOCX), nêu điểm mạnh, điểm nên bổ sung, đề xuất tối đa 3 tin đang mở kèm lý do; nút "Sửa CV này" mở thẳng hộp sửa CV vừa đọc |
+| Nhận hoặc từ chối nơi thực tập | Trúng tuyển tin thực tập thì có lời mời chờ trả lời; chọn ngày bắt đầu; mỗi lúc chỉ có một kỳ đang diễn ra |
+| Viết nhật ký thực tập | Mỗi tuần một bài, viết bù được tuần đã qua; tuần đã có nhận xét thì khoá |
+| Nộp báo cáo thực tập | Tệp PDF/DOCX tối đa 10 MB, nộp lại được cho tới khi Khoa chấm; xem hai điểm sau khi kỳ kết thúc |
 
 ### Bảng 3.2 (Doanh nghiệp): thêm use case
 | Use case | Mô tả |
@@ -48,6 +52,7 @@ Lưu ý trước khi sửa:
 | Cập nhật hồ sơ doanh nghiệp | Trang "Hồ sơ doanh nghiệp": tải logo, sửa tên, mã số thuế, lĩnh vực, quy mô, địa chỉ, website, điện thoại, mô tả |
 | Quản lý ảnh công ty | Đổi ảnh bìa; album tối đa 8 ảnh có chú thích, thêm và xoá; ảnh hiện ở trang công ty, bấm để phóng to |
 | Xem thống kê tuyển dụng | Hồ sơ theo tuần, phễu tuyển dụng, tỉ lệ nộp từng tin, điểm AI trung bình (4/8/12 tuần) |
+| Theo dõi và đánh giá thực tập sinh | Đọc nhật ký, báo cáo của sinh viên thực tập ở công ty mình; nhận xét từng tuần; cho điểm và nhận xét cuối kỳ |
 
 Sửa mô tả use case "Cập nhật trạng thái hồ sơ": chỉ chuyển được theo thứ tự nộp → xem → phỏng vấn → trúng tuyển / từ chối. Hồ sơ đã có kết quả thì không đổi được nữa và không hẹn phỏng vấn được.
 
@@ -56,6 +61,8 @@ Sửa mô tả use case "Cập nhật trạng thái hồ sơ": chỉ chuyển đ
 |---|---|
 | Xem thống kê theo thời gian | Tài khoản mới theo tuần, tin mới theo tuần, ngành nhiều tin, tỉ lệ duyệt tin |
 | Đánh dấu đối tác của khoa | Ở trang Người dùng, bật/tắt "Đối tác của khoa" cho doanh nghiệp, nhập năm ký và ghi chú; chỉ công ty được bật mới hiện nhãn và đoạn hợp tác |
+| Theo dõi thực tập | Danh sách mọi kỳ thực tập với tiến độ, số tuần thiếu nhật ký, báo cáo, điểm; lọc, tìm, xuất Excel |
+| Chấm điểm hoặc dừng kỳ thực tập | Chấm được khi đủ báo cáo và đánh giá của doanh nghiệp, chấm xong thì kỳ kết thúc; dừng kỳ phải ghi lý do |
 
 Sửa mô tả "Duyệt tin": khi duyệt, hệ thống tự báo cho sinh viên có cảnh báo khớp.
 
@@ -63,7 +70,7 @@ Sửa mô tả "Duyệt tin": khi duyệt, hệ thống tự báo cho sinh viên
 - Biểu đồ use case tổng quát: thêm các use case ở trên.
 - Biểu đồ lớp: thêm 5 lớp ở Bảng 3.4 bên dưới và quan hệ của chúng.
 
-### Bảng 3.4: 11 → 19 lớp (đổi tên bảng thành "Bảng chi tiết 19 lớp thực thể")
+### Bảng 3.4: 11 → 21 lớp (đổi tên bảng thành "Bảng chi tiết 21 lớp thực thể")
 | Lớp | Vai trò | Thuộc tính chính |
 |---|---|---|
 | CvJobMatch | Kết quả AI chấm độ phù hợp một CV với một tin (bộ nhớ đệm) | cv_id, job_id, score, summary, matched_skills, missing_skills, suggestions, input_hash, model |
@@ -75,6 +82,8 @@ Sửa mô tả "Duyệt tin": khi duyệt, hệ thống tự báo cho sinh viên
 | JobInvitation | Lời mời ứng tuyển doanh nghiệp gửi sinh viên | job_id, company_id, candidate_id, message, status (pending/accepted/declined), responded_at; (job_id, candidate_id) duy nhất |
 
 | CompanyPhoto | Một ảnh trong album của doanh nghiệp | company_id, url, caption |
+| Internship | Kỳ thực tập của một đơn trúng tuyển | application_id (duy nhất), status (pending/active/completed/declined/stopped), start_date, end_date, stop_reason, report_url, report_name, company_score, company_comment, faculty_score, faculty_comment, graded_by |
+| InternshipLog | Nhật ký một tuần thực tập | internship_id + week_no (duy nhất), content, company_feedback, faculty_feedback |
 
 Thêm thuộc tính `is_discoverable` vào lớp Candidate (cho doanh nghiệp tìm thấy hay không).
 Thêm thuộc tính `cover_url`, `is_partner`, `partner_since`, `partner_note` vào lớp Company.
@@ -119,12 +128,21 @@ Mỗi tính năng nên có một sơ đồ tuần tự (sequence diagram) ngắn
 - Từ khoá tìm cả trong kỹ năng, nên bấm một nhãn là ra các tin cùng kỹ năng; cảnh báo việc mới và chatbot dùng chung quy tắc này.
 - Cột mới đều cho phép trống: tin cũ vẫn hiện bình thường, app mobile cũ vẫn chạy.
 
+**Theo dõi thực tập**
+- Luồng: doanh nghiệp chuyển hồ sơ sang trúng tuyển → hệ thống mở kỳ thực tập chờ xác nhận (cùng một giao dịch) → sinh viên nhận → nhật ký tuần → báo cáo → doanh nghiệp đánh giá → Khoa chấm, kỳ kết thúc. Nên vẽ một sơ đồ tuần tự và một sơ đồ trạng thái cho luồng này.
+- Trạng thái: chờ xác nhận → đang thực tập → hoàn thành; chờ xác nhận → đã từ chối; đang thực tập → đã dừng.
+- Kỳ thực tập là bảng riêng, không thêm trạng thái vào đơn ứng tuyển, nên thống kê tuyển dụng giữ nguyên.
+- Mọi thay đổi khoá theo sinh viên: bấm nhận hai nơi cùng lúc thì chỉ một nơi thành công.
+- Người không liên quan gọi API nhận 404. Tệp báo cáo không có đường dẫn công khai, chỉ tải được qua API có kiểm quyền.
+- Sinh viên không thấy điểm của doanh nghiệp cho tới khi Khoa kết thúc kỳ.
+- Hiện riêng hai điểm, không tự tính điểm tổng vì tỉ lệ do nhà trường quy định.
+
 ## Chương 4
 
 ### 4.1 Môi trường
 - [ ] Thêm thư viện mới: Socket.IO 4.8.3 (backend và web), Recharts 3.10.1, mammoth 1.13.0, @google/genai 2.31.
-- [ ] Cấu trúc thư mục: thêm `backend/migrations/` (6 file nâng cấp CSDL, chạy `npm run migrate`), `backend/seed-assets/` (ảnh mẫu công ty), `web/src/components/ui/`, `web/src/components/charts/`, `web/src/layouts/`, `web/DESIGN.md`.
-- [ ] Số bảng CSDL: 19.
+- [ ] Cấu trúc thư mục: thêm `backend/migrations/` (7 file nâng cấp CSDL, chạy `npm run migrate`), `backend/seed-assets/` (ảnh mẫu công ty), `web/src/components/ui/`, `web/src/components/charts/`, `web/src/layouts/`, `web/DESIGN.md`.
+- [ ] Số bảng CSDL: 21.
 
 ### 4.2 Ảnh giao diện: chụp lại toàn bộ (giao diện đã đổi)
 Ảnh cũ (Hình 4.1–4.16) không còn đúng. Chụp lại cùng các trang đó, rồi thêm:
@@ -135,12 +153,13 @@ Mỗi tính năng nên có một sơ đồ tuần tự (sequence diagram) ngắn
 - [ ] Thống kê tuyển dụng của doanh nghiệp (cột theo tuần + phễu).
 - [ ] Tổng quan admin có biểu đồ.
 - [ ] Trang việc làm có nút "Báo tôi khi có tin mới" và khối "Cảnh báo việc mới".
+- [ ] Trang Thực tập của sinh viên (đăng nhập phamhuyanh44@gmail.com, đang ở tuần 3), danh sách theo dõi của Khoa, và kỳ đã có điểm (lequangminh@utehy.edu.vn).
 - [ ] Ảnh điện thoại (375px) của trang chủ hoặc trang tin nhắn, để cho thấy giao diện co giãn.
 
 Gợi ý: chạy `npm run seed -- --yes` ngay trước khi chụp để ngày tháng và hạn nộp đúng.
 
 ### 4.3 Kiểm thử
-- [ ] Đoạn kiểm thử tự động: 40 ca → **158 ca** trong 14 file. Lệnh `npm test` tự tạo CSDL test riêng, seed, bật server, chạy, rồi tắt; CSDL dev không đổi. Gemini được thay bằng bản giả nên test không tốn lượt.
+- [ ] Đoạn kiểm thử tự động: 40 ca → **169 ca** trong 15 file. Lệnh `npm test` tự tạo CSDL test riêng, seed, bật server, chạy, rồi tắt; CSDL dev không đổi. Gemini được thay bằng bản giả nên test không tốn lượt.
 - [ ] Ghi thêm cách kiểm tra test có tác dụng: với mỗi tính năng, cố ý bỏ một chỗ kiểm quyền hoặc một chỗ chặn trùng thì test tương ứng fail.
 - [ ] Bảng 4.2: thêm các ca dưới đây (đã chạy, đều đạt).
 
@@ -173,9 +192,14 @@ Gợi ý: chạy `npm run seed -- --yes` ngay trước khi chụp để ngày th
 | TC43 | Đăng tin thực tập | Doanh nghiệp bỏ trống thời lượng và số buổi rồi bấm đăng; sau đó điền đủ | Form nhắc hai ô còn thiếu; điền đủ thì đăng được, Khoa thấy đủ thông tin khi duyệt |
 | TC44 | Lọc tin thực tập | Sinh viên chọn "Đến 2 tháng" và "Có hỗ trợ làm báo cáo" | Chỉ còn tin từ 2 tháng trở xuống có hỗ trợ báo cáo |
 | TC45 | Tìm theo kỹ năng | Sinh viên bấm nhãn "Kotlin" trên thẻ tin | Danh sách chỉ còn tin có kỹ năng đó, không mở tin |
+| TC46 | Nhận nơi thực tập | Sinh viên trúng tuyển hai tin, bấm nhận cả hai cùng lúc | Một nơi thành công, nơi kia báo đang có kỳ khác (409) |
+| TC47 | Nhật ký tuần | Viết trước tuần chưa tới; viết bù tuần cũ; sửa tuần đã có nhận xét | Chặn; cho; chặn |
+| TC48 | Báo cáo thực tập | Nộp tệp .exe, tệp trên 10 MB, rồi PDF tên tiếng Việt; nộp lại lần hai | Hai tệp đầu bị chặn; tên giữ dấu; bản cũ bị thay |
+| TC49 | Bảo mật báo cáo và điểm | Sinh viên khác, công ty khác mở kỳ thực tập hoặc tải báo cáo; sinh viên xem điểm trước khi kết thúc | 404; điểm để trống |
+| TC50 | Chấm và kết thúc | Khoa chấm khi thiếu báo cáo hoặc đánh giá; rồi chấm khi đủ | Báo phần còn thiếu; kỳ chuyển "Hoàn thành", sinh viên thấy hai điểm ngay |
 
 ### 4.4 Kết quả và hạn chế
-- [ ] Kết quả: thêm 4 tính năng, giao diện mới đồng nhất cho mọi trang, kiểm thử 158 ca.
+- [ ] Kết quả: thêm 4 tính năng, giao diện mới đồng nhất cho mọi trang, kiểm thử 169 ca.
 - [ ] Hạn chế, thay thế các ý cũ không còn đúng:
   - App mobile chưa có 4 tính năng mới.
   - Lượt xem tin chỉ có tổng cộng dồn, chưa có lượt xem theo ngày.

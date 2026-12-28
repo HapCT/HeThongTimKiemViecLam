@@ -2,6 +2,7 @@ const { pool } = require('../config/db');
 const { notify } = require('../services/notificationService');
 const { sendApplicationStatusEmail } = require('../services/emailService');
 const { scoreInBackground } = require('../services/cvMatchService');
+const { createForApplication } = require('./internshipController');
 
 // Keep hiring decisions moving through a deliberate pipeline. The API is the
 // source of truth so clients cannot jump between arbitrary states.
@@ -103,12 +104,14 @@ exports.getCandidateApplications = async (req, res) => {
              comp.name AS company_name, comp.logo_url AS company_logo, comp.address AS company_address,
              cv.title AS cv_title, cv.file_url AS cv_file_url,
              i.id AS interview_id, i.scheduled_at AS interview_time, i.format AS interview_format,
-             i.location AS interview_location, i.status AS interview_status, i.note AS interview_note
+             i.location AS interview_location, i.status AS interview_status, i.note AS interview_note,
+             it.id AS internship_id, it.status AS internship_status
       FROM applications a
       JOIN jobs j ON a.job_id = j.id
       JOIN companies comp ON j.company_id = comp.id
       JOIN cvs cv ON a.cv_id = cv.id
       LEFT JOIN interviews i ON i.application_id = a.id
+      LEFT JOIN internships it ON it.application_id = a.id
       WHERE a.candidate_id = ?
       ORDER BY a.applied_at DESC
     `;
@@ -194,7 +197,7 @@ exports.updateApplicationStatus = async (req, res) => {
     }
 
     const [apps] = await pool.query(
-      `SELECT a.*, j.title AS job_title, j.company_id, c.user_id AS candidate_user_id, c.full_name AS candidate_name, u.email AS candidate_email, comp.name AS company_name
+      `SELECT a.*, j.title AS job_title, j.job_type, j.company_id, c.user_id AS candidate_user_id, c.full_name AS candidate_name, u.email AS candidate_email, comp.name AS company_name
        FROM applications a
        JOIN jobs j ON a.job_id = j.id
        JOIN companies comp ON j.company_id = comp.id
@@ -228,12 +231,30 @@ exports.updateApplicationStatus = async (req, res) => {
       });
     }
 
-    await pool.query(
-      `UPDATE applications
-       SET status = ?, note = COALESCE(?, note)
-       WHERE id = ?`,
-      [status, note, id]
-    );
+    // Trúng tuyển vào tin thực tập thì mở luôn kỳ thực tập chờ sinh viên xác nhận.
+    // Điều kiện status = trạng thái vừa đọc chặn hai yêu cầu cùng lúc cùng đổi một hồ sơ.
+    let internshipId = null;
+    const conn = await pool.getConnection();
+    try {
+      await conn.beginTransaction();
+      const [updated] = await conn.query(
+        'UPDATE applications SET status = ?, note = COALESCE(?, note) WHERE id = ? AND status = ?',
+        [status, note, id, app.status]
+      );
+      if (updated.affectedRows === 0) {
+        await conn.rollback();
+        return res.status(409).json({ success: false, message: 'Hồ sơ vừa được cập nhật ở nơi khác, vui lòng tải lại' });
+      }
+      if (status === 'accepted' && app.job_type === 'internship') {
+        internshipId = await createForApplication(conn, id);
+      }
+      await conn.commit();
+    } catch (error) {
+      await conn.rollback();
+      throw error;
+    } finally {
+      conn.release();
+    }
 
     // Notify candidate
     const statusLabels = {
@@ -248,9 +269,9 @@ exports.updateApplicationStatus = async (req, res) => {
         userId: app.candidate_user_id,
         senderId: req.user.id,
         title: `Cập nhật hồ sơ ứng tuyển: ${app.job_title}`,
-        body: `Doanh nghiệp ${app.company_name} ${statusLabels[status] || 'đã cập nhật trạng thái hồ sơ'}. ${note ? 'Ghi chú: ' + note : ''}`,
-        type: 'application',
-        refId: id
+        body: `Doanh nghiệp ${app.company_name} ${statusLabels[status] || 'đã cập nhật trạng thái hồ sơ'}. ${note ? 'Ghi chú: ' + note : ''}${internshipId ? ' Vào mục Thực tập để xác nhận nhận việc.' : ''}`,
+        type: internshipId ? 'internship' : 'application',
+        refId: internshipId || id
       });
     }
 

@@ -172,7 +172,7 @@ CREATE TABLE notifications (
   sender_id   INT UNSIGNED NULL,                -- người gửi (DN / hệ thống)
   title       VARCHAR(255) NOT NULL,
   body        TEXT,
-  type        ENUM('application','interview','system','job','invitation') NOT NULL DEFAULT 'system',
+  type        ENUM('application','interview','system','job','invitation','internship') NOT NULL DEFAULT 'system',
   ref_id      INT UNSIGNED NULL,                -- id đơn ứng tuyển / lịch PV / tin
   is_read     TINYINT(1) NOT NULL DEFAULT 0,
   created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -308,6 +308,46 @@ CREATE TABLE company_photos (
   created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (company_id) REFERENCES companies(id) ON DELETE CASCADE,
   INDEX idx_photo_company (company_id, id)
+) ENGINE=InnoDB;
+
+-- ---------- 17. KỲ THỰC TẬP ----------
+-- Tạo khi đơn vào tin thực tập chuyển sang trúng tuyển, chờ sinh viên xác nhận
+CREATE TABLE internships (
+  id             INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  application_id INT UNSIGNED NOT NULL UNIQUE,      -- một đơn trúng tuyển có tối đa một kỳ
+  status         ENUM('pending','active','completed','declined','stopped') NOT NULL DEFAULT 'pending',
+  start_date     DATE NULL,
+  end_date       DATE NULL,
+  stop_reason    VARCHAR(500) NULL,
+  report_url     VARCHAR(500) NULL,
+  report_name    VARCHAR(255) NULL,
+  report_submitted_at  DATETIME NULL,
+  company_score        DECIMAL(3,1) NULL,
+  company_comment      VARCHAR(2000) NULL,
+  company_evaluated_at DATETIME NULL,
+  faculty_score        DECIMAL(3,1) NULL,
+  faculty_comment      VARCHAR(2000) NULL,
+  graded_at      DATETIME NULL,
+  graded_by      INT UNSIGNED NULL,
+  created_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY (application_id) REFERENCES applications(id) ON DELETE CASCADE,
+  FOREIGN KEY (graded_by)      REFERENCES users(id)        ON DELETE SET NULL,
+  INDEX idx_internship_status (status)
+) ENGINE=InnoDB;
+
+-- ---------- 18. NHẬT KÝ THỰC TẬP ----------
+CREATE TABLE internship_logs (
+  id               INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  internship_id    INT UNSIGNED NOT NULL,
+  week_no          TINYINT UNSIGNED NOT NULL,       -- tuần 1 bắt đầu từ start_date
+  content          TEXT NOT NULL,
+  company_feedback VARCHAR(1000) NULL,
+  faculty_feedback VARCHAR(1000) NULL,
+  created_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_internship_week (internship_id, week_no),
+  FOREIGN KEY (internship_id) REFERENCES internships(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 -- ---------- DỮ LIỆU MẪU ----------

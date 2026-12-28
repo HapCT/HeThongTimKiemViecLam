@@ -17,11 +17,11 @@ Hệ thống kết nối sinh viên đang tìm chỗ thực tập với doanh ng
 
 ## Chức năng chính
 
-**Sinh viên:** tìm việc theo từ khoá, ngành, địa điểm, loại hình, mức lương, sắp xếp theo tin mới hoặc sắp hết hạn; tạo CV trên web hoặc tải CV PDF/DOCX; nộp đơn và theo dõi từng bước của hồ sơ; lưu tin; xác nhận hoặc từ chối lịch phỏng vấn; đánh giá doanh nghiệp; hỏi chatbot tìm việc, hoặc nhờ chatbot đọc CV mặc định để nhận xét và gợi ý tin hợp; bấm "Quan tâm" công ty để nhận tin mới của họ; nhận lời mời ứng tuyển từ doanh nghiệp rồi nộp đơn hoặc từ chối; tắt "Cho doanh nghiệp tìm thấy tôi" nếu không muốn hiện trong tìm kiếm.
+**Sinh viên:** tìm việc theo từ khoá, ngành, địa điểm, loại hình, mức lương, sắp xếp theo tin mới hoặc sắp hết hạn; tạo CV trên web hoặc tải CV PDF/DOCX; nộp đơn và theo dõi từng bước của hồ sơ; lưu tin; xác nhận hoặc từ chối lịch phỏng vấn; đánh giá doanh nghiệp; hỏi chatbot tìm việc, hoặc nhờ chatbot đọc CV mặc định để nhận xét và gợi ý tin hợp; bấm "Quan tâm" công ty để nhận tin mới của họ; nhận lời mời ứng tuyển từ doanh nghiệp rồi nộp đơn hoặc từ chối; tắt "Cho doanh nghiệp tìm thấy tôi" nếu không muốn hiện trong tìm kiếm. Khi trúng tuyển tin thực tập: nhận nơi thực tập, viết nhật ký mỗi tuần, nộp báo cáo, xem điểm khi kết thúc.
 
-**Doanh nghiệp:** đăng và sửa tin (sửa tin đã duyệt thì tin quay về chờ duyệt); xem hồ sơ ứng tuyển, đổi trạng thái theo đúng thứ tự (nộp → xem → phỏng vấn → kết quả); hẹn phỏng vấn; tìm ứng viên (lọc riêng sinh viên đang quan tâm công ty) và mời họ ứng tuyển vào một tin, tối đa 30 lời mời mỗi ngày; sửa hồ sơ, tải logo, ảnh bìa và album tối đa 8 ảnh; xuất Excel; xem thống kê.
+**Doanh nghiệp:** đăng và sửa tin (sửa tin đã duyệt thì tin quay về chờ duyệt); xem hồ sơ ứng tuyển, đổi trạng thái theo đúng thứ tự (nộp → xem → phỏng vấn → kết quả); hẹn phỏng vấn; tìm ứng viên (lọc riêng sinh viên đang quan tâm công ty) và mời họ ứng tuyển vào một tin, tối đa 30 lời mời mỗi ngày; sửa hồ sơ, tải logo, ảnh bìa và album tối đa 8 ảnh; đọc nhật ký, nhận xét và đánh giá thực tập sinh; xuất Excel; xem thống kê.
 
-**Admin (Khoa):** duyệt hoặc từ chối tin kèm lý do; quản lý tài khoản, ngành nghề; xem thống kê toàn hệ thống; xuất Excel.
+**Admin (Khoa):** duyệt hoặc từ chối tin kèm lý do; quản lý tài khoản, ngành nghề; theo dõi mọi kỳ thực tập, chấm điểm hoặc dừng kỳ; xem thống kê toàn hệ thống; xuất Excel.
 
 Các tính năng của bản nâng cấp v2:
 
@@ -105,7 +105,7 @@ cd backend
 npm test
 ```
 
-Lệnh này tạo một CSDL riêng `job_system_test` từ `job_system.sql`, seed dữ liệu, bật server ở cổng 5005, chạy 158 test rồi tắt server. CSDL dev không bị đụng tới: số dòng các bảng được đếm trước và sau khi chạy. Test không gọi Gemini thật (dùng Gemini giả) nên không tốn lượt.
+Lệnh này tạo một CSDL riêng `job_system_test` từ `job_system.sql`, seed dữ liệu, bật server ở cổng 5005, chạy 169 test rồi tắt server. CSDL dev không bị đụng tới: số dòng các bảng được đếm trước và sau khi chạy. Test không gọi Gemini thật (dùng Gemini giả) nên không tốn lượt.
 
 Web: `npm run lint` và `npm run build` trong `web/`. Mobile: `npx tsc --noEmit` trong `mobile/`.
 
@@ -121,17 +121,17 @@ Mật khẩu của mọi tài khoản là giá trị `SEED_PASSWORD` trong `.env
 | Doanh nghiệp | `tuyendung@vng.com.vn` | VNG |
 | Doanh nghiệp | `careers@momo.vn` | MoMo |
 | Doanh nghiệp | `career@rikkeisoft.com` | Rikkeisoft |
-| Sinh viên | `phamhuyanh44@gmail.com` | Công nghệ thông tin |
+| Sinh viên | `phamhuyanh44@gmail.com` | Công nghệ thông tin; đang thực tập ở Rikkeisoft, tuần 3 |
 | Sinh viên | `nguyenvanan@utehy.edu.vn` | Kỹ thuật phần mềm |
 | Sinh viên | `tranthimai@utehy.edu.vn` | Kinh tế số |
-| Sinh viên | `lequangminh@utehy.edu.vn` | An toàn thông tin |
+| Sinh viên | `lequangminh@utehy.edu.vn` | An toàn thông tin; đã thực tập xong ở FPT, có điểm |
 | Sinh viên | `hoangthao@utehy.edu.vn` | Thiết kế đồ hoạ, UI/UX |
 
 Muốn thử nhắn tin giữa hai người trên cùng một máy thì mở một tài khoản ở `http://localhost:3000` và tài khoản kia ở `http://127.0.0.1:3000`. Hai địa chỉ này giữ đăng nhập riêng.
 
 ## Giới hạn hiện tại
 
-- App mobile chưa có nhắn tin, AI chấm CV, thống kê và cảnh báo việc mới. Các tính năng này hiện chỉ có trên web.
+- App mobile chưa có nhắn tin, AI chấm CV, thống kê, cảnh báo việc mới và theo dõi thực tập. Các tính năng này hiện chỉ có trên web.
 - Lượt xem tin chỉ có tổng cộng dồn, chưa có lượt xem theo ngày.
 - Khi deploy, backend cần chạy ở nơi giữ được kết nối liên tục cho Socket.IO (ví dụ một máy chủ Node chạy thường trực). Vercel Function không giữ được kết nối này.
 

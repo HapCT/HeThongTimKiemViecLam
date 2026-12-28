@@ -27,7 +27,12 @@ const CandidateCVPage = lazy(() => import('./pages/CandidateCVPage'));
 const CandidateApplicationsPage = lazy(() => import('./pages/CandidateApplicationsPage'));
 const CandidateSavedJobsPage = lazy(() => import('./pages/CandidateSavedJobsPage'));
 const CandidateInterviewsPage = lazy(() => import('./pages/CandidateInterviewsPage'));
+const CandidateInternshipPage = lazy(() => import('./pages/CandidateInternshipPage'));
 const CandidateInvitationsPage = lazy(() => import('./pages/CandidateInvitationsPage'));
+
+// Dùng chung cho doanh nghiệp và Khoa
+const InternshipsPage = lazy(() => import('./pages/InternshipsPage'));
+const InternshipDetailPage = lazy(() => import('./pages/InternshipDetailPage'));
 
 const CompanyDashboardPage = lazy(() => import('./pages/CompanyDashboardPage'));
 const CompanyApplicantsPage = lazy(() => import('./pages/CompanyApplicantsPage'));
@@ -140,6 +145,14 @@ export default function App() {
                     }
                   />
                   <Route
+                    path="/candidate/internship"
+                    element={
+                      <ProtectedRoute allowedRoles={['candidate']}>
+                        <CandidateInternshipPage />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
                     path="/candidate/invitations"
                     element={
                       <ProtectedRoute allowedRoles={['candidate']}>
@@ -168,6 +181,8 @@ export default function App() {
                     <Route path="/company/applicants" element={<CompanyApplicantsPage />} />
                     <Route path="/company/candidates" element={<CompanyCandidateSearchPage />} />
                     <Route path="/company/interviews" element={<CompanyInterviewsPage />} />
+                    <Route path="/company/internships" element={<InternshipsPage />} />
+                    <Route path="/company/internships/:id" element={<InternshipDetailPage />} />
                     <Route path="/company/messages" element={<MessagesPage />} />
                     <Route path="/company/profile" element={<CompanyProfilePage />} />
                   </Route>
@@ -182,6 +197,8 @@ export default function App() {
                   >
                     <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
                     <Route path="/admin/jobs" element={<AdminJobApprovalPage />} />
+                    <Route path="/admin/internships" element={<InternshipsPage />} />
+                    <Route path="/admin/internships/:id" element={<InternshipDetailPage />} />
                     <Route path="/admin/users" element={<AdminUsersPage />} />
                     <Route path="/admin/categories" element={<AdminCategoriesPage />} />
                   </Route>

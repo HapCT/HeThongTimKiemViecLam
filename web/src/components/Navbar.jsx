@@ -21,6 +21,7 @@ import {
 import {
   BellOutlined,
   MessageOutlined,
+  SolutionOutlined,
   UserOutlined,
   LogoutOutlined,
   CheckCircleOutlined,
@@ -147,6 +148,9 @@ export default function Navbar() {
               if (item.type === 'job' && isCandidate && item.ref_id) {
                 setNotifOpen(false);
                 navigate(`/jobs/${item.ref_id}`);
+              } else if (item.type === 'internship') {
+                setNotifOpen(false);
+                navigate(isCandidate ? '/candidate/internship' : `/${isAdmin ? 'admin' : 'company'}/internships/${item.ref_id}`);
               } else if (item.type === 'invitation') {
                 // Sinh viên: lời mời nhận được; doanh nghiệp: lời mời đã gửi (bị từ chối)
                 setNotifOpen(false);
@@ -219,6 +223,12 @@ export default function Navbar() {
             onClick: () => navigate('/candidate/interviews')
           },
           {
+            key: 'cand_internship',
+            icon: <SolutionOutlined />,
+            label: 'Theo dõi thực tập',
+            onClick: () => navigate('/candidate/internship')
+          },
+          {
             key: 'cand_invitations',
             icon: <MailOutlined />,
             label: 'Lời mời & công ty quan tâm',
@@ -259,6 +269,12 @@ export default function Navbar() {
             onClick: () => navigate('/company/interviews')
           },
           {
+            key: 'comp_internships',
+            icon: <SolutionOutlined />,
+            label: 'Theo dõi thực tập',
+            onClick: () => navigate('/company/internships')
+          },
+          {
             key: 'comp_messages',
             icon: <MessageOutlined />,
             label: 'Tin nhắn',
@@ -285,6 +301,12 @@ export default function Navbar() {
             icon: <AuditOutlined />,
             label: 'Kiểm duyệt tin tuyển dụng',
             onClick: () => navigate('/admin/jobs')
+          },
+          {
+            key: 'admin_internships',
+            icon: <SolutionOutlined />,
+            label: 'Theo dõi thực tập',
+            onClick: () => navigate('/admin/internships')
           },
           {
             key: 'admin_cats',
@@ -355,6 +377,9 @@ export default function Navbar() {
               </Link>
               <Link to="/candidate/interviews" className={`nav-link-item ${location.pathname === '/candidate/interviews' ? 'active' : ''}`}>
                 Lịch phỏng vấn
+              </Link>
+              <Link to="/candidate/internship" className={`nav-link-item ${location.pathname.startsWith('/candidate/internship') ? 'active' : ''}`}>
+                Thực tập
               </Link>
             </>
           )}
@@ -640,6 +665,9 @@ export default function Navbar() {
                 <Link to="/candidate/interviews" onClick={() => setDrawerOpen(false)} className={`nav-link-item ${location.pathname === '/candidate/interviews' ? 'active' : ''}`}>
                   Lịch phỏng vấn
                 </Link>
+                <Link to="/candidate/internship" onClick={() => setDrawerOpen(false)} className={`nav-link-item ${location.pathname.startsWith('/candidate/internship') ? 'active' : ''}`}>
+                  Thực tập
+                </Link>
                 <Link to="/candidate/invitations" onClick={() => setDrawerOpen(false)} className={`nav-link-item ${location.pathname === '/candidate/invitations' ? 'active' : ''}`}>
                   Lời mời & công ty quan tâm
                 </Link>
@@ -664,6 +692,9 @@ export default function Navbar() {
                 <Link to="/company/interviews" onClick={() => setDrawerOpen(false)} className={`nav-link-item ${location.pathname === '/company/interviews' ? 'active' : ''}`}>
                   Lịch phỏng vấn
                 </Link>
+                <Link to="/company/internships" onClick={() => setDrawerOpen(false)} className={`nav-link-item ${location.pathname.startsWith('/company/internships') ? 'active' : ''}`}>
+                  Thực tập
+                </Link>
                 <Link to="/company/messages" onClick={() => setDrawerOpen(false)} className={`nav-link-item ${location.pathname === '/company/messages' ? 'active' : ''}`}>
                   Tin nhắn{unreadMessages > 0 ? ` (${unreadMessages})` : ''}
                 </Link>
@@ -678,6 +709,9 @@ export default function Navbar() {
                 </Link>
                 <Link to="/admin/jobs" onClick={() => setDrawerOpen(false)} className={`nav-link-item ${location.pathname === '/admin/jobs' ? 'active' : ''}`}>
                   Kiểm duyệt tin
+                </Link>
+                <Link to="/admin/internships" onClick={() => setDrawerOpen(false)} className={`nav-link-item ${location.pathname.startsWith('/admin/internships') ? 'active' : ''}`}>
+                  Thực tập
                 </Link>
                 <Link to="/admin/categories" onClick={() => setDrawerOpen(false)} className={`nav-link-item ${location.pathname === '/admin/categories' ? 'active' : ''}`}>
                   Quản lý ngành nghề

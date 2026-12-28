@@ -37,7 +37,7 @@ app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 // Rate limiters
 const generalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 phút
-  max: 500, // Tối đa 500 requests mỗi IP
+  max: Number(process.env.RATE_LIMIT) || 500, // Mặc định 500 requests mỗi IP; bộ test nới riêng
   standardHeaders: true,
   legacyHeaders: false,
   message: { success: false, message: 'Bạn đã gửi quá nhiều yêu cầu, vui lòng thử lại sau 15 phút' }
@@ -114,6 +114,7 @@ const matchRoutes = require('./routes/matchRoutes');
 const conversationRoutes = require('./routes/conversationRoutes');
 const jobAlertRoutes = require('./routes/jobAlertRoutes');
 const invitationRoutes = require('./routes/invitationRoutes');
+const internshipRoutes = require('./routes/internshipRoutes');
 
 // Mount routes
 app.use('/api/auth', authRoutes);
@@ -132,6 +133,7 @@ app.use('/api/matches', matchRoutes);
 app.use('/api/conversations', conversationRoutes);
 app.use('/api/job-alerts', jobAlertRoutes);
 app.use('/api/invitations', invitationRoutes);
+app.use('/api/internships', internshipRoutes);
 
 // 404 Handler
 app.use((req, res) => {

@@ -12,6 +12,7 @@ const MENUS = {
       { to: '/company/applicants', label: 'Hồ sơ ứng tuyển' },
       { to: '/company/candidates', label: 'Tìm ứng viên' },
       { to: '/company/interviews', label: 'Lịch phỏng vấn' },
+      { to: '/company/internships', label: 'Theo dõi thực tập' },
       { to: '/company/messages', label: 'Tin nhắn', badge: 'messages' },
       { to: '/company/profile', label: 'Hồ sơ doanh nghiệp' }
     ]
@@ -21,6 +22,7 @@ const MENUS = {
     items: [
       { to: '/admin/dashboard', label: 'Tổng quan' },
       { to: '/admin/jobs', label: 'Duyệt tin' },
+      { to: '/admin/internships', label: 'Theo dõi thực tập' },
       { to: '/admin/users', label: 'Người dùng' },
       { to: '/admin/categories', label: 'Ngành nghề' }
     ]

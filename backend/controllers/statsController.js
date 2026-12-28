@@ -9,6 +9,7 @@ exports.getAdminStats = async (req, res) => {
     const [[{ pending_jobs }]] = await pool.query("SELECT COUNT(*) AS pending_jobs FROM jobs WHERE status = 'pending' AND is_deleted = 0");
     const [[{ total_applications }]] = await pool.query('SELECT COUNT(*) AS total_applications FROM applications');
     const [[{ total_interviews }]] = await pool.query('SELECT COUNT(*) AS total_interviews FROM interviews');
+    const [[{ active_internships }]] = await pool.query("SELECT COUNT(*) AS active_internships FROM internships WHERE status = 'active'");
 
     // Jobs by Category
     const [jobsByCategory] = await pool.query(`
@@ -59,7 +60,8 @@ exports.getAdminStats = async (req, res) => {
           total_jobs,
           pending_jobs,
           total_applications,
-          total_interviews
+          total_interviews,
+          active_internships
         },
         jobsByCategory,
         appsByStatus,

@@ -1,0 +1,23 @@
+.cintern__block { margin-bottom: 16px; }
+.cintern__others { margin-top: 16px; }
+.cintern__hint { margin-bottom: 8px; font-size: 13.5px; color: var(--ink-2); }
+.cintern__list { list-style: none; }
+.cintern__row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line-soft); }
+.cintern__row:first-child { border-top: 0; }
+.cintern__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cintern__text strong { font-weight: 600; color: var(--ink); }
+.cintern__text span { font-size: 13.5px; color: var(--ink-2); }
+.cintern__buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.cintern__modal-intro { font-weight: 600; }
+.cintern__modal-end { margin-top: 14px; font-size: 13.5px; color: var(--ink-2); }
+.cintern__fields { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 14px; }
+.cintern__fields label { display: flex; flex-direction: column; gap: 6px; }
+.cintern__fields label > span { font-size: 13px; color: var(--ink-2); }
+.cintern__fields label > strong { line-height: 38px; }
+
+@media (max-width: 600px) {
+  .cintern__row { flex-wrap: wrap; }
+  .cintern__buttons { width: 100%; }
+  .cintern__buttons .ant-btn { flex: 1; }
+}

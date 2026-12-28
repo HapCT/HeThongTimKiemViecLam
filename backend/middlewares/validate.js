@@ -329,8 +329,24 @@ const jobAlertSchemas = {
   })
 };
 
+// 11. Kỳ thực tập
+const requiredText = (max, label) => z.string({ error: `Vui lòng nhập ${label}` }).trim().min(1, `Vui lòng nhập ${label}`).max(max, `Tối đa ${max} ký tự`);
+const scoreField = z.number({ error: 'Vui lòng nhập điểm' }).min(0, 'Điểm từ 0 đến 10').max(10, 'Điểm từ 0 đến 10').multipleOf(0.5, 'Điểm lẻ đến 0,5');
+const internshipSchemas = {
+  confirm: z.object({
+    start_date: z.iso.date('Vui lòng chọn ngày bắt đầu'),
+    duration_months: z.number().int().min(1, 'Thời lượng từ 1 đến 12 tháng').max(12, 'Thời lượng từ 1 đến 12 tháng').nullable().optional()
+  }),
+  log: z.object({ content: requiredText(5000, 'nội dung nhật ký') }),
+  feedback: z.object({ feedback: requiredText(1000, 'nhận xét') }),
+  evaluate: z.object({ score: scoreField, comment: requiredText(2000, 'nhận xét') }),
+  grade: z.object({ score: scoreField, comment: optText(2000, 'Nhận xét') }),
+  stop: z.object({ reason: requiredText(500, 'lý do dừng') })
+};
+
 module.exports = {
   validate,
+  internshipSchemas,
   matchSchemas,
   jobAlertSchemas,
   conversationSchemas,

@@ -114,6 +114,7 @@ export default function AdminDashboardPage() {
         { 'Chỉ số thống kê': 'Tin tuyển dụng chờ kiểm duyệt', 'Số lượng': summary.pending_jobs || 0 },
         { 'Chỉ số thống kê': 'Tổng lượt nộp hồ sơ ứng tuyển', 'Số lượng': summary.total_applications || 0 },
         { 'Chỉ số thống kê': 'Tổng buổi hẹn phỏng vấn', 'Số lượng': summary.total_interviews || 0 },
+        { 'Chỉ số thống kê': 'Sinh viên đang thực tập', 'Số lượng': summary.active_internships || 0 },
       ];
       const ws1 = XLSX.utils.json_to_sheet(summaryData);
       XLSX.utils.book_append_sheet(wb, ws1, 'TongQuan');
@@ -184,6 +185,7 @@ export default function AdminDashboardPage() {
           />
           <StatCard label="Lượt nộp đơn" value={summary.total_applications || 0} loading={loading} />
           <StatCard label="Lịch phỏng vấn" value={summary.total_interviews || 0} loading={loading} />
+          <StatCard label="Đang thực tập" value={summary.active_internships || 0} loading={loading} onClick={() => navigate('/admin/internships')} />
         </div>
 
         <AdminTrends />

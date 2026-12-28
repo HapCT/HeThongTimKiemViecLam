@@ -26,6 +26,13 @@ export const STATUS = {
     accepted: { text: 'Đã nhận', tone: 'good' },
     declined: { text: 'Đã từ chối', tone: 'muted' }
   },
+  internship: {
+    active: { text: 'Đang thực tập', tone: 'progress' },
+    pending: { text: 'Chờ xác nhận', tone: 'neutral' },
+    completed: { text: 'Hoàn thành', tone: 'good' },
+    stopped: { text: 'Đã dừng', tone: 'bad' },
+    declined: { text: 'Đã từ chối', tone: 'muted' }
+  },
   user: {
     active: { text: 'Hoạt động', tone: 'good' },
     locked: { text: 'Đã khoá', tone: 'bad' }

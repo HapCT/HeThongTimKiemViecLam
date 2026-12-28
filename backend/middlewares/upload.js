@@ -6,12 +6,17 @@ const crypto = require('crypto');
 // Ensure upload directories exist
 const cvDir = path.join(__dirname, '../uploads/cvs');
 const imgDir = path.join(__dirname, '../uploads/images');
+const reportDir = path.join(__dirname, '../uploads/reports'); // không phục vụ công khai
 
 if (!fs.existsSync(cvDir)) {
   fs.mkdirSync(cvDir, { recursive: true });
 }
 if (!fs.existsSync(imgDir)) {
   fs.mkdirSync(imgDir, { recursive: true });
+}
+
+if (!fs.existsSync(reportDir)) {
+  fs.mkdirSync(reportDir, { recursive: true });
 }
 
 // Storage for CV files with randomUUID filename
@@ -76,4 +81,18 @@ exports.uploadImage = multer({
   storage: imageStorage,
   limits: { fileSize: 2 * 1024 * 1024 }, // 2MB
   fileFilter: imageFileFilter
+});
+
+// Báo cáo thực tập: PDF hoặc DOCX, tối đa 10 MB
+exports.uploadReport = multer({
+  storage: multer.diskStorage({
+    destination: reportDir,
+    filename: (req, file, cb) => cb(null, `REPORT_${crypto.randomUUID()}${path.extname(file.originalname).toLowerCase()}`)
+  }),
+  limits: { fileSize: 10 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    const mime = { '.pdf': cvMimeTypes[0], '.docx': cvMimeTypes[2] }[path.extname(file.originalname).toLowerCase()];
+    if (mime && file.mimetype === mime) return cb(null, true);
+    cb(new Error('Chỉ chấp nhận báo cáo định dạng PDF hoặc DOCX!'), false);
+  }
 });

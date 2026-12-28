@@ -163,6 +163,32 @@ exports.getCompanyInterviews = async (req, res) => {
 };
 
 // PATCH /api/interviews/:id/status
+// Báo cho bên kia khi lịch đổi trạng thái: sinh viên trả lời thì báo công ty, công ty huỷ hoặc đặt lại thì báo sinh viên.
+// 'done' chỉ là công ty tự ghi nhận nên không báo.
+async function notifyInterviewChange(interview, status, user) {
+  const when = new Date(interview.scheduled_at).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
+  const slot = `vị trí "${interview.job_title}" lúc ${when}`;
+  const byCandidate = user.role === 'candidate';
+  const text = byCandidate
+    ? {
+      confirmed: [`${interview.candidate_name} đã xác nhận lịch phỏng vấn`, `Lịch phỏng vấn ${slot}.`],
+      declined: [`${interview.candidate_name} đã từ chối lịch phỏng vấn`, `Lịch phỏng vấn ${slot}. Bạn có thể nhắn tin để hẹn giờ khác.`]
+    }[status]
+    : {
+      cancelled: [`${interview.company_name} đã huỷ lịch phỏng vấn`, `Lịch phỏng vấn ${slot} không còn hiệu lực.`],
+      scheduled: [`${interview.company_name} đã đặt lại lịch phỏng vấn`, `Lịch phỏng vấn ${slot}. Vui lòng xác nhận tham gia.`]
+    }[status];
+  if (!text) return;
+  await notify({
+    userId: byCandidate ? interview.company_user_id : interview.candidate_user_id,
+    senderId: user.id,
+    title: text[0],
+    body: text[1],
+    type: 'interview',
+    refId: interview.id
+  });
+}
+
 exports.updateInterviewStatus = async (req, res) => {
   try {
     const { id } = req.params;
@@ -173,10 +199,14 @@ exports.updateInterviewStatus = async (req, res) => {
     }
 
     const [interviews] = await pool.query(
-      `SELECT i.*, a.candidate_id, j.company_id
+      `SELECT i.*, a.candidate_id, j.company_id, j.title AS job_title,
+              c.user_id AS candidate_user_id, c.full_name AS candidate_name,
+              comp.user_id AS company_user_id, comp.name AS company_name
        FROM interviews i
        JOIN applications a ON i.application_id = a.id
        JOIN jobs j ON a.job_id = j.id
+       JOIN candidates c ON c.id = a.candidate_id
+       JOIN companies comp ON comp.id = j.company_id
        WHERE i.id = ?`,
       [id]
     );
@@ -196,6 +226,9 @@ exports.updateInterviewStatus = async (req, res) => {
       if (!['confirmed', 'declined'].includes(status)) {
         return res.status(400).json({ success: false, message: 'Ứng viên chỉ có thể xác nhận (confirmed) hoặc từ chối (declined) lịch phỏng vấn' });
       }
+      if (['cancelled', 'done'].includes(interview.status)) {
+        return res.status(409).json({ success: false, message: 'Lịch phỏng vấn này đã huỷ hoặc đã xong, không trả lời được nữa' });
+      }
     } else if (userRole === 'company') {
       // Công ty chỉ đổi được lịch của công ty mình
       if (interview.company_id !== req.user.company_id) {
@@ -214,6 +247,8 @@ exports.updateInterviewStatus = async (req, res) => {
        WHERE id = ?`,
       [status, note || null, id]
     );
+
+    if (status !== interview.status) await notifyInterviewChange(interview, status, req.user);
 
     res.json({ success: true, message: `Đã cập nhật trạng thái phỏng vấn: ${status}` });
   } catch (error) {

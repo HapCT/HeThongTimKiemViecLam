@@ -45,7 +45,7 @@ const generalLimiter = rateLimit({
 
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 phút
-  max: 50, // Tối đa 50 requests mỗi IP
+  max: Number(process.env.AUTH_RATE_LIMIT) || 50, // Mặc định 50 requests mỗi IP; bộ test nới riêng
   standardHeaders: true,
   legacyHeaders: false,
   message: { success: false, message: 'Quá nhiều yêu cầu đăng nhập/đăng ký. Vui lòng thử lại sau 15 phút' }

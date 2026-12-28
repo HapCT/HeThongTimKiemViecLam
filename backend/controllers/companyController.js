@@ -34,6 +34,16 @@ exports.getCompanies = async (req, res) => {
   }
 };
 
+// Sinh viên đã trúng tuyển ở công ty (qua hệ thống) mới được đánh giá
+async function wasHiredBy(candidateId, companyId) {
+  const [rows] = await pool.query(
+    `SELECT 1 FROM applications a JOIN jobs j ON j.id = a.job_id
+     WHERE a.candidate_id = ? AND j.company_id = ? AND a.status = 'accepted' LIMIT 1`,
+    [candidateId, companyId]
+  );
+  return rows.length > 0;
+}
+
 // GET /api/companies/:id
 exports.getCompanyById = async (req, res) => {
   try {
@@ -88,7 +98,8 @@ exports.getCompanyById = async (req, res) => {
         photos,
         hired_count: Number(hired.total),
         follower_count: Number(follow.follower_count),
-        is_following: Number(follow.is_following) > 0
+        is_following: Number(follow.is_following) > 0,
+        was_hired: candidateId ? await wasHiredBy(candidateId, id) : false
       }
     });
   } catch (error) {
@@ -111,7 +122,7 @@ exports.getCompanyReviews = async (req, res) => {
     );
 
     const [[{ avg_rating, total_reviews }]] = await pool.query(
-      `SELECT COALESCE(ROUND(AVG(rating), 1), 5.0) AS avg_rating, COUNT(*) AS total_reviews
+      `SELECT ROUND(AVG(rating), 1) AS avg_rating, COUNT(*) AS total_reviews
        FROM company_reviews WHERE company_id = ?`,
       [id]
     );
@@ -119,7 +130,7 @@ exports.getCompanyReviews = async (req, res) => {
     res.json({
       success: true,
       data: {
-        avg_rating: parseFloat(avg_rating) || 5.0,
+        avg_rating: avg_rating === null ? null : Number(avg_rating), // null: chưa có đánh giá nào
         total_reviews,
         reviews
       }
@@ -165,6 +176,13 @@ exports.addCompanyReview = async (req, res) => {
       return res.status(400).json({
         success: false,
         message: 'Bạn đã đánh giá doanh nghiệp này rồi. Mỗi sinh viên chỉ gửi tối đa 1 đánh giá cho mỗi công ty.'
+      });
+    }
+
+    if (!(await wasHiredBy(candidateId, id))) {
+      return res.status(403).json({
+        success: false,
+        message: 'Chỉ sinh viên đã trúng tuyển vào doanh nghiệp này mới gửi được đánh giá'
       });
     }
 

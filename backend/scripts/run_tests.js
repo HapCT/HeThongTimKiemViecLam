@@ -110,6 +110,7 @@ async function run() {
       env: {
         ...process.env,
         PORT: TEST_PORT,
+        AUTH_RATE_LIMIT: '1000',
         DB_NAME: TEST_DB_NAME,
         SEED_PASSWORD: SEED_PASSWORD,
         // Không gọi Gemini thật khi kiểm thử, kể cả khi .env đã có key

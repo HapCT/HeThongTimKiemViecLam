@@ -65,7 +65,7 @@ export default function CompanyDetailPage() {
   };
 
   // Reviews states
-  const [reviewsData, setReviewsData] = useState({ avg_rating: 5, total_reviews: 0, reviews: [] });
+  const [reviewsData, setReviewsData] = useState({ avg_rating: null, total_reviews: 0, reviews: [] });
   const [reviewModalOpen, setReviewModalOpen] = useState(false);
   const [reviewSubmitting, setReviewSubmitting] = useState(false);
   const [reviewForm] = Form.useForm();
@@ -320,13 +320,15 @@ export default function CompanyDetailPage() {
               <div className="company-detail__reviews-head">
                 <div>
                   <h2 className="panel__title">Đánh giá của thực tập sinh ({reviewsData.total_reviews})</h2>
-                  <div className="company-detail__rating">
-                    <Rate disabled allowHalf value={reviewsData.avg_rating} />
-                    <span>{reviewsData.avg_rating} / 5</span>
-                  </div>
+                  {reviewsData.total_reviews > 0 && (
+                    <div className="company-detail__rating">
+                      <Rate disabled allowHalf value={reviewsData.avg_rating} />
+                      <span>{reviewsData.avg_rating} / 5</span>
+                    </div>
+                  )}
                 </div>
 
-                {isCandidate && (
+                {isCandidate && company.was_hired && (
                   <Button
                     type="primary"
                     icon={<CommentOutlined />}
@@ -342,7 +344,7 @@ export default function CompanyDetailPage() {
 
               {reviewsData.reviews.length === 0 ? (
                 <p className="company-detail__no-reviews">
-                  Chưa có nhận xét nào từ sinh viên. Nếu bạn từng thực tập tại {company.name}, hãy chia sẻ cảm nhận để các bạn khoá sau tham khảo.
+                  Chưa có nhận xét nào. Sinh viên trúng tuyển vào {company.name} qua hệ thống có thể viết đánh giá tại đây.
                 </p>
               ) : (
                 <List

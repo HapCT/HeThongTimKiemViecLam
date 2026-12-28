@@ -32,7 +32,6 @@ import StatCard from '../components/ui/StatCard';
 import StatusTag from '../components/ui/StatusTag';
 import EmptyState from '../components/ui/EmptyState';
 import DeadlineStamp from '../components/ui/DeadlineStamp';
-import { statusText } from '../utils/statusLabels';
 import './CompanyDashboardPage.css';
 
 const { Text } = Typography;
@@ -176,10 +175,12 @@ export default function CompanyDashboardPage() {
   };
 
   const handleToggleJobStatus = async (job) => {
-    const nextStatus = job.status === 'closed' ? 'approved' : 'closed';
+    // Mở lại thì tin chờ Khoa duyệt, vì tin đã đóng vẫn sửa được nội dung
+    const reopening = job.status === 'closed';
+    const nextStatus = reopening ? 'pending' : 'closed';
     try {
       await api.patch(`/jobs/${job.id}/status`, { status: nextStatus });
-      message.success(`Đã chuyển trạng thái tin sang: ${statusText('job', nextStatus)}`);
+      message.success(reopening ? 'Đã mở lại tin. Tin sẽ hiện với sinh viên sau khi Khoa duyệt.' : 'Đã đóng tin');
       fetchData();
     } catch (err) {
       message.error(err.message);

@@ -940,3 +940,54 @@ Hiện trạng:
 - Sửa test cũ hay lệch: "Số tin của ngành và doanh nghiệp" so cả MoMo trong khi `connections.test.js` chạy song song đang đăng tin cho MoMo.
 - Browser (CSDL tạm, đã xoá): cả 5 bộ lọc từ trang 2, FPT/Rikkeisoft, tìm "OWASP", nộp đơn từ 3 trang ở khổ máy tính và 375px. Chưa bấm gửi hồ sơ.
 - Web build ổn, lint 29 cảnh báo (không tăng).
+
+# Sửa 5 lỗi tìm thấy khi rà chức năng (28/12/2026)
+
+- [x] "Mở lại" tin đã đóng bị máy chủ từ chối: web giờ gửi `pending`, tin chờ Khoa duyệt lại. Không cho mở thẳng vì tin đã đóng vẫn sửa được nội dung.
+- [x] Đổi trạng thái lịch phỏng vấn báo cho bên kia (sinh viên xác nhận/từ chối, công ty huỷ/đặt lại). Lịch đã huỷ hoặc đã xong thì sinh viên không trả lời được nữa. Ô chọn của công ty khoá "Đã xác nhận" và "Ứng viên từ chối".
+- [x] Chỉ sinh viên đã trúng tuyển ở công ty mới gửi được đánh giá; người khác không thấy nút.
+- [x] Công ty chưa có đánh giá: `avg_rating` là `null`, web không hiện sao.
+- [x] Khách bấm "Đăng nhập để ứng tuyển": đăng nhập xong về đúng tin, form mở sẵn.
+
+## Review
+- Test 151/151 (thêm 4 ca). Hạn 50 lượt đăng nhập/15 phút đọc từ `AUTH_RATE_LIMIT`, mặc định vẫn 50; chỉ server test đặt 1000 vì bộ test đã chạm trần.
+- Browser (CSDL tạm, đã xoá): đủ 5 lỗi, không lỗi JS. Web build ổn, lint 29 cảnh báo (không tăng).
+- Chưa làm: email khi huỷ lịch (chỉ báo qua chuông); khách bấm sang "Đăng ký" thì vẫn chưa quay lại tin.
+- Đánh giá mẫu trong `seed.js` có người chưa trúng tuyển ở công ty đó; giữ nguyên, luật chỉ áp cho đánh giá mới.
+
+# Thông tin thực tập và nhãn kỹ năng trong tin tuyển dụng (28/12/2026)
+
+Mục tiêu: sinh viên nhìn thẻ tin là biết thực tập bao lâu, mấy buổi một tuần, cần kỹ năng gì, công ty có giúp làm báo cáo không.
+
+## Quyết định
+- Thêm 5 cột vào `jobs`, đều cho phép trống nên tin cũ vẫn chạy (web ẩn mục trống):
+  - `duration_months` (1–12), `start_date`, `sessions_per_week` (1–12 buổi)
+  - `supports_report` (hỗ trợ dấu và số liệu làm báo cáo)
+  - `skills` JSON, tối đa 8 kỹ năng, mỗi kỹ năng tối đa 40 ký tự
+- `skills` để JSON, không tạo bảng riêng: giống cách `cv_job_matches` đang lưu kỹ năng, và chỉ cần tìm theo chữ.
+- Bốn trường thực tập chỉ dùng cho tin `internship`. Đổi sang loại khác thì xoá trống.
+- Form trên web bắt buộc thời lượng và số buổi với tin thực tập. API để tuỳ chọn, không làm hỏng tin cũ và test cũ.
+- Bấm nhãn kỹ năng thì tìm theo từ khoá đó, không thêm bộ lọc kỹ năng. Nhờ vậy cảnh báo việc mới dùng được luôn.
+
+## Backend
+- [ ] `migrations/006_internship_info.sql` (chạy lại được, không mất dữ liệu) và `job_system.sql`.
+- [ ] `validate.js`: kiểm 5 trường; kỹ năng bỏ khoảng trắng thừa và trùng lặp không phân biệt hoa thường.
+- [ ] `createJob`, `updateJob`: không gửi trường nào thì giữ nguyên, gửi `null` thì xoá trống.
+- [ ] `jobSearch.js`: từ khoá tìm cả trong `skills`; thêm lọc `max_duration` và `supports_report`.
+- [ ] AI chấm CV và gợi ý của chatbot đọc thêm `skills`. Tin không có kỹ năng giữ nguyên kết quả đã chấm, không gọi Gemini lại.
+- [ ] `seed.js`: điền 5 trường cho tin mẫu.
+
+## Web
+- [ ] Form đăng/sửa tin: khối "Thông tin thực tập" chỉ hiện khi chọn Thực tập; ô nhập kỹ năng có gợi ý sẵn.
+- [ ] Thẻ tin: dòng "3 tháng · 4 buổi/tuần · Hỗ trợ báo cáo", tối đa 4 nhãn kỹ năng, còn lại ghi "+n".
+- [ ] Trang chi tiết và hộp xem tin khi Khoa duyệt: đủ 5 trường.
+- [ ] Trang Việc làm: lọc thời lượng (đến 2, 3, 6 tháng) và ô "Hỗ trợ làm báo cáo". Hai lọc này chưa vào cảnh báo việc mới, ghi rõ ở nút lưu cảnh báo.
+
+## Kiểm chứng
+- [ ] Test: tạo, sửa, xoá trống, giá trị sai → 400, đổi loại tin, tìm theo kỹ năng, hai bộ lọc.
+- [ ] Migration chạy hai lần trên CSDL tạm có dữ liệu cũ, số dòng không đổi.
+- [ ] Browser: doanh nghiệp đăng tin → Khoa duyệt → sinh viên lọc và xem; tin cũ không có trường mới; khổ 375px.
+- [ ] Cập nhật `bao-cao-bo-sung.md`, phần review ở đây.
+
+## Không làm đợt này
+- App mobile, huy hiệu phản hồi, nút báo cáo tin, bố cục hai cột.

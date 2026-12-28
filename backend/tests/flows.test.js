@@ -158,13 +158,34 @@ describe('=== LUỒNG CHÍNH: CA THÀNH CÔNG ===', () => {
 
   describe('3. Đánh giá doanh nghiệp', () => {
     test('Gửi đánh giá hợp lệ -> 201, gửi lần hai -> 400', async () => {
-      // Ứng viên Phạm Huy Anh chưa đánh giá VNG (company id 3) trong dữ liệu seed
+      // Dữ liệu seed: Phạm Huy Anh đã trúng tuyển Rikkeisoft (company id 5) và chưa đánh giá công ty này
       const body = JSON.stringify({ rating: 4, comment: 'Môi trường làm việc thân thiện, mentor nhiệt tình.' });
-      const first = await request('/companies/3/reviews', { method: 'POST', headers: authHeader(cand1Token), body });
+      const first = await request('/companies/5/reviews', { method: 'POST', headers: authHeader(cand1Token), body });
       assert.strictEqual(first.status, 201, JSON.stringify(first.data));
 
-      const second = await request('/companies/3/reviews', { method: 'POST', headers: authHeader(cand1Token), body });
+      const second = await request('/companies/5/reviews', { method: 'POST', headers: authHeader(cand1Token), body });
       assert.strictEqual(second.status, 400);
+    });
+
+    test('Chưa trúng tuyển ở công ty thì không đánh giá được -> 403', async () => {
+      // Phạm Huy Anh chưa nộp đơn vào VNG (company id 3)
+      const body = JSON.stringify({ rating: 1, comment: 'Chưa từng thực tập ở đây.' });
+      const res = await request('/companies/3/reviews', { method: 'POST', headers: authHeader(cand1Token), body });
+      assert.strictEqual(res.status, 403, JSON.stringify(res.data));
+      const hired = async (id) => (await request(`/companies/${id}`, { headers: authHeader(cand1Token) })).data.data.was_hired;
+      assert.strictEqual(await hired(3), false);
+      assert.strictEqual(await hired(5), true);
+    });
+
+    test('Công ty chưa có đánh giá thì không có điểm trung bình', async () => {
+      const reg = await request('/auth/register', {
+        method: 'POST',
+        body: JSON.stringify({ email: `flow.norating.${Date.now()}@example.test`, password: 'Pass1234', role: 'company', companyName: 'Công ty chưa có đánh giá' })
+      });
+      assert.strictEqual(reg.status, 201, JSON.stringify(reg.data));
+      const { data } = (await request(`/companies/${reg.data.data.user.company_id}/reviews`)).data;
+      assert.strictEqual(data.total_reviews, 0);
+      assert.strictEqual(data.avg_rating, null);
     });
   });
 

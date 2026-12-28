@@ -52,8 +52,8 @@ async function createOpenFptJob(fptToken, adminToken) {
   return jobId;
 }
 
-async function applyWithNewCandidate(suffix, jobId) {
-  const token = await registerCandidate(suffix);
+async function applyWithNewCandidate(suffix, jobId, existingToken) {
+  const token = existingToken || await registerCandidate(suffix);
   const cv = await request('/candidates/cvs', {
     method: 'POST',
     headers: authHeader(token),
@@ -145,6 +145,45 @@ describe('=== LUỒNG TRẠNG THÁI HỒ SƠ VÀ TÌM ỨNG VIÊN ===', () => {
       // Từ interview chỉ còn accepted/rejected
       assert.strictEqual((await patchStatus(fptToken, appId, 'viewed')).status, 409);
       assert.strictEqual((await patchStatus(fptToken, appId, 'accepted')).status, 200);
+    });
+
+    test('Đổi trạng thái lịch phỏng vấn thì bên kia nhận thông báo, lịch đã huỷ thì không trả lời được', async () => {
+      const token = await registerCandidate('baolich');
+      const appId = await applyWithNewCandidate('baolich', jobId, token);
+      const created = await request('/interviews', {
+        method: 'POST',
+        headers: authHeader(fptToken),
+        body: JSON.stringify({ application_id: appId, scheduled_at: '2099-01-15 09:00:00', format: 'offline', location: 'Hà Nội' })
+      });
+      assert.strictEqual(created.status, 201, JSON.stringify(created.data));
+      const interviewId = created.data.data.id;
+      const setStatus = (who, status) => request(`/interviews/${interviewId}/status`, {
+        method: 'PATCH', headers: authHeader(who), body: JSON.stringify({ status })
+      });
+      const titles = async (who) => (await request('/notifications', { headers: authHeader(who) })).data.data
+        .filter((n) => n.type === 'interview' && n.ref_id === interviewId).map((n) => n.title);
+
+      assert.strictEqual((await setStatus(token, 'confirmed')).status, 200);
+      assert.deepStrictEqual(await titles(fptToken), ['Ứng Viên Luồng baolich đã xác nhận lịch phỏng vấn']);
+      // Bấm lại cùng trạng thái không báo thêm
+      assert.strictEqual((await setStatus(token, 'confirmed')).status, 200);
+      assert.strictEqual((await titles(fptToken)).length, 1);
+
+      assert.strictEqual((await setStatus(fptToken, 'cancelled')).status, 200);
+      assert.ok((await titles(token)).some((t) => t.endsWith('đã huỷ lịch phỏng vấn')));
+      assert.strictEqual((await setStatus(token, 'confirmed')).status, 409);
+    });
+
+    test('Mở lại tin đã đóng: về chờ duyệt, không tự duyệt được', async () => {
+      const id = await createOpenFptJob(fptToken, adminToken);
+      const setJob = (status) => request(`/jobs/${id}/status`, {
+        method: 'PATCH', headers: authHeader(fptToken), body: JSON.stringify({ status })
+      });
+      assert.strictEqual((await setJob('closed')).status, 200);
+      assert.strictEqual((await setJob('approved')).status, 403);
+      assert.strictEqual((await setJob('pending')).status, 200);
+      const mine = (await request('/jobs/company/my-jobs', { headers: authHeader(fptToken) })).data.data;
+      assert.strictEqual(mine.find((j) => j.id === id).status, 'pending');
     });
 
     test('Doanh nghiệp khác vẫn bị chặn 403 trước khi xét trạng thái', async () => {

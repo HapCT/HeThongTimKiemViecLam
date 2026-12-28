@@ -91,7 +91,7 @@ export default function ApplyModal({ visible, job, onClose, onSuccess }) {
             type="primary"
             onClick={() => {
               onClose();
-              navigate('/login');
+              navigate(`/login?redirect=${encodeURIComponent(`/jobs/${job.id}?apply=1`)}`);
             }}
           >
             Đăng nhập để ứng tuyển

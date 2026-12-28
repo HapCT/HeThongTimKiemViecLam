@@ -106,7 +106,9 @@ export default function CompanyInterviewsPage() {
             aria-label="Đổi trạng thái phỏng vấn"
           >
             <Option value="scheduled">{statusText('interview', 'scheduled')}</Option>
-            <Option value="confirmed">{statusText('interview', 'confirmed')}</Option>
+            {/* Chỉ sinh viên xác nhận hoặc từ chối được lịch */}
+            <Option value="confirmed" disabled>{statusText('interview', 'confirmed')}</Option>
+            <Option value="declined" disabled>{statusText('interview', 'declined')}</Option>
             <Option value="done">{statusText('interview', 'done')}</Option>
             <Option value="cancelled">{statusText('interview', 'cancelled')}</Option>
           </Select>

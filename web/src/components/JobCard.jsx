@@ -104,7 +104,7 @@ export default function JobCard({ job, onSelect, reason }) {
               ghost
               onClick={(e) => {
                 e.stopPropagation();
-                onSelect(job, true); // true = mở thẳng form ứng tuyển
+                navigate(`/jobs/${job.id}?apply=1`); // apply=1: trang chi tiết mở sẵn form ứng tuyển
               }}
             >
               Ứng tuyển

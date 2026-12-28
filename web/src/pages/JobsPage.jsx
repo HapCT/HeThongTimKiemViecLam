@@ -108,6 +108,12 @@ export default function JobsPage() {
     setSearchParams(next, { replace: true });
   };
 
+  // Đổi bộ lọc thì về trang 1, kẻo đang ở trang sau mà kết quả ít đi lại thấy danh sách trống
+  const changeFilter = (setFilter) => (value) => {
+    setFilter(value);
+    setPage(1);
+  };
+
   const handleResetFilters = () => {
     setKeyword('');
     setCategoryId('');
@@ -143,7 +149,7 @@ export default function JobsPage() {
                 prefix={<SearchOutlined className="jobs-page__icon" />}
                 placeholder="Tiêu đề, kỹ năng..."
                 value={keyword}
-                onChange={(e) => setKeyword(e.target.value)}
+                onChange={(e) => changeFilter(setKeyword)(e.target.value)}
                 allowClear
               />
             </div>
@@ -153,7 +159,7 @@ export default function JobsPage() {
               <Select
                 placeholder="Tất cả ngành nghề"
                 value={categoryId || undefined}
-                onChange={setCategoryId}
+                onChange={changeFilter(setCategoryId)}
                 allowClear
                 aria-label="Ngành nghề"
                 className="jobs-page__select"
@@ -171,7 +177,7 @@ export default function JobsPage() {
               <Select
                 placeholder="Tất cả địa điểm"
                 value={location || undefined}
-                onChange={setLocation}
+                onChange={changeFilter(setLocation)}
                 allowClear
                 aria-label="Địa điểm"
                 className="jobs-page__select"
@@ -187,7 +193,7 @@ export default function JobsPage() {
               <span className="jobs-page__label">Hình thức làm việc</span>
               <Radio.Group
                 value={jobType}
-                onChange={(e) => setJobType(e.target.value)}
+                onChange={(e) => changeFilter(setJobType)(e.target.value)}
                 className="jobs-page__radios"
               >
                 <Radio value="">Tất cả hình thức</Radio>
@@ -201,7 +207,7 @@ export default function JobsPage() {
               <span className="jobs-page__label">Mức lương, trợ cấp</span>
               <Radio.Group
                 value={salaryFilter}
-                onChange={(e) => setSalaryFilter(e.target.value)}
+                onChange={(e) => changeFilter(setSalaryFilter)(e.target.value)}
                 className="jobs-page__radios"
               >
                 <Radio value="">Tất cả mức lương</Radio>

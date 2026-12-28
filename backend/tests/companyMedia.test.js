@@ -123,12 +123,17 @@ describe('=== ẢNH CÔNG TY & ĐỐI TÁC ===', () => {
     assert.equal(page.is_partner, 1);
     assert.equal(page.partner_since, 2024);
     assert.equal(page.partner_note, 'Ký thoả thuận thực tập.');
+    // Trang chi tiết tin chỉ ghi "đã ký thoả thuận" khi công ty đúng là đối tác
+    const { jobs } = (await request(`/jobs?company_id=${COMPANY_ID}`)).data.data;
+    const jobPartner = async () => (await request(`/jobs/${jobs[0].id}`)).data.data.is_partner;
+    assert.equal(await jobPartner(), 1);
 
     await patch(admin, { is_partner: false, partner_since: 2024, partner_note: 'bỏ' });
     page = (await request(`/companies/${COMPANY_ID}`)).data.data;
     assert.equal(page.is_partner, 0);
     assert.equal(page.partner_since, null, 'Tắt đối tác thì xoá năm ký');
     assert.equal(page.partner_note, null);
+    assert.equal(await jobPartner(), 0);
 
     assert.equal((await request('/admin/companies/999999/partner', { method: 'PATCH', headers: auth(admin), body: JSON.stringify({ is_partner: true }) })).status, 404);
   });

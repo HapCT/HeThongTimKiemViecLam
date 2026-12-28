@@ -44,9 +44,9 @@ function buildJobFilters({
   }
 
   if (keyword) {
-    whereClauses.push('(j.title LIKE ? OR j.description LIKE ? OR comp.name LIKE ?)');
+    whereClauses.push('(j.title LIKE ? OR j.description LIKE ? OR j.requirements LIKE ? OR comp.name LIKE ?)');
     const kw = `%${String(keyword).trim()}%`;
-    params.push(kw, kw, kw);
+    params.push(kw, kw, kw, kw);
   }
 
   if (min_salary) {

@@ -77,9 +77,10 @@ export default function JobDetailPage() {
         setJob(res.data);
         setSaved(Boolean(res.data.is_saved));
         remindDeadline(res.data);
-        // Đến từ "Xem tin và ứng tuyển" của lời mời: mở sẵn hộp nộp đơn nếu còn nộp được
+        // Đến từ lời mời hoặc nút "Ứng tuyển" trên thẻ tin: mở sẵn hộp nộp đơn nếu còn nộp được
+        // (chưa đăng nhập thì hộp này hướng dẫn đăng nhập)
         if (searchParams.get('apply') === '1') {
-          if (isCandidate && !res.data.application_status && !isDeadlinePassed(res.data.deadline)) {
+          if (!res.data.application_status && !isDeadlinePassed(res.data.deadline)) {
             setApplyModalOpen(true);
           }
           setSearchParams({}, { replace: true });
@@ -365,12 +366,14 @@ export default function JobDetailPage() {
                 </Button>
               )}
 
-              <p className="job-detail__trust">
-                <SafetyCertificateOutlined />
-                <span>
-                  Doanh nghiệp đối tác đã ký thoả thuận tiếp nhận sinh viên thực tập với UTEHY. Nhà trường hỗ trợ sinh viên trong suốt kỳ thực tập.
-                </span>
-              </p>
+              {Boolean(job.is_partner) && (
+                <p className="job-detail__trust">
+                  <SafetyCertificateOutlined />
+                  <span>
+                    Doanh nghiệp đối tác đã ký thoả thuận tiếp nhận sinh viên thực tập với UTEHY. Nhà trường hỗ trợ sinh viên trong suốt kỳ thực tập.
+                  </span>
+                </p>
+              )}
             </div>
           </aside>
 

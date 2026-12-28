@@ -927,3 +927,16 @@ Hiện trạng:
   - Đã trả dữ liệu Rikkeisoft về như seed và xoá ảnh thử.
 - Web build ổn, lint 29 cảnh báo (không tăng).
 - CSDL dev đã seed lại theo kế hoạch.
+
+# Sửa 4 lỗi tìm việc và ứng tuyển (28/12/2026)
+
+- [x] Trang chi tiết tin chỉ ghi "đã ký thoả thuận với UTEHY" khi `is_partner = 1` (API chi tiết tin trả thêm trường này).
+- [x] Trang Việc làm: đổi bộ lọc nào cũng về trang 1.
+- [x] Tìm từ khoá trong cả phần yêu cầu. `buildJobFilters` dùng chung nên chatbot và cảnh báo việc mới cũng đổi theo.
+- [x] Nút "Ứng tuyển" trên thẻ tin mở sẵn form nộp đơn (`?apply=1`), sửa ở `JobCard` nên trang công ty, việc tương tự và tin đã lưu cũng được. Khách thấy hộp mời đăng nhập.
+
+## Review
+- Test 147/147, chạy 3 lượt liền (thêm 1 ca tìm trong yêu cầu, thêm kiểm `is_partner` vào ca bật/tắt đối tác).
+- Sửa test cũ hay lệch: "Số tin của ngành và doanh nghiệp" so cả MoMo trong khi `connections.test.js` chạy song song đang đăng tin cho MoMo.
+- Browser (CSDL tạm, đã xoá): cả 5 bộ lọc từ trang 2, FPT/Rikkeisoft, tìm "OWASP", nộp đơn từ 3 trang ở khổ máy tính và 375px. Chưa bấm gửi hồ sơ.
+- Web build ổn, lint 29 cảnh báo (không tăng).

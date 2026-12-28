@@ -21,11 +21,21 @@ describe('=== DANH SÁCH TIN: SẮP XẾP VÀ SỐ TIN ĐANG MỞ ===', () => {
     assert.deepStrictEqual(created, [...created].sort((a, b) => b - a));
   });
 
+  test('Từ khoá chỉ có trong phần yêu cầu vẫn tìm ra tin', async () => {
+    const res = await request('/jobs?limit=50&keyword=OWASP');
+    assert.strictEqual(res.status, 200);
+    const { jobs, pagination } = res.data.data;
+    const hit = jobs.find((j) => /OWASP/i.test(j.requirements));
+    assert.ok(hit, 'phải có tin ghi OWASP ở phần yêu cầu');
+    assert.ok(!/OWASP/i.test(`${hit.title} ${hit.description} ${hit.company_name}`), 'dữ liệu mẫu phải chỉ ghi ở phần yêu cầu');
+    assert.strictEqual(pagination.total, jobs.length);
+  });
+
   test('Số tin của ngành và doanh nghiệp khớp với số tin đang mở', async () => {
-    // Các file test khác chạy song song và tạo tin cho FPT (company 1) ở ngành 1, nên bỏ hai mục đó ra
+    // Các file test khác chạy song song và tạo tin ở ngành 1 cho FPT (company 1) và MoMo (company 4), nên bỏ các mục đó ra
     const jobs = (await request('/jobs?limit=50')).data.data.jobs;
     const categories = (await request('/categories')).data.data.filter((c) => c.id !== 1);
-    const companies = (await request('/companies')).data.data.filter((c) => c.id !== 1);
+    const companies = (await request('/companies')).data.data.filter((c) => ![1, 4].includes(c.id));
     assert.ok(categories.length > 0 && companies.length > 0);
 
     for (const cat of categories) {

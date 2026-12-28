@@ -108,7 +108,7 @@ exports.getJobById = async (req, res) => {
       SELECT j.*,
              comp.name AS company_name, comp.logo_url AS company_logo, comp.address AS company_address,
              comp.website AS company_website, comp.phone AS company_phone, comp.industry AS company_industry,
-             comp.size AS company_size, comp.description AS company_description,
+             comp.size AS company_size, comp.description AS company_description, comp.is_partner,
              cat.name AS category_name,
              (SELECT COUNT(*) FROM applications a WHERE a.job_id = j.id) AS applicant_count,
              (SELECT COUNT(*) FROM saved_jobs sj WHERE sj.job_id = j.id AND sj.candidate_id = ?) AS is_saved,

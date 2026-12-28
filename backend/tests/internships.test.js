@@ -250,6 +250,100 @@ describe('=== THEO DÕI THỰC TẬP ===', () => {
     ok(await send('POST', `/internships/${other}/confirm`, student.token, { start_date: await today() }));
   });
 
+  // ---------- Giảng viên hướng dẫn ----------
+  async function newLecturer(name) {
+    const email = `gv.${name}.${stamp}@utehy.edu.vn`;
+    const id = ok(await send('POST', '/admin/lecturers', admin, { email: email.toUpperCase(), password: 'Password123!', full_name: `Giảng viên ${name}`, department: 'CNPM' }), 201).data.id;
+    return { id, email, token: await login(email, 'Password123!') };
+  }
+  const assign = (ids, lecturerId, token = admin) => send('POST', '/internships/assign', token, { internship_ids: ids, lecturer_id: lecturerId });
+  const notesOf = async (token) => (await get('/notifications', token)).data.data.filter((n) => n.type === 'internship');
+
+  test('Giảng viên: chỉ Khoa tạo được tài khoản, trùng email bị chặn, không tự đăng ký được', async () => {
+    const lecturer = await newLecturer('tao');
+    const me = (await get('/auth/me', lecturer.token)).data.data;
+    assert.deepStrictEqual([me.role, me.lecturer_name, me.department], ['lecturer', 'Giảng viên tao', 'CNPM']);
+    const body = { email: lecturer.email, password: 'Password123!', full_name: 'Trùng' };
+    assert.strictEqual((await send('POST', '/admin/lecturers', admin, body)).status, 409);
+    assert.strictEqual((await send('POST', '/admin/lecturers', admin, { ...body, email: 'sai' })).status, 400);
+    assert.strictEqual((await send('POST', '/admin/lecturers', admin, { ...body, email: `x.${lecturer.email}`, full_name: ' ' })).status, 400);
+    for (const token of [company, lecturer.token]) {
+      assert.strictEqual((await send('POST', '/admin/lecturers', token, { ...body, email: `y.${lecturer.email}` })).status, 403);
+    }
+    assert.strictEqual((await send('POST', '/auth/register', '', { ...body, email: `z.${lecturer.email}`, role: 'lecturer', fullName: 'x' })).status, 400);
+    const users = (await get(`/admin/users?role=lecturer&keyword=${encodeURIComponent('Giảng viên tao')}`, admin)).data.data;
+    assert.strictEqual(users.length, 1);
+  });
+
+  test('Giảng viên không vào được phần của Khoa, doanh nghiệp và CV', async () => {
+    const { token } = await newLecturer('cam');
+    const { cvId } = await newStudent('cv');
+    for (const url of ['/admin/users', '/admin/lecturers', '/stats/admin', '/applications/company/all', '/interviews/company', `/candidates/cvs/${cvId}`]) {
+      assert.strictEqual((await get(url, token)).status, 403, url);
+    }
+  });
+
+  test('Phân công: giảng viên chỉ thấy sinh viên của mình, đổi giảng viên thì mất quyền', async () => {
+    const [a, b] = [await activeInternship('pca'), await activeInternship('pcb')];
+    const [first, second] = [await newLecturer('mot'), await newLecturer('hai')];
+    assert.strictEqual((await get(`/internships/${a.id}`, first.token)).status, 404);
+    ok(await assign([a.id, b.id, b.id], first.id));
+    assert.deepStrictEqual((await get('/internships', first.token)).data.data.map((i) => i.id).sort(), [a.id, b.id].sort());
+    assert.strictEqual((await get('/internships', second.token)).data.data.length, 0);
+    assert.strictEqual((await get('/admin/lecturers', admin)).data.data.find((l) => l.id === first.id).student_count, 2);
+    assert.strictEqual((await notesOf(first.token)).length, 1);
+    assert.ok((await notesOf(a.student.token)).some((n) => n.body.includes('Giảng viên mot')));
+    assert.strictEqual((await detail(a.id, a.student.token)).lecturer_name, 'Giảng viên mot');
+
+    // Phân lại đúng người cũ thì không báo lần nữa
+    ok(await assign([a.id], first.id));
+    assert.strictEqual((await notesOf(first.token)).length, 1);
+
+    ok(await assign([a.id], second.id));
+    assert.strictEqual((await get(`/internships/${a.id}`, first.token)).status, 404);
+    assert.strictEqual((await get(`/internships/${a.id}`, second.token)).status, 200);
+    ok(await assign([a.id], null));
+    assert.strictEqual((await get(`/internships/${a.id}`, second.token)).status, 404);
+    const unassigned = (await get(`/internships?lecturer=none&keyword=${encodeURIComponent('Thực tập pc')}`, admin)).data.data;
+    assert.deepStrictEqual(unassigned.map((i) => i.id), [a.id]);
+  });
+
+  test('Phân công sai: một mã sai hoặc đã kết thúc thì không phân ai; giảng viên bị khoá; sai vai trò', async () => {
+    const [a, stopped] = [await activeInternship('saia'), await activeInternship('saib')];
+    ok(await send('POST', `/internships/${stopped.id}/stop`, admin, { reason: 'Dừng thử' }));
+    const lecturer = await newLecturer('sai');
+    assert.strictEqual((await assign([a.id, 99999999], lecturer.id)).status, 404);
+    assert.strictEqual((await assign([a.id, stopped.id], lecturer.id)).status, 409);
+    assert.strictEqual((await assign([], lecturer.id)).status, 400);
+    assert.strictEqual((await assign([a.id], 99999999)).status, 400);
+    assert.strictEqual((await detail(a.id, admin)).lecturer_id, null);
+    for (const token of [company, lecturer.token, a.student.token]) assert.strictEqual((await assign([a.id], lecturer.id, token)).status, 403);
+    await pool.query("UPDATE users SET status = 'locked' WHERE email = ?", [lecturer.email]);
+    assert.strictEqual((await assign([a.id], lecturer.id)).status, 400);
+  });
+
+  test('Giảng viên nhận xét, nhận thông báo và chấm; không dừng được kỳ; không chấm sinh viên người khác', async () => {
+    const { student, id } = await activeInternship('gvcham');
+    const [lecturer, other] = [await newLecturer('cham'), await newLecturer('khac')];
+    ok(await assign([id], lecturer.id));
+    ok(await send('PUT', `/internships/${id}/logs/1`, student.token, { content: 'Tuần đầu' }));
+    ok(await send('PATCH', `/internships/${id}/logs/1/feedback`, lecturer.token, { feedback: 'Cần cụ thể hơn' }));
+    ok(await send('PATCH', `/internships/${id}/logs/1/feedback`, company, { feedback: 'Ổn' }));
+    const log = (await detail(id, student.token)).logs[0];
+    assert.deepStrictEqual([log.faculty_feedback, log.company_feedback], ['Cần cụ thể hơn', 'Ổn']);
+    ok(await sendReport(id, student.token));
+    ok(await send('PUT', `/internships/${id}/company-evaluation`, company, { score: 8, comment: 'Tốt' }));
+    const titles = (await notesOf(lecturer.token)).map((n) => n.title);
+    for (const t of ['Nhật ký thực tập tuần 1', 'Báo cáo thực tập mới', 'Đánh giá thực tập từ doanh nghiệp']) assert.ok(titles.includes(t), t);
+
+    assert.strictEqual((await send('POST', `/internships/${id}/stop`, lecturer.token, { reason: 'x' })).status, 403);
+    assert.strictEqual((await send('POST', `/internships/${id}/grade`, other.token, { score: 1 })).status, 404);
+    ok(await send('POST', `/internships/${id}/grade`, lecturer.token, { score: 9 }));
+    const row = await detail(id, student.token);
+    assert.deepStrictEqual([row.status, row.faculty_score, row.graded_by_lecturer], ['completed', 9, 'Giảng viên cham']);
+    assert.strictEqual(row.lecturer_user_id, undefined);
+  });
+
   test('Danh sách của Khoa: lọc trạng thái, tìm tên, phân trang và số đếm khớp nhau', async () => {
     await activeInternship('timkiem');
     const search = `keyword=${encodeURIComponent('Thực tập timkiem')}`;

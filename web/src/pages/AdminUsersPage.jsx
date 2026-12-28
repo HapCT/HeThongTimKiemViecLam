@@ -19,18 +19,22 @@ import {
   LockOutlined,
   UnlockOutlined,
   SearchOutlined,
-  FileExcelOutlined
+  FileExcelOutlined,
+  PlusOutlined
 } from '@ant-design/icons';
 import api from '../api/client';
 import PageHeader from '../components/ui/PageHeader';
 import StatusTag from '../components/ui/StatusTag';
 import EmptyState from '../components/ui/EmptyState';
 import PartnerModal from '../components/PartnerModal';
+import CreateLecturerModal from '../components/CreateLecturerModal';
+import { ROLES } from '../utils/roles';
 import { statusText } from '../utils/statusLabels';
 import './AdminUsersPage.css';
 
 const { Text } = Typography;
 const { Option } = Select;
+const nameOf = (u) => u.candidate_name || u.company_name || u.lecturer_name || 'Quản trị viên';
 
 export default function AdminUsersPage() {
   const [users, setUsers] = useState([]);
@@ -38,6 +42,7 @@ export default function AdminUsersPage() {
   const [keyword, setKeyword] = useState('');
   const [loading, setLoading] = useState(true);
   const [partnerEditing, setPartnerEditing] = useState(null); // dòng doanh nghiệp đang sửa trạng thái đối tác
+  const [addingLecturer, setAddingLecturer] = useState(false);
 
   // Realtime Tax Modal
   const [taxModalOpen, setTaxModalOpen] = useState(false);
@@ -116,12 +121,6 @@ export default function AdminUsersPage() {
     }
   };
 
-  const roleText = {
-    candidate: 'Sinh viên',
-    company: 'Doanh nghiệp',
-    admin: 'Quản trị viên'
-  };
-
   const columns = [
     {
       title: 'Tài khoản',
@@ -134,7 +133,7 @@ export default function AdminUsersPage() {
           />
           <div className="ausers__account-text">
             <div className="ausers__name">
-              {record.candidate_name || record.company_name || 'Quản trị viên'}
+              {nameOf(record)}
             </div>
             <div className="ausers__email">{record.email}</div>
           </div>
@@ -146,7 +145,7 @@ export default function AdminUsersPage() {
       dataIndex: 'role',
       key: 'role',
       render: (role) => (
-        <span className={`ausers__role ausers__role--${role}`}>{roleText[role] || role}</span>
+        <span className={`ausers__role ausers__role--${role}`}>{ROLES[role]?.label || role}</span>
       )
     },
     {
@@ -217,6 +216,14 @@ export default function AdminUsersPage() {
             </div>
           );
         }
+        if (record.role === 'lecturer') {
+          return (
+            <div className="ausers__details">
+              <div>Bộ môn: {record.department || '---'}</div>
+              <div>SĐT: {record.lecturer_phone || '---'}</div>
+            </div>
+          );
+        }
         return <span className="ausers__system">Hệ thống</span>;
       }
     },
@@ -271,11 +278,11 @@ export default function AdminUsersPage() {
     }
     const data = users.map((u, idx) => ({
       'STT': idx + 1,
-      'Vai trò': u.role === 'admin' ? 'Quản trị viên' : u.role === 'company' ? 'Doanh nghiệp' : 'Sinh viên',
-      'Tên người dùng / Đơn vị': u.role === 'company' ? u.company_name : u.candidate_name || 'Quản trị viên',
+      'Vai trò': ROLES[u.role]?.label || u.role,
+      'Tên người dùng / Đơn vị': nameOf(u),
       'Email': u.email,
-      'Số điện thoại': u.role === 'company' ? u.company_phone : u.candidate_phone || '',
-      'Thông tin bổ sung': u.role === 'company' ? `MST: ${u.tax_code || '---'}` : `Trường: ${u.university || 'UTEHY'} - ${u.major || ''}`,
+      'Số điện thoại': u.company_phone || u.candidate_phone || u.lecturer_phone || '',
+      'Thông tin bổ sung': { company: `MST: ${u.tax_code || '---'}`, candidate: `Trường: ${u.university || 'UTEHY'} - ${u.major || ''}`, lecturer: `Bộ môn: ${u.department || '---'}` }[u.role] || '',
       'Trạng thái': u.status === 'active' ? 'Hoạt động' : 'Bị khóa',
       'Ngày tạo tài khoản': new Date(u.created_at).toLocaleDateString('vi-VN')
     }));
@@ -301,14 +308,28 @@ export default function AdminUsersPage() {
           }}
         />
       )}
+      {addingLecturer && (
+        <CreateLecturerModal
+          onClose={() => setAddingLecturer(false)}
+          onSaved={() => {
+            setAddingLecturer(false);
+            fetchUsers();
+          }}
+        />
+      )}
       <div className="app-container">
         <PageHeader
           title="Tài khoản người dùng"
-          description="Xem danh sách và kiểm soát quyền truy cập của sinh viên và doanh nghiệp."
+          description="Xem danh sách và kiểm soát quyền truy cập của sinh viên, doanh nghiệp và giảng viên."
           actions={
-            <Button icon={<FileExcelOutlined />} onClick={handleExportUsers}>
-              Xuất Excel
-            </Button>
+            <>
+              <Button icon={<FileExcelOutlined />} onClick={handleExportUsers}>
+                Xuất Excel
+              </Button>
+              <Button type="primary" icon={<PlusOutlined />} onClick={() => setAddingLecturer(true)}>
+                Thêm giảng viên
+              </Button>
+            </>
           }
         />
 
@@ -330,6 +351,7 @@ export default function AdminUsersPage() {
             <Option value="all">Tất cả vai trò</Option>
             <Option value="candidate">Sinh viên</Option>
             <Option value="company">Doanh nghiệp</Option>
+            <Option value="lecturer">Giảng viên</Option>
             <Option value="admin">Quản trị viên</Option>
           </Select>
         </div>

@@ -125,6 +125,7 @@ export const AuthProvider = ({ children }) => {
         isAuthenticated: !!user,
         isCandidate: user?.role === 'candidate',
         isCompany: user?.role === 'company',
+        isLecturer: user?.role === 'lecturer',
         isAdmin: user?.role === 'admin'
       }}
     >

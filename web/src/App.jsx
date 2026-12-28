@@ -30,7 +30,7 @@ const CandidateInterviewsPage = lazy(() => import('./pages/CandidateInterviewsPa
 const CandidateInternshipPage = lazy(() => import('./pages/CandidateInternshipPage'));
 const CandidateInvitationsPage = lazy(() => import('./pages/CandidateInvitationsPage'));
 
-// Dùng chung cho doanh nghiệp và Khoa
+// Dùng chung cho doanh nghiệp, giảng viên và Khoa
 const InternshipsPage = lazy(() => import('./pages/InternshipsPage'));
 const InternshipDetailPage = lazy(() => import('./pages/InternshipDetailPage'));
 
@@ -66,6 +66,9 @@ export default function App() {
           colorSuccess: '#2E7D4F',
           colorWarning: '#C9A227',
           colorError: '#B4412F',
+          // Dòng bảng và mục đang chọn: màu antd tự suy ra quá đậm, chữ phụ không đọc được
+          controlItemBgActive: '#E6F0EC',
+          controlItemBgActiveHover: '#DCEAE4',
           colorText: '#1C2B27',
           colorTextSecondary: '#4E5E59',
           colorTextTertiary: '#7D8B86',
@@ -185,6 +188,18 @@ export default function App() {
                     <Route path="/company/internships/:id" element={<InternshipDetailPage />} />
                     <Route path="/company/messages" element={<MessagesPage />} />
                     <Route path="/company/profile" element={<CompanyProfilePage />} />
+                  </Route>
+
+                  {/* Giảng viên hướng dẫn */}
+                  <Route
+                    element={
+                      <ProtectedRoute allowedRoles={['lecturer']}>
+                        <DashboardLayout area="lecturer" />
+                      </ProtectedRoute>
+                    }
+                  >
+                    <Route path="/lecturer/internships" element={<InternshipsPage />} />
+                    <Route path="/lecturer/internships/:id" element={<InternshipDetailPage />} />
                   </Route>
 
                   {/* Quản trị */}

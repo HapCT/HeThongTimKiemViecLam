@@ -1000,7 +1000,7 @@ Mục tiêu: sinh viên nhìn thẻ tin là biết thực tập bao lâu, mấy 
 - CSDL dev chưa chạy migration: người dùng tự chạy `npm run migrate`.
 - Chưa thử Gemini thật với tin có kỹ năng (test dùng nội dung gửi đi, không gọi AI).
 
-# Theo dõi thực tập sau khi trúng tuyển (28/12/2026) — đợt 1 xong, đợt 2 chưa làm
+# Theo dõi thực tập sau khi trúng tuyển (28/12/2026) — cả hai đợt đã xong
 
 Mục tiêu: hệ thống không dừng ở "Trúng tuyển". Sinh viên, doanh nghiệp và Khoa cùng theo dõi một kỳ thực tập từ lúc nhận việc đến lúc có điểm.
 
@@ -1049,11 +1049,11 @@ Trạng thái: `pending` → `active` → `completed`; `pending` → `declined` 
 - [x] `seed.js`: một kỳ đang diễn ra có vài tuần nhật ký, một kỳ đã xong có điểm, một kỳ chờ xác nhận.
 
 ## Đợt 2: Giảng viên hướng dẫn
-- [ ] `users.role` thêm `lecturer`; bảng `lecturers` (họ tên, bộ môn, điện thoại); `internships.lecturer_id` cho phép trống.
-- [ ] Khoa tạo tài khoản giảng viên ở trang Người dùng. Trang đăng ký công khai không cho chọn vai trò này.
-- [ ] Khoa phân giảng viên, chọn nhiều sinh viên một lần; hiện số sinh viên mỗi giảng viên đang nhận.
-- [ ] Giảng viên `/lecturer/internships`: chỉ thấy sinh viên được phân, nhận xét nhật ký, chấm báo cáo. Khoa vẫn làm thay được.
-- [ ] Rà mọi chỗ đang ngầm hiểu chỉ có ba vai trò: Navbar, đăng nhập, `ProtectedRoute`, lọc người dùng, app mobile.
+- [x] `users.role` thêm `lecturer`; bảng `lecturers` (họ tên, bộ môn, điện thoại); `internships.lecturer_id` cho phép trống.
+- [x] Khoa tạo tài khoản giảng viên ở trang Người dùng. Trang đăng ký công khai không cho chọn vai trò này.
+- [x] Khoa phân giảng viên, chọn nhiều sinh viên một lần; hiện số sinh viên mỗi giảng viên đang nhận.
+- [x] Giảng viên `/lecturer/internships`: chỉ thấy sinh viên được phân, nhận xét nhật ký, chấm báo cáo. Khoa vẫn làm thay được.
+- [x] Rà mọi chỗ đang ngầm hiểu chỉ có ba vai trò: Navbar, đăng nhập, `ProtectedRoute`, lọc người dùng, app mobile.
 
 ## Kiểm chứng (mỗi đợt)
 - [x] Test: cả luồng thành công; sai vai trò, sai chủ; hai kỳ cùng lúc; tuần tương lai; chấm khi thiếu báo cáo; tệp sai loại, quá cỡ; người ngoài tải báo cáo; điểm bị lộ trước khi kết thúc; bỏ thử một chỗ kiểm quyền thì test phải hỏng.
@@ -1072,3 +1072,12 @@ Trạng thái: `pending` → `active` → `completed`; `pending` → `declined` 
 - Thêm biến `RATE_LIMIT` (mặc định 500 như cũ) vì bộ test đã vượt 500 lượt gọi trong 15 phút.
 - Seed: thêm tin 16 (đã đóng) và lùi ngày tạo tài khoản 1, 2, 10 để có một kỳ đã hoàn thành.
 - Lỗi có sẵn, chưa sửa: khổ 375px, thanh trên cùng của tài khoản doanh nghiệp rộng hơn màn hình khoảng 20px do nút "Đăng tin"; khổ 1280px, menu trên của sinh viên và doanh nghiệp bị cắt mục cuối (sinh viên vào Thực tập qua menu tài khoản, chuông hoặc trang Đã ứng tuyển).
+
+## Review đợt 2 (28/12/2026)
+- 174/174 test đạt (thêm 5). Bỏ thử điều kiện "chỉ sinh viên được phân" và điều kiện trạng thái khi phân: test tương ứng đều hỏng.
+- Migration 008 chạy hai lần trên CSDL tạm: cấu trúc khớp `job_system.sql`, dữ liệu cũ không đổi.
+- Trình duyệt: Khoa tạo giảng viên, phân 2 sinh viên; giảng viên đăng nhập, nhận xét, chấm; sinh viên thấy ngay. Trang giảng viên và trang Khoa không tràn ở 375px.
+- Quyết định thêm: giảng viên không được dừng kỳ (chỉ Khoa). Chưa phân giảng viên thì thông báo báo cáo về Khoa. Kỳ đã kết thúc thì không đổi giảng viên.
+- Tên và trang chính của vai trò gom về `web/src/utils/roles.js`, thêm vai trò sau này chỉ sửa một chỗ chính.
+- Sửa kèm: nền dòng đang chọn trong bảng (antd tự suy ra) quá đậm, chữ phụ không đọc được; đặt lại ở theme.
+- App mobile vốn đã từ chối tài khoản không phải sinh viên; chỉ sửa câu báo cho nhắc cả giảng viên.

@@ -81,7 +81,7 @@ const POSTED_DAYS_AGO = { 1: 52, 2: 48, 3: 44, 4: 41, 5: 37, 6: 33, 7: 30, 8: 45
 // Ngày tạo tài khoản, rải trong 12 tuần cho biểu đồ "tài khoản mới".
 // Doanh nghiệp tạo trước tin sớm nhất của mình, sinh viên tạo trước đơn sớm nhất.
 // FPT (2) và Lê Quang Minh (10) có kỳ thực tập đã xong nên tài khoản tạo sớm hơn, nằm ngoài biểu đồ 12 tuần.
-const USER_CREATED_DAYS_AGO = { 1: 130, 2: 125, 3: 76, 4: 69, 5: 62, 6: 57, 7: 80, 8: 73, 9: 66, 10: 110, 11: 57 };
+const USER_CREATED_DAYS_AGO = { 1: 130, 2: 125, 3: 76, 4: 69, 5: 62, 6: 57, 7: 80, 8: 73, 9: 66, 10: 110, 11: 57, 12: 128, 13: 128 };
 // Ngày nộp của 7 đơn mẫu (số ngày trước hôm nay)
 const APPLIED_DAYS_AGO = { 1: 18, 2: 20, 3: 4, 4: 10, 5: 12, 6: 30, 7: 21, 8: 100 };
 
@@ -146,6 +146,7 @@ async function seed() {
     await conn.query('TRUNCATE TABLE candidates');
     await conn.query('TRUNCATE TABLE companies');
     await conn.query('TRUNCATE TABLE categories');
+    await conn.query('TRUNCATE TABLE lecturers');
     await conn.query('TRUNCATE TABLE users');
     await conn.query('SET FOREIGN_KEY_CHECKS = 1');
     console.log('✓ Làm sạch toàn bộ các bảng dữ liệu thành công');
@@ -164,7 +165,7 @@ async function seed() {
     }
     console.log(`✓ Đã thêm ${categories.length} danh mục ngành nghề`);
 
-    // 2. Users (1 Admin, 5 Companies, 5 Candidates)
+    // 2. Users (1 Admin, 5 Companies, 5 Candidates, 2 giảng viên)
     const users = [
       // 1 Admin
       { id: 1, uid: 'uid_admin_01', email: 'admin@utehy.edu.vn', role: 'admin', status: 'active' },
@@ -181,7 +182,11 @@ async function seed() {
       { id: 8, uid: 'uid_cand_an', email: 'nguyenvanan@utehy.edu.vn', role: 'candidate', status: 'active' },
       { id: 9, uid: 'uid_cand_mai', email: 'tranthimai@utehy.edu.vn', role: 'candidate', status: 'active' },
       { id: 10, uid: 'uid_cand_minh', email: 'lequangminh@utehy.edu.vn', role: 'candidate', status: 'active' },
-      { id: 11, uid: 'uid_cand_thao', email: 'hoangthao@utehy.edu.vn', role: 'candidate', status: 'active' }
+      { id: 11, uid: 'uid_cand_thao', email: 'hoangthao@utehy.edu.vn', role: 'candidate', status: 'active' },
+
+      // 2 giảng viên hướng dẫn (tên hư cấu)
+      { id: 12, uid: 'uid_lect_01', email: 'giangvien1@utehy.edu.vn', role: 'lecturer', status: 'active' },
+      { id: 13, uid: 'uid_lect_02', email: 'giangvien2@utehy.edu.vn', role: 'lecturer', status: 'active' }
     ];
 
     for (const u of users) {
@@ -191,6 +196,11 @@ async function seed() {
       );
     }
     console.log(`✓ Đã thêm ${users.length} tài khoản người dùng có mật khẩu mã hóa bcrypt`);
+    await conn.query(
+      `INSERT INTO lecturers (id, user_id, full_name, department, phone) VALUES
+         (1, 12, 'ThS. Đỗ Minh Hải', 'Công nghệ phần mềm', '0901000001'),
+         (2, 13, 'TS. Vũ Thu Trang', 'Mạng máy tính và An toàn thông tin', '0901000002')`
+    );
 
     // 3. Companies Profile (5 công ty công nghệ đầu ngành)
     const companies = [
@@ -894,10 +904,12 @@ async function seed() {
       `UPDATE internships SET status = 'completed', start_date = ?, end_date = DATE_SUB(DATE_ADD(?, INTERVAL 2 MONTH), INTERVAL 1 DAY),
          report_url = 'seed_report_1.pdf', report_name = 'Báo cáo thực tập - Lê Quang Minh.pdf', report_submitted_at = ?,
          company_score = 8.5, company_comment = 'Cẩn thận, viết kịch bản kiểm thử rõ ràng. Cần chủ động hỏi hơn khi gặp vướng mắc.', company_evaluated_at = ?,
-         faculty_score = 8, faculty_comment = 'Báo cáo đủ nội dung, nên phân tích sâu hơn phần kiểm thử tự động.', graded_at = ?, graded_by = 1
+         faculty_score = 8, faculty_comment = 'Báo cáo đủ nội dung, nên phân tích sâu hơn phần kiểm thử tự động.', graded_at = ?, graded_by = 13
        WHERE application_id = 8`,
       [dateFromNow(-78), dateFromNow(-78), dateTimeFromNow(-15), dateTimeFromNow(-14), dateTimeFromNow(-10)]
     );
+    // Kỳ của Huy Anh do giảng viên 1 hướng dẫn, kỳ của Minh do giảng viên 2; các kỳ chờ xác nhận chưa phân để demo
+    await conn.query('UPDATE internships SET lecturer_id = IF(application_id = 2, 1, 2) WHERE application_id IN (2, 8)');
     const internshipLogs = [
       [2, 1, 'Làm quen quy trình của nhóm, cài môi trường và đọc tài liệu thư viện giao diện dùng chung. Sửa 2 lỗi hiển thị nhỏ trên trang danh sách.', 'Nắm quy trình nhanh. Tuần tới tập trung viết kiểm thử cho component.', null],
       [2, 2, 'Viết component bảng có sắp xếp và phân trang, thêm kiểm thử đơn vị. Còn vướng phần tối ưu số lần vẽ lại khi dữ liệu lớn.', null, null],

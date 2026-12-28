@@ -25,10 +25,12 @@ async function resolveUserFromToken(token) {
   const [users] = await pool.query(
     `SELECT u.id, u.firebase_uid, u.email, u.role, u.status,
             c.id AS candidate_id, c.full_name AS candidate_name,
-            comp.id AS company_id, comp.name AS company_name
+            comp.id AS company_id, comp.name AS company_name,
+            l.id AS lecturer_id, l.full_name AS lecturer_name
      FROM users u
      LEFT JOIN candidates c ON u.id = c.user_id
      LEFT JOIN companies comp ON u.id = comp.user_id
+     LEFT JOIN lecturers l ON u.id = l.user_id
      WHERE u.id = ?`,
     [userId]
   );
@@ -73,10 +75,12 @@ async function optionalAuth(req, res, next) {
       const [users] = await pool.query(
         `SELECT u.id, u.firebase_uid, u.email, u.role, u.status,
                 c.id AS candidate_id, c.full_name AS candidate_name,
-                comp.id AS company_id, comp.name AS company_name
+                comp.id AS company_id, comp.name AS company_name,
+                l.id AS lecturer_id, l.full_name AS lecturer_name
          FROM users u
          LEFT JOIN candidates c ON u.id = c.user_id
          LEFT JOIN companies comp ON u.id = comp.user_id
+         LEFT JOIN lecturers l ON u.id = l.user_id
          WHERE u.id = ?`,
         [userId]
       );

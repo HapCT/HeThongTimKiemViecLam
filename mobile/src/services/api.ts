@@ -116,7 +116,7 @@ export async function loginStudent(email: string, password: string) {
   // QUY TẮC QUAN TRỌNG: Trên Mobile CHỈ cho phép vai trò 'candidate' (Sinh viên)
   if (user?.role !== 'candidate') {
     throw new Error(
-      'Tài khoản Quản trị viên (Admin) và Doanh nghiệp chỉ được phép sử dụng trên hệ thống Web máy tính.\nỨng dụng di động chỉ dành riêng cho Ứng viên.'
+      'Tài khoản Quản trị viên, Doanh nghiệp và Giảng viên chỉ được phép sử dụng trên hệ thống Web máy tính.\nỨng dụng di động chỉ dành riêng cho Ứng viên.'
     );
   }
 

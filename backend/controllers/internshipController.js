@@ -22,14 +22,19 @@ const SELECT_INTERNSHIP = `
          a.candidate_id, DATE_FORMAT(a.applied_at, '%Y-%m-%d') AS applied_date,
          c.user_id AS candidate_user_id, c.full_name AS candidate_name, c.university, c.major, c.phone AS candidate_phone, u.email AS candidate_email,
          j.id AS job_id, j.title AS job_title, j.location AS job_location, j.duration_months, DATE_FORMAT(j.start_date, '%Y-%m-%d') AS job_start_date,
-         j.company_id, comp.user_id AS company_user_id, comp.name AS company_name, comp.logo_url AS company_logo`;
+         j.company_id, comp.user_id AS company_user_id, comp.name AS company_name, comp.logo_url AS company_logo,
+         i.lecturer_id, lect.full_name AS lecturer_name, lu.email AS lecturer_email, lect.phone AS lecturer_phone,
+         IF(lu.status = 'active', lu.id, NULL) AS lecturer_user_id,
+         (SELECT g.full_name FROM lecturers g WHERE g.user_id = i.graded_by) AS graded_by_lecturer`;
 const FROM_INTERNSHIP = `
   FROM internships i
   JOIN applications a ON a.id = i.application_id
   JOIN candidates c ON c.id = a.candidate_id
   JOIN users u ON u.id = c.user_id
   JOIN jobs j ON j.id = a.job_id
-  JOIN companies comp ON comp.id = j.company_id`;
+  JOIN companies comp ON comp.id = j.company_id
+  LEFT JOIN lecturers lect ON lect.id = i.lecturer_id
+  LEFT JOIN users lu ON lu.id = lect.user_id`;
 
 class HttpError extends Error {
   constructor(status, message) {
@@ -48,10 +53,11 @@ const handle = (label, fn) => async (req, res) => {
   }
 };
 
-// Điều kiện chỉ lấy kỳ thực tập người dùng được xem: của mình, của công ty mình, hoặc tất cả (Khoa)
+// Điều kiện chỉ lấy kỳ thực tập người dùng được xem: của mình, của công ty mình, được phân hướng dẫn, hoặc tất cả (Khoa)
 function scopeOf(user) {
   if (user.role === 'admin') return { sql: '1 = 1', params: [] };
   if (user.role === 'company') return { sql: 'j.company_id = ?', params: [user.company_id || 0] };
+  if (user.role === 'lecturer') return { sql: 'i.lecturer_id = ?', params: [user.lecturer_id || 0] };
   return { sql: 'a.candidate_id = ?', params: [user.candidate_id || 0] };
 }
 
@@ -65,7 +71,7 @@ async function findVisible(id, user, db = pool) {
 
 // Bỏ trường nội bộ; sinh viên chỉ thấy điểm khi Khoa đã kết thúc kỳ thực tập
 function present(row, user) {
-  const { candidate_user_id, company_user_id, report_url, company_score, company_comment, faculty_score, faculty_comment, ...rest } = row;
+  const { candidate_user_id, company_user_id, lecturer_user_id, report_url, company_score, company_comment, faculty_score, faculty_comment, ...rest } = row;
   const showScores = user.role !== 'candidate' || row.status === 'completed';
   const toNumber = (v) => (v === null ? null : Number(v));
   return {
@@ -108,8 +114,10 @@ async function change(req, fn) {
   }
 }
 
-async function adminNotices(title, body) {
-  const [admins] = await pool.query("SELECT id FROM users WHERE role = 'admin' AND status = 'active'");
+// Báo giảng viên hướng dẫn; chưa phân (hoặc tài khoản giảng viên bị khoá) thì báo Khoa
+async function facultyNotices(conn, row, title, body) {
+  if (row.lecturer_user_id) return [{ userId: row.lecturer_user_id, title, body }];
+  const [admins] = await conn.query("SELECT id FROM users WHERE role = 'admin' AND status = 'active'");
   return admins.map((a) => ({ userId: a.id, title, body }));
 }
 
@@ -139,6 +147,13 @@ exports.list = handle('listInternships', async (req, res) => {
   const scope = scopeOf(req.user);
   let where = scope.sql;
   const params = [...scope.params];
+  // ?lecturer=none: chưa phân giảng viên; ?lecturer=<id>: của một giảng viên
+  if (req.query.lecturer === 'none') {
+    where += ' AND i.lecturer_id IS NULL';
+  } else if (Number(req.query.lecturer) > 0) {
+    where += ' AND i.lecturer_id = ?';
+    params.push(Number(req.query.lecturer));
+  }
   if (keyword) {
     const like = `%${keyword.replace(/[\\%_]/g, '\\$&')}%`;
     where += ' AND (c.full_name LIKE ? OR u.email LIKE ? OR comp.name LIKE ? OR j.title LIKE ?)';
@@ -227,21 +242,24 @@ exports.saveLog = handle('saveInternshipLog', async (req, res) => {
       return [];
     }
     await conn.query('INSERT INTO internship_logs (internship_id, week_no, content) VALUES (?, ?, ?)', [row.id, week, req.body.content]);
-    return [{ userId: row.company_user_id, title: `Nhật ký thực tập tuần ${week}`, body: `${row.candidate_name} vừa gửi nhật ký tuần ${week} (${row.job_title}).` }];
+    const notice = { title: `Nhật ký thực tập tuần ${week}`, body: `${row.candidate_name} vừa gửi nhật ký tuần ${week} (${row.job_title}).` };
+    // Nhật ký tuần chỉ báo người trực tiếp theo dõi, không báo mọi admin
+    return [row.company_user_id, row.lecturer_user_id].filter(Boolean).map((userId) => ({ userId, ...notice }));
   });
   res.json({ success: true, message: 'Đã lưu nhật ký' });
 });
 
-// PATCH /api/internships/:id/logs/:week/feedback (doanh nghiệp, Khoa) — { feedback }
+// PATCH /api/internships/:id/logs/:week/feedback (doanh nghiệp, giảng viên hướng dẫn, Khoa) — { feedback }
 exports.feedbackLog = handle('feedbackInternshipLog', async (req, res) => {
-  const isAdmin = req.user.role === 'admin';
+  const isCompany = req.user.role === 'company';
+  const who = { company: req.user.company_name, lecturer: `Giảng viên ${req.user.lecturer_name}` }[req.user.role] || 'Khoa';
   await change(req, async (row, conn) => {
     requireStarted(row);
     const week = weekOf(req, row);
-    const column = isAdmin ? 'faculty_feedback' : 'company_feedback';
+    const column = isCompany ? 'company_feedback' : 'faculty_feedback';
     const [result] = await conn.query(`UPDATE internship_logs SET ${column} = ?, updated_at = updated_at WHERE internship_id = ? AND week_no = ?`, [req.body.feedback, row.id, week]);
     if (result.affectedRows === 0) throw new HttpError(404, 'Sinh viên chưa viết nhật ký tuần này');
-    return [{ userId: row.candidate_user_id, title: `Nhận xét nhật ký tuần ${week}`, body: `${isAdmin ? 'Khoa' : row.company_name}: ${req.body.feedback}` }];
+    return [{ userId: row.candidate_user_id, title: `Nhận xét nhật ký tuần ${week}`, body: `${who}: ${req.body.feedback}` }];
   });
   res.json({ success: true, message: 'Đã gửi nhận xét' });
 });
@@ -257,12 +275,13 @@ exports.submitReport = handle('submitInternshipReport', async (req, res) => {
   const reportName = `${path.basename(originalName, ext).slice(0, 200)}${ext}`;
   let oldUrl;
   try {
-    const facultyNotices = await adminNotices('Báo cáo thực tập mới', `${req.user.candidate_name || 'Sinh viên'} đã nộp báo cáo thực tập.`);
     await change(req, async (row, conn) => {
       requireStarted(row);
       oldUrl = row.report_url;
       await conn.query('UPDATE internships SET report_url = ?, report_name = ?, report_submitted_at = NOW() WHERE id = ?', [req.file.filename, reportName, row.id]);
-      return [{ userId: row.company_user_id, title: 'Báo cáo thực tập mới', body: `${row.candidate_name} đã nộp báo cáo thực tập (${row.job_title}).` }, ...facultyNotices];
+      const title = 'Báo cáo thực tập mới';
+      const body = `${row.candidate_name} đã nộp báo cáo thực tập (${row.job_title}).`;
+      return [{ userId: row.company_user_id, title, body }, ...await facultyNotices(conn, row, title, body)];
     });
   } catch (error) {
     await removeReport(req.file.filename);
@@ -282,17 +301,17 @@ exports.downloadReport = handle('downloadInternshipReport', async (req, res) => 
 
 // PUT /api/internships/:id/company-evaluation (doanh nghiệp) — { score, comment }
 exports.evaluate = handle('evaluateInternship', async (req, res) => {
-  const facultyNotices = await adminNotices('Đánh giá thực tập từ doanh nghiệp', `${req.user.company_name || 'Doanh nghiệp'} đã đánh giá một sinh viên thực tập.`);
   await change(req, async (row, conn) => {
     requireStarted(row);
     await conn.query('UPDATE internships SET company_score = ?, company_comment = ?, company_evaluated_at = NOW() WHERE id = ?', [req.body.score, req.body.comment, row.id]);
     // Sửa lại đánh giá thì không báo thêm lần nữa
-    return row.company_evaluated_at ? [] : facultyNotices;
+    if (row.company_evaluated_at) return [];
+    return facultyNotices(conn, row, 'Đánh giá thực tập từ doanh nghiệp', `${row.company_name} đã đánh giá ${row.candidate_name}.`);
   });
   res.json({ success: true, message: 'Đã lưu đánh giá' });
 });
 
-// POST /api/internships/:id/grade (Khoa) — { score, comment? }; chấm xong là kết thúc kỳ
+// POST /api/internships/:id/grade (giảng viên hướng dẫn, Khoa) — { score, comment? }; chấm xong là kết thúc kỳ
 exports.grade = handle('gradeInternship', async (req, res) => {
   await change(req, async (row, conn) => {
     requireStarted(row);
@@ -311,6 +330,51 @@ exports.grade = handle('gradeInternship', async (req, res) => {
   res.json({ success: true, message: 'Đã chấm điểm và kết thúc kỳ thực tập' });
 });
 
+// POST /api/internships/assign (Khoa) — { internship_ids, lecturer_id | null }; một mã sai thì không phân ai
+exports.assign = handle('assignLecturer', async (req, res) => {
+  const ids = [...new Set(req.body.internship_ids)];
+  const lecturerId = req.body.lecturer_id;
+  let lecturer = null;
+  if (lecturerId !== null) {
+    [[lecturer]] = await pool.query("SELECT l.*, u.email FROM lecturers l JOIN users u ON u.id = l.user_id WHERE l.id = ? AND u.status = 'active'", [lecturerId]);
+    if (!lecturer) throw new HttpError(400, 'Giảng viên không tồn tại hoặc tài khoản đang bị khoá');
+  }
+
+  const conn = await pool.getConnection();
+  let changed;
+  try {
+    await conn.beginTransaction();
+    const [rows] = await conn.query(
+      `SELECT i.id, i.status, i.lecturer_id, c.user_id AS candidate_user_id
+       FROM internships i JOIN applications a ON a.id = i.application_id JOIN candidates c ON c.id = a.candidate_id
+       WHERE i.id IN (?) ORDER BY i.id FOR UPDATE OF i`,
+      [ids]
+    );
+    if (rows.length !== ids.length) throw new HttpError(404, 'Có kỳ thực tập không tồn tại');
+    if (rows.some((r) => !['pending', 'active'].includes(r.status))) throw new HttpError(409, 'Chỉ phân được giảng viên cho kỳ chờ xác nhận hoặc đang diễn ra');
+    changed = rows.filter((r) => r.lecturer_id !== lecturerId);
+    if (changed.length > 0) await conn.query('UPDATE internships SET lecturer_id = ? WHERE id IN (?)', [lecturerId, changed.map((r) => r.id)]);
+    await conn.commit();
+  } catch (error) {
+    await conn.rollback();
+    throw error;
+  } finally {
+    conn.release();
+  }
+
+  if (lecturer && changed.length > 0) {
+    // Giảng viên nhận một thông báo cho cả đợt phân, mỗi sinh viên một thông báo
+    const notices = [
+      { userId: lecturer.user_id, refId: changed.length === 1 ? changed[0].id : null, title: 'Phân công hướng dẫn thực tập', body: `Khoa đã phân cho bạn ${changed.length} sinh viên thực tập.` },
+      ...changed.map((r) => ({ userId: r.candidate_user_id, refId: r.id, title: 'Giảng viên hướng dẫn thực tập', body: `${lecturer.full_name} (${lecturer.email}) hướng dẫn kỳ thực tập của bạn.` }))
+    ];
+    for (const notice of notices) {
+      await notify({ senderId: req.user.id, type: 'internship', ...notice }).catch((err) => console.error('assign notify error:', err));
+    }
+  }
+  res.json({ success: true, message: lecturer ? `Đã phân ${ids.length} sinh viên cho ${lecturer.full_name}` : `Đã bỏ phân công ${ids.length} sinh viên` });
+});
+
 // POST /api/internships/:id/stop (Khoa) — { reason }
 exports.stop = handle('stopInternship', async (req, res) => {
   await change(req, async (row, conn) => {
@@ -319,7 +383,8 @@ exports.stop = handle('stopInternship', async (req, res) => {
     const body = `Khoa đã dừng kỳ thực tập "${row.job_title}" tại ${row.company_name}. Lý do: ${req.body.reason}`;
     return [
       { userId: row.candidate_user_id, title: 'Kỳ thực tập đã dừng', body },
-      { userId: row.company_user_id, title: `Dừng thực tập: ${row.candidate_name}`, body }
+      { userId: row.company_user_id, title: `Dừng thực tập: ${row.candidate_name}`, body },
+      ...(row.lecturer_user_id ? [{ userId: row.lecturer_user_id, title: `Dừng thực tập: ${row.candidate_name}`, body }] : [])
     ];
   });
   res.json({ success: true, message: 'Đã dừng kỳ thực tập' });

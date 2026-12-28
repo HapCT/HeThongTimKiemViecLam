@@ -47,7 +47,7 @@ function FeedbackLine({ who, text }) {
 function WeekLog({ item, week, log, role, busy, run }) {
   const [draft, setDraft] = useState(null); // null: đang xem, chuỗi: đang viết
   const isStudent = role === 'candidate';
-  const ownFeedback = role === 'admin' ? log?.faculty_feedback : log?.company_feedback;
+  const ownFeedback = role === 'company' ? log?.company_feedback : log?.faculty_feedback;
   const locked = Boolean(log?.company_feedback || log?.faculty_feedback);
   const canWrite = item.status === 'active' && (isStudent ? !locked : Boolean(log));
   const key = `log-${week}`;
@@ -71,7 +71,7 @@ function WeekLog({ item, week, log, role, busy, run }) {
       </div>
       {log && !(isStudent && draft !== null) && <p className="intern__content">{log.content}</p>}
       <FeedbackLine who={item.company_name} text={log?.company_feedback} />
-      <FeedbackLine who="Khoa" text={log?.faculty_feedback} />
+      <FeedbackLine who={item.lecturer_name ? 'Giảng viên' : 'Khoa'} text={log?.faculty_feedback} />
       {canWrite && draft === null && (
         <Button size="small" className="intern__week-btn" onClick={() => setDraft((isStudent ? log?.content : ownFeedback) || '')}>{startLabel}</Button>
       )}
@@ -186,6 +186,7 @@ function ResultPanel({ item, role, busy, run }) {
   const open = item.status === 'active' && item.current_week > 0;
   const showEvaluation = evaluated && role !== 'candidate' ? true : item.status === 'completed';
   const canEvaluate = role === 'company' && open;
+  const canGrade = (role === 'lecturer' || role === 'admin') && item.status === 'active';
   const missing = [!item.has_report && 'báo cáo của sinh viên', !evaluated && 'đánh giá của doanh nghiệp'].filter(Boolean);
 
   return (
@@ -195,7 +196,7 @@ function ResultPanel({ item, role, busy, run }) {
         <p className="intern__note">{evaluated ? 'Doanh nghiệp đã đánh giá. ' : ''}Điểm hiện ở đây sau khi Khoa chấm và kết thúc kỳ thực tập.</p>
       )}
       {showEvaluation && !editing && <Result who={item.company_name} score={item.company_score} comment={item.company_comment} />}
-      {item.status === 'completed' && <Result who="Khoa" score={item.faculty_score} comment={item.faculty_comment} />}
+      {item.status === 'completed' && <Result who={item.graded_by_lecturer || 'Khoa'} score={item.faculty_score} comment={item.faculty_comment} />}
       {item.status === 'stopped' && !showEvaluation && <p className="intern__note">Kỳ thực tập đã dừng nên không có điểm.</p>}
       {role === 'company' && item.status === 'active' && !open && <p className="intern__note">Đánh giá được từ ngày bắt đầu thực tập.</p>}
 
@@ -208,8 +209,8 @@ function ResultPanel({ item, role, busy, run }) {
         />
       )}
 
-      {role === 'admin' && item.status === 'active' && missing.length > 0 && <p className="intern__note">Chưa chấm được, còn thiếu {missing.join(' và ')}.</p>}
-      {role === 'admin' && open && missing.length === 0 && (
+      {canGrade && missing.length > 0 && <p className="intern__note">Chưa chấm được, còn thiếu {missing.join(' và ')}.</p>}
+      {canGrade && open && missing.length === 0 && (
         <ScoreForm
           label="Điểm của Khoa (0–10)" initialScore={null} submitText="Chấm và kết thúc" busy={busy === 'grade'}
           confirmText={`Kỳ thực tập dự kiến tới ${formatDay(item.end_date)}. Chấm xong sẽ kết thúc ngay và không sửa lại được.`}
@@ -220,7 +221,7 @@ function ResultPanel({ item, role, busy, run }) {
   );
 }
 
-// Nội dung một kỳ thực tập đã xác nhận. role: candidate | company | admin
+// Nội dung một kỳ thực tập đã xác nhận. role: candidate | company | lecturer | admin
 export default function InternshipView({ item, role, onChanged }) {
   const [busy, run] = useAction(onChanged);
   const [stopReason, setStopReason] = useState(null); // null: hộp thoại đóng
@@ -247,7 +248,8 @@ export default function InternshipView({ item, role, onChanged }) {
         <dl className="intern__facts">
           <div><dt>Thời gian</dt><dd>{formatDay(item.start_date)} – {formatDay(item.end_date)}</dd></div>
           <div><dt>Nhật ký</dt><dd>{item.logs.length}/{item.total_weeks} tuần</dd></div>
-          {role === 'admin' && <div><dt>Doanh nghiệp</dt><dd>{item.company_name}</dd></div>}
+          {(role === 'admin' || role === 'lecturer') && <div><dt>Doanh nghiệp</dt><dd>{item.company_name}</dd></div>}
+          {role !== 'lecturer' && <div><dt>Giảng viên hướng dẫn</dt><dd>{item.lecturer_name || 'Khoa chưa phân'}{item.lecturer_name && <span className="intern__contact">{item.lecturer_email}</span>}</dd></div>}
           {role !== 'candidate' && item.candidate_phone && <div><dt>Điện thoại</dt><dd>{item.candidate_phone}</dd></div>}
           {role !== 'candidate' && item.major && <div><dt>Ngành học</dt><dd>{item.major}</dd></div>}
         </dl>
@@ -271,7 +273,7 @@ export default function InternshipView({ item, role, onChanged }) {
         <section className="panel">
           <h2 className="panel__title">Nhật ký tuần</h2>
           {role === 'candidate' && item.status === 'active' && (
-            <p className="intern__note">{item.company_name} và Khoa đọc được nhật ký, báo cáo của bạn. Tuần đã có nhận xét thì không sửa được nữa.</p>
+            <p className="intern__note">{item.company_name}, giảng viên hướng dẫn và Khoa đọc được nhật ký, báo cáo của bạn. Tuần đã có nhận xét thì không sửa được nữa.</p>
           )}
           {weeks.length === 0 ? (
             <p className="intern__note">{item.status === 'active' ? 'Kỳ thực tập chưa bắt đầu.' : 'Không có nhật ký nào.'}</p>

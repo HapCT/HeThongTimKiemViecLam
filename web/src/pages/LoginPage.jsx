@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Form, Input, Button } from 'antd';
 import { UserOutlined, LockOutlined } from '@ant-design/icons';
 import { useAuth } from '../context/AuthContext';
+import { ROLES } from '../utils/roles';
 import './LoginPage.css';
 
 export default function LoginPage() {
@@ -19,12 +20,10 @@ export default function LoginPage() {
     try {
       const res = await login(values.email, values.password);
       if (res?.success) {
-        if (res.user.role === 'admin') {
-          navigate('/admin/dashboard');
-        } else if (res.user.role === 'company') {
-          navigate('/company/dashboard');
+        if (res.user.role !== 'candidate') {
+          navigate(ROLES[res.user.role].home);
         } else {
-          navigate(redirectUrl && !redirectUrl.startsWith('/company') && !redirectUrl.startsWith('/admin') ? redirectUrl : '/jobs');
+          navigate(redirectUrl && !/^\/(company|admin|lecturer)\//.test(redirectUrl) ? redirectUrl : '/jobs');
         }
       }
     } finally {

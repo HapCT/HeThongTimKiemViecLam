@@ -2,7 +2,7 @@ import { NavLink, Outlet } from 'react-router-dom';
 import { useRealtime } from '../context/RealtimeContext';
 import './DashboardLayout.css';
 
-// Khung trang cho doanh nghiệp và admin: menu bên trái (máy tính), nội dung bên phải.
+// Khung trang cho doanh nghiệp, giảng viên và admin: menu bên trái (máy tính), nội dung bên phải.
 // Trên điện thoại menu ẩn đi, dùng menu trong Navbar.
 const MENUS = {
   company: {
@@ -16,6 +16,10 @@ const MENUS = {
       { to: '/company/messages', label: 'Tin nhắn', badge: 'messages' },
       { to: '/company/profile', label: 'Hồ sơ doanh nghiệp' }
     ]
+  },
+  lecturer: {
+    title: 'Giảng viên',
+    items: [{ to: '/lecturer/internships', label: 'Sinh viên hướng dẫn' }]
   },
   admin: {
     title: 'Quản trị',

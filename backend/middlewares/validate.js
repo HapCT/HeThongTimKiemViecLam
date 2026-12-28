@@ -241,6 +241,13 @@ const cvSchemas = {
 
 // Admin đánh dấu đối tác của khoa
 const adminSchemas = {
+  createLecturer: z.object({
+    email: z.string({ error: 'Vui lòng nhập email' }).trim().toLowerCase().email('Email không đúng định dạng').max(255, 'Email quá dài'),
+    password: z.string({ error: 'Vui lòng nhập mật khẩu' }).min(6, 'Mật khẩu phải có ít nhất 6 ký tự'),
+    full_name: z.string({ error: 'Vui lòng nhập họ tên' }).trim().min(1, 'Vui lòng nhập họ tên').max(150, 'Họ tên tối đa 150 ký tự'),
+    department: optText(150, 'Bộ môn'),
+    phone: optText(20, 'Số điện thoại')
+  }),
   partner: z.object({
     is_partner: z.boolean({ error: 'is_partner phải là true hoặc false' }),
     partner_since: z.coerce.number().int('Năm ký phải là số nguyên')
@@ -341,7 +348,11 @@ const internshipSchemas = {
   feedback: z.object({ feedback: requiredText(1000, 'nhận xét') }),
   evaluate: z.object({ score: scoreField, comment: requiredText(2000, 'nhận xét') }),
   grade: z.object({ score: scoreField, comment: optText(2000, 'Nhận xét') }),
-  stop: z.object({ reason: requiredText(500, 'lý do dừng') })
+  stop: z.object({ reason: requiredText(500, 'lý do dừng') }),
+  assign: z.object({
+    internship_ids: z.array(z.number().int().positive(), { error: 'Vui lòng chọn sinh viên' }).min(1, 'Vui lòng chọn sinh viên').max(200, 'Phân tối đa 200 sinh viên một lần'),
+    lecturer_id: z.number({ error: 'Vui lòng chọn giảng viên' }).int().positive().nullable() // null: bỏ phân công
+  })
 };
 
 module.exports = {

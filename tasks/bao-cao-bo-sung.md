@@ -14,7 +14,7 @@ Lưu ý trước khi sửa:
 
 - [ ] 1.2.2 Mục tiêu cụ thể: thêm nhắn tin giữa sinh viên và doanh nghiệp, AI đánh giá độ phù hợp CV, thống kê theo thời gian, cảnh báo việc mới.
 - [ ] 1.3.2 Phạm vi: app mobile chỉ có các chức năng cũ (tìm việc, lưu tin, nộp đơn, lịch phỏng vấn, chatbot). Bốn tính năng mới chỉ có trên web.
-- [ ] 1.3.2 Phạm vi: câu đang ghi hệ thống "phục vụ tìm kiếm, ứng tuyển và tuyển dụng" không còn đủ. Thêm: theo dõi thực tập sau trúng tuyển (nhật ký tuần, báo cáo, đánh giá của doanh nghiệp, chấm điểm của Khoa). Không gồm: quản lý theo đợt hay học kỳ, tính điểm tổng, chấm công, thực tập ở công ty ngoài hệ thống.
+- [ ] 1.3.2 Phạm vi: câu đang ghi hệ thống "phục vụ tìm kiếm, ứng tuyển và tuyển dụng" không còn đủ. Thêm: theo dõi thực tập sau trúng tuyển (nhật ký tuần, báo cáo, đánh giá của doanh nghiệp, giảng viên hướng dẫn nhận xét và chấm điểm). Hệ thống có bốn vai trò: sinh viên, doanh nghiệp, giảng viên, Khoa. Không gồm: quản lý theo đợt hay học kỳ, tính điểm tổng, chấm công, thực tập ở công ty ngoài hệ thống.
 
 ## Chương 2
 
@@ -66,11 +66,21 @@ Sửa mô tả use case "Cập nhật trạng thái hồ sơ": chỉ chuyển đ
 
 Sửa mô tả "Duyệt tin": khi duyệt, hệ thống tự báo cho sinh viên có cảnh báo khớp.
 
-### Hình 3.1, Hình 3.2: vẽ lại
-- Biểu đồ use case tổng quát: thêm các use case ở trên.
-- Biểu đồ lớp: thêm 5 lớp ở Bảng 3.4 bên dưới và quan hệ của chúng.
+| Tạo tài khoản giảng viên | Ở trang Người dùng, nhập họ tên, email, mật khẩu ban đầu, bộ môn; trang đăng ký công khai không có vai trò này |
+| Phân giảng viên hướng dẫn | Chọn nhiều sinh viên rồi phân một lần, thấy số sinh viên mỗi giảng viên đang nhận; đổi hoặc bỏ phân công được cho tới khi kỳ kết thúc |
 
-### Bảng 3.4: 11 → 21 lớp (đổi tên bảng thành "Bảng chi tiết 21 lớp thực thể")
+### Thêm bảng mới (Giảng viên hướng dẫn)
+| Use case | Mô tả |
+|---|---|
+| Xem sinh viên hướng dẫn | Danh sách các kỳ thực tập được Khoa phân, lọc theo trạng thái, tìm, xuất Excel |
+| Nhận xét nhật ký | Nhận thông báo khi sinh viên gửi nhật ký, nhận xét từng tuần |
+| Chấm báo cáo | Tải báo cáo, xem đánh giá của doanh nghiệp, cho điểm; chấm xong thì kỳ kết thúc |
+
+### Hình 3.1, Hình 3.2: vẽ lại
+- Biểu đồ use case tổng quát: thêm tác nhân Giảng viên hướng dẫn và các use case ở trên.
+- Biểu đồ lớp: thêm 11 lớp ở Bảng 3.4 bên dưới và quan hệ của chúng.
+
+### Bảng 3.4: 11 → 22 lớp (đổi tên bảng thành "Bảng chi tiết 22 lớp thực thể")
 | Lớp | Vai trò | Thuộc tính chính |
 |---|---|---|
 | CvJobMatch | Kết quả AI chấm độ phù hợp một CV với một tin (bộ nhớ đệm) | cv_id, job_id, score, summary, matched_skills, missing_skills, suggestions, input_hash, model |
@@ -82,9 +92,11 @@ Sửa mô tả "Duyệt tin": khi duyệt, hệ thống tự báo cho sinh viên
 | JobInvitation | Lời mời ứng tuyển doanh nghiệp gửi sinh viên | job_id, company_id, candidate_id, message, status (pending/accepted/declined), responded_at; (job_id, candidate_id) duy nhất |
 
 | CompanyPhoto | Một ảnh trong album của doanh nghiệp | company_id, url, caption |
-| Internship | Kỳ thực tập của một đơn trúng tuyển | application_id (duy nhất), status (pending/active/completed/declined/stopped), start_date, end_date, stop_reason, report_url, report_name, company_score, company_comment, faculty_score, faculty_comment, graded_by |
+| Internship | Kỳ thực tập của một đơn trúng tuyển | application_id (duy nhất), lecturer_id (cho phép trống), status (pending/active/completed/declined/stopped), start_date, end_date, stop_reason, report_url, report_name, company_score, company_comment, faculty_score, faculty_comment, graded_by |
 | InternshipLog | Nhật ký một tuần thực tập | internship_id + week_no (duy nhất), content, company_feedback, faculty_feedback |
+| Lecturer | Giảng viên hướng dẫn, gắn một tài khoản | user_id (duy nhất), full_name, department, phone |
 
+Thuộc tính `role` của lớp User có thêm giá trị `lecturer`.
 Thêm thuộc tính `is_discoverable` vào lớp Candidate (cho doanh nghiệp tìm thấy hay không).
 Thêm thuộc tính `cover_url`, `is_partner`, `partner_since`, `partner_note` vào lớp Company.
 Thêm thuộc tính `duration_months`, `start_date`, `sessions_per_week`, `supports_report`, `skills` vào lớp Job.
@@ -129,20 +141,23 @@ Mỗi tính năng nên có một sơ đồ tuần tự (sequence diagram) ngắn
 - Cột mới đều cho phép trống: tin cũ vẫn hiện bình thường, app mobile cũ vẫn chạy.
 
 **Theo dõi thực tập**
-- Luồng: doanh nghiệp chuyển hồ sơ sang trúng tuyển → hệ thống mở kỳ thực tập chờ xác nhận (cùng một giao dịch) → sinh viên nhận → nhật ký tuần → báo cáo → doanh nghiệp đánh giá → Khoa chấm, kỳ kết thúc. Nên vẽ một sơ đồ tuần tự và một sơ đồ trạng thái cho luồng này.
+- Luồng: doanh nghiệp chuyển hồ sơ sang trúng tuyển → hệ thống mở kỳ thực tập chờ xác nhận (cùng một giao dịch) → sinh viên nhận → nhật ký tuần → báo cáo → doanh nghiệp đánh giá → giảng viên (hoặc Khoa) chấm, kỳ kết thúc. Khoa phân giảng viên lúc nào cũng được trước khi kỳ kết thúc. Nên vẽ một sơ đồ tuần tự và một sơ đồ trạng thái cho luồng này.
 - Trạng thái: chờ xác nhận → đang thực tập → hoàn thành; chờ xác nhận → đã từ chối; đang thực tập → đã dừng.
 - Kỳ thực tập là bảng riêng, không thêm trạng thái vào đơn ứng tuyển, nên thống kê tuyển dụng giữ nguyên.
 - Mọi thay đổi khoá theo sinh viên: bấm nhận hai nơi cùng lúc thì chỉ một nơi thành công.
 - Người không liên quan gọi API nhận 404. Tệp báo cáo không có đường dẫn công khai, chỉ tải được qua API có kiểm quyền.
 - Sinh viên không thấy điểm của doanh nghiệp cho tới khi Khoa kết thúc kỳ.
+- Giảng viên chỉ thấy sinh viên được phân; bị đổi phân công thì mất quyền ngay vì quyền xét theo `lecturer_id` ở mỗi lần gọi, không lưu trong token.
+- Phân nhiều sinh viên chạy trong một giao dịch: một mã sai thì không phân ai.
+- Báo cáo và đánh giá mới báo cho giảng viên hướng dẫn; chưa phân thì báo Khoa.
 - Hiện riêng hai điểm, không tự tính điểm tổng vì tỉ lệ do nhà trường quy định.
 
 ## Chương 4
 
 ### 4.1 Môi trường
 - [ ] Thêm thư viện mới: Socket.IO 4.8.3 (backend và web), Recharts 3.10.1, mammoth 1.13.0, @google/genai 2.31.
-- [ ] Cấu trúc thư mục: thêm `backend/migrations/` (7 file nâng cấp CSDL, chạy `npm run migrate`), `backend/seed-assets/` (ảnh mẫu công ty), `web/src/components/ui/`, `web/src/components/charts/`, `web/src/layouts/`, `web/DESIGN.md`.
-- [ ] Số bảng CSDL: 21.
+- [ ] Cấu trúc thư mục: thêm `backend/migrations/` (8 file nâng cấp CSDL, chạy `npm run migrate`), `backend/seed-assets/` (ảnh mẫu công ty), `web/src/components/ui/`, `web/src/components/charts/`, `web/src/layouts/`, `web/DESIGN.md`.
+- [ ] Số bảng CSDL: 22.
 
 ### 4.2 Ảnh giao diện: chụp lại toàn bộ (giao diện đã đổi)
 Ảnh cũ (Hình 4.1–4.16) không còn đúng. Chụp lại cùng các trang đó, rồi thêm:
@@ -159,7 +174,7 @@ Mỗi tính năng nên có một sơ đồ tuần tự (sequence diagram) ngắn
 Gợi ý: chạy `npm run seed -- --yes` ngay trước khi chụp để ngày tháng và hạn nộp đúng.
 
 ### 4.3 Kiểm thử
-- [ ] Đoạn kiểm thử tự động: 40 ca → **169 ca** trong 15 file. Lệnh `npm test` tự tạo CSDL test riêng, seed, bật server, chạy, rồi tắt; CSDL dev không đổi. Gemini được thay bằng bản giả nên test không tốn lượt.
+- [ ] Đoạn kiểm thử tự động: 40 ca → **174 ca** trong 15 file. Lệnh `npm test` tự tạo CSDL test riêng, seed, bật server, chạy, rồi tắt; CSDL dev không đổi. Gemini được thay bằng bản giả nên test không tốn lượt.
 - [ ] Ghi thêm cách kiểm tra test có tác dụng: với mỗi tính năng, cố ý bỏ một chỗ kiểm quyền hoặc một chỗ chặn trùng thì test tương ứng fail.
 - [ ] Bảng 4.2: thêm các ca dưới đây (đã chạy, đều đạt).
 
@@ -197,9 +212,14 @@ Gợi ý: chạy `npm run seed -- --yes` ngay trước khi chụp để ngày th
 | TC48 | Báo cáo thực tập | Nộp tệp .exe, tệp trên 10 MB, rồi PDF tên tiếng Việt; nộp lại lần hai | Hai tệp đầu bị chặn; tên giữ dấu; bản cũ bị thay |
 | TC49 | Bảo mật báo cáo và điểm | Sinh viên khác, công ty khác mở kỳ thực tập hoặc tải báo cáo; sinh viên xem điểm trước khi kết thúc | 404; điểm để trống |
 | TC50 | Chấm và kết thúc | Khoa chấm khi thiếu báo cáo hoặc đánh giá; rồi chấm khi đủ | Báo phần còn thiếu; kỳ chuyển "Hoàn thành", sinh viên thấy hai điểm ngay |
+| TC51 | Tạo tài khoản giảng viên | Khoa tạo tài khoản; tạo lại trùng email; doanh nghiệp gọi API tạo; tự đăng ký vai trò giảng viên | Giảng viên đăng nhập được; 409; 403; 400 |
+| TC52 | Phân giảng viên | Khoa chọn 2 sinh viên, phân cho một giảng viên | Giảng viên thấy đúng 2 sinh viên và nhận một thông báo; sinh viên thấy tên, email giảng viên |
+| TC53 | Đổi phân công | Khoa chuyển sinh viên sang giảng viên khác | Giảng viên cũ mở kỳ đó nhận 404, giảng viên mới mở được |
+| TC54 | Phân công sai | Danh sách có một kỳ đã dừng hoặc mã không tồn tại; giảng viên bị khoá | 409 / 404 / 400, không sinh viên nào bị phân |
+| TC55 | Giảng viên chấm | Giảng viên nhận xét, chấm; giảng viên khác chấm; giảng viên dừng kỳ | Kỳ hoàn thành, sinh viên thấy tên người chấm; 404; 403 |
 
 ### 4.4 Kết quả và hạn chế
-- [ ] Kết quả: thêm 4 tính năng, giao diện mới đồng nhất cho mọi trang, kiểm thử 169 ca.
+- [ ] Kết quả: thêm 4 tính năng, giao diện mới đồng nhất cho mọi trang, kiểm thử 174 ca.
 - [ ] Hạn chế, thay thế các ý cũ không còn đúng:
   - App mobile chưa có 4 tính năng mới.
   - Lượt xem tin chỉ có tổng cộng dồn, chưa có lượt xem theo ngày.

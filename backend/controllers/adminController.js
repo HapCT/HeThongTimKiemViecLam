@@ -20,8 +20,8 @@ exports.getUsers = async (req, res) => {
     }
 
     if (keyword) {
-      where.push('(u.email LIKE ? OR cand.full_name LIKE ? OR comp.name LIKE ?)');
-      params.push(`%${keyword}%`, `%${keyword}%`, `%${keyword}%`);
+      where.push('(u.email LIKE ? OR cand.full_name LIKE ? OR comp.name LIKE ? OR lect.full_name LIKE ?)');
+      params.push(`%${keyword}%`, `%${keyword}%`, `%${keyword}%`, `%${keyword}%`);
     }
 
     const whereSql = where.length > 0 ? `WHERE ${where.join(' AND ')}` : '';
@@ -29,10 +29,12 @@ exports.getUsers = async (req, res) => {
       SELECT u.id, u.firebase_uid, u.email, u.role, u.status, u.created_at,
              cand.id AS candidate_id, cand.full_name AS candidate_name, cand.phone AS candidate_phone, cand.university, cand.major,
              comp.id AS company_id, comp.name AS company_name, comp.phone AS company_phone, comp.industry, comp.size,
-             comp.tax_code, comp.website, comp.address, comp.is_partner, comp.partner_since, comp.partner_note
+             comp.tax_code, comp.website, comp.address, comp.is_partner, comp.partner_since, comp.partner_note,
+             lect.full_name AS lecturer_name, lect.department, lect.phone AS lecturer_phone
       FROM users u
       LEFT JOIN candidates cand ON u.id = cand.user_id
       LEFT JOIN companies comp ON u.id = comp.user_id
+      LEFT JOIN lecturers lect ON u.id = lect.user_id
       ${whereSql}
       ORDER BY u.id DESC
     `;

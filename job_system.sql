@@ -13,7 +13,7 @@ CREATE TABLE users (
   firebase_uid  VARCHAR(128) NOT NULL UNIQUE,
   email         VARCHAR(255) NOT NULL UNIQUE,
   password      VARCHAR(255) NULL,
-  role          ENUM('candidate','company','admin') NOT NULL,
+  role          ENUM('candidate','company','admin','lecturer') NOT NULL,
   status        ENUM('active','locked','pending') NOT NULL DEFAULT 'active',
   created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -310,11 +310,22 @@ CREATE TABLE company_photos (
   INDEX idx_photo_company (company_id, id)
 ) ENGINE=InnoDB;
 
--- ---------- 17. KỲ THỰC TẬP ----------
+-- ---------- 17. GIẢNG VIÊN HƯỚNG DẪN ----------
+CREATE TABLE lecturers (
+  id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id     INT UNSIGNED NOT NULL UNIQUE,
+  full_name   VARCHAR(150) NOT NULL,
+  department  VARCHAR(150) NULL,                 -- bộ môn
+  phone       VARCHAR(20) NULL,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- ---------- 18. KỲ THỰC TẬP ----------
 -- Tạo khi đơn vào tin thực tập chuyển sang trúng tuyển, chờ sinh viên xác nhận
 CREATE TABLE internships (
   id             INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   application_id INT UNSIGNED NOT NULL UNIQUE,      -- một đơn trúng tuyển có tối đa một kỳ
+  lecturer_id    INT UNSIGNED NULL,                 -- giảng viên hướng dẫn do Khoa phân
   status         ENUM('pending','active','completed','declined','stopped') NOT NULL DEFAULT 'pending',
   start_date     DATE NULL,
   end_date       DATE NULL,
@@ -333,10 +344,12 @@ CREATE TABLE internships (
   updated_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (application_id) REFERENCES applications(id) ON DELETE CASCADE,
   FOREIGN KEY (graded_by)      REFERENCES users(id)        ON DELETE SET NULL,
-  INDEX idx_internship_status (status)
+  INDEX idx_internship_status (status),
+  INDEX idx_internship_lecturer (lecturer_id),
+  CONSTRAINT fk_internship_lecturer FOREIGN KEY (lecturer_id) REFERENCES lecturers(id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
--- ---------- 18. NHẬT KÝ THỰC TẬP ----------
+-- ---------- 19. NHẬT KÝ THỰC TẬP ----------
 CREATE TABLE internship_logs (
   id               INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   internship_id    INT UNSIGNED NOT NULL,

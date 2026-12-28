@@ -25,10 +25,12 @@ async function getUserFullProfile(userId) {
             comp.id AS company_id, comp.name AS company_name, comp.name, comp.tax_code, comp.industry,
             comp.size, comp.address AS company_address, comp.website, comp.phone AS company_phone,
             comp.description AS company_description, comp.logo_url, comp.cover_url,
-            comp.is_partner, comp.partner_since, comp.partner_note
+            comp.is_partner, comp.partner_since, comp.partner_note,
+            l.id AS lecturer_id, l.full_name AS lecturer_name, l.department
      FROM users u
      LEFT JOIN candidates c ON u.id = c.user_id
      LEFT JOIN companies comp ON u.id = comp.user_id
+     LEFT JOIN lecturers l ON u.id = l.user_id
      WHERE u.id = ?`,
     [userId]
   );

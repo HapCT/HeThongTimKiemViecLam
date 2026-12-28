@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { ROLES, internshipsPath } from '../utils/roles';
 import { useRealtime } from '../context/RealtimeContext';
 import api from '../api/client';
 import {
@@ -43,7 +44,7 @@ import {
 const { Text } = Typography;
 
 export default function Navbar() {
-  const { user, logout, isCandidate, isCompany, isAdmin } = useAuth();
+  const { user, logout, isCandidate, isCompany, isLecturer, isAdmin } = useAuth();
   const { unreadMessages, notificationTick } = useRealtime();
   const messagesPath = isCompany ? '/company/messages' : '/candidate/messages';
   const navigate = useNavigate();
@@ -61,6 +62,9 @@ export default function Navbar() {
     }
     if (user.role === 'company') {
       return user.company_name || user.name || 'Doanh nghiệp';
+    }
+    if (user.role === 'lecturer') {
+      return user.lecturer_name;
     }
     if (user.role === 'admin') {
       return 'Quản trị viên';
@@ -150,7 +154,8 @@ export default function Navbar() {
                 navigate(`/jobs/${item.ref_id}`);
               } else if (item.type === 'internship') {
                 setNotifOpen(false);
-                navigate(isCandidate ? '/candidate/internship' : `/${isAdmin ? 'admin' : 'company'}/internships/${item.ref_id}`);
+                // Phân nhiều sinh viên một lần thì thông báo không gắn một kỳ cụ thể: mở danh sách
+                navigate(isCandidate || !item.ref_id ? internshipsPath(user.role) : `${internshipsPath(user.role)}/${item.ref_id}`);
               } else if (item.type === 'invitation') {
                 // Sinh viên: lời mời nhận được; doanh nghiệp: lời mời đã gửi (bị từ chối)
                 setNotifOpen(false);
@@ -285,6 +290,16 @@ export default function Navbar() {
             icon: <BankOutlined />,
             label: 'Hồ sơ doanh nghiệp',
             onClick: () => navigate('/company/profile')
+          }
+        ]
+      : []),
+    ...(isLecturer
+      ? [
+          {
+            key: 'lect_internships',
+            icon: <SolutionOutlined />,
+            label: 'Sinh viên hướng dẫn',
+            onClick: () => navigate('/lecturer/internships')
           }
         ]
       : []),
@@ -512,7 +527,7 @@ export default function Navbar() {
                     {getUserDisplayName()}
                   </span>
                   <Tag
-                    color={user?.role === 'admin' ? 'red' : user?.role === 'company' ? 'cyan' : 'blue'}
+                    color={ROLES[user?.role]?.tagColor || 'blue'}
                     style={{
                       fontSize: 10,
                       fontWeight: 700,
@@ -523,11 +538,7 @@ export default function Navbar() {
                       whiteSpace: 'nowrap'
                     }}
                   >
-                    {user?.role === 'candidate'
-                      ? 'SINH VIÊN'
-                      : user?.role === 'company'
-                      ? 'DOANH NGHIỆP'
-                      : 'QUẢN TRỊ'}
+                    {(isAdmin ? 'Quản trị' : ROLES[user?.role]?.label || '').toUpperCase()}
                   </Tag>
                 </div>
               </Dropdown>
@@ -629,8 +640,8 @@ export default function Navbar() {
                 <div style={{ fontWeight: 700, fontSize: 15, color: 'var(--ink)', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>
                   {getUserDisplayName()}
                 </div>
-                <Tag color={user?.role === 'admin' ? 'red' : user?.role === 'company' ? 'cyan' : 'blue'} style={{ marginTop: 4, borderRadius: 4 }}>
-                  {user?.role === 'candidate' ? 'SINH VIÊN' : user?.role === 'company' ? 'DOANH NGHIỆP' : 'QUẢN TRỊ'}
+                <Tag color={ROLES[user?.role]?.tagColor || 'blue'} style={{ marginTop: 4, borderRadius: 4 }}>
+                  {(isAdmin ? 'Quản trị' : ROLES[user?.role]?.label || '').toUpperCase()}
                 </Tag>
               </div>
             </div>
@@ -697,6 +708,15 @@ export default function Navbar() {
                 </Link>
                 <Link to="/company/messages" onClick={() => setDrawerOpen(false)} className={`nav-link-item ${location.pathname === '/company/messages' ? 'active' : ''}`}>
                   Tin nhắn{unreadMessages > 0 ? ` (${unreadMessages})` : ''}
+                </Link>
+              </>
+            )}
+
+            {isLecturer && (
+              <>
+                <div style={{ height: 1, background: 'var(--line-soft)', margin: '8px 0' }} />
+                <Link to="/lecturer/internships" onClick={() => setDrawerOpen(false)} className={`nav-link-item ${location.pathname.startsWith('/lecturer') ? 'active' : ''}`}>
+                  Sinh viên hướng dẫn
                 </Link>
               </>
             )}

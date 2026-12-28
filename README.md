@@ -11,9 +11,9 @@ Hệ thống kết nối sinh viên đang tìm chỗ thực tập với doanh ng
 | Thư mục | Nội dung | Công nghệ |
 |---|---|---|
 | `backend/` | REST API và Socket.IO | Node.js, Express 5, MySQL 8, JWT, Zod, Multer, Socket.IO 4.8, Gemini API |
-| `web/` | Web cho sinh viên, doanh nghiệp, admin | React 19, Vite, Ant Design 6, Recharts |
+| `web/` | Web cho sinh viên, doanh nghiệp, giảng viên, admin | React 19, Vite, Ant Design 6, Recharts |
 | `mobile/` | App cho sinh viên | React Native, Expo SDK 57, Expo Router |
-| `job_system.sql` | Cấu trúc CSDL (19 bảng) | MySQL |
+| `job_system.sql` | Cấu trúc CSDL (22 bảng) | MySQL |
 
 ## Chức năng chính
 
@@ -21,7 +21,9 @@ Hệ thống kết nối sinh viên đang tìm chỗ thực tập với doanh ng
 
 **Doanh nghiệp:** đăng và sửa tin (sửa tin đã duyệt thì tin quay về chờ duyệt); xem hồ sơ ứng tuyển, đổi trạng thái theo đúng thứ tự (nộp → xem → phỏng vấn → kết quả); hẹn phỏng vấn; tìm ứng viên (lọc riêng sinh viên đang quan tâm công ty) và mời họ ứng tuyển vào một tin, tối đa 30 lời mời mỗi ngày; sửa hồ sơ, tải logo, ảnh bìa và album tối đa 8 ảnh; đọc nhật ký, nhận xét và đánh giá thực tập sinh; xuất Excel; xem thống kê.
 
-**Admin (Khoa):** duyệt hoặc từ chối tin kèm lý do; quản lý tài khoản, ngành nghề; theo dõi mọi kỳ thực tập, chấm điểm hoặc dừng kỳ; xem thống kê toàn hệ thống; xuất Excel.
+**Giảng viên hướng dẫn:** xem các sinh viên được Khoa phân; đọc và nhận xét nhật ký, tải báo cáo, chấm điểm. Tài khoản do Khoa tạo.
+
+**Admin (Khoa):** duyệt hoặc từ chối tin kèm lý do; quản lý tài khoản, ngành nghề; tạo tài khoản giảng viên và phân giảng viên cho nhiều sinh viên một lần; theo dõi mọi kỳ thực tập, chấm điểm hoặc dừng kỳ; xem thống kê toàn hệ thống; xuất Excel.
 
 Các tính năng của bản nâng cấp v2:
 
@@ -105,7 +107,7 @@ cd backend
 npm test
 ```
 
-Lệnh này tạo một CSDL riêng `job_system_test` từ `job_system.sql`, seed dữ liệu, bật server ở cổng 5005, chạy 169 test rồi tắt server. CSDL dev không bị đụng tới: số dòng các bảng được đếm trước và sau khi chạy. Test không gọi Gemini thật (dùng Gemini giả) nên không tốn lượt.
+Lệnh này tạo một CSDL riêng `job_system_test` từ `job_system.sql`, seed dữ liệu, bật server ở cổng 5005, chạy 174 test rồi tắt server. CSDL dev không bị đụng tới: số dòng các bảng được đếm trước và sau khi chạy. Test không gọi Gemini thật (dùng Gemini giả) nên không tốn lượt.
 
 Web: `npm run lint` và `npm run build` trong `web/`. Mobile: `npx tsc --noEmit` trong `mobile/`.
 
@@ -116,6 +118,8 @@ Mật khẩu của mọi tài khoản là giá trị `SEED_PASSWORD` trong `.env
 | Vai trò | Email | Ghi chú |
 |---|---|---|
 | Admin | `admin@utehy.edu.vn` | Khoa Công nghệ Thông tin |
+| Giảng viên | `giangvien1@utehy.edu.vn` | Tên hư cấu; đang hướng dẫn Phạm Huy Anh |
+| Giảng viên | `giangvien2@utehy.edu.vn` | Tên hư cấu; đã chấm kỳ của Lê Quang Minh |
 | Doanh nghiệp | `hr@fpt.com` | FPT Software |
 | Doanh nghiệp | `hr@viettel.com.vn` | Viettel Digital |
 | Doanh nghiệp | `tuyendung@vng.com.vn` | VNG |

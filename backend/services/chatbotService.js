@@ -88,7 +88,8 @@ const toShortlistItem = (job) => ({
   category: job.category_name,
   matched_skills: job.matched_skills,
   reasons: job.recommend_reasons,
-  requirements: (job.requirements || '').slice(0, 400)
+  requirements: (job.requirements || '').slice(0, 400),
+  skills: job.skills || undefined
 });
 
 async function runReview(candidateId, client) {

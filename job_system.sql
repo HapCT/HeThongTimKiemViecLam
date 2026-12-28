@@ -91,6 +91,11 @@ CREATE TABLE jobs (
   description   TEXT NOT NULL,
   requirements  TEXT,
   benefits      TEXT,
+  duration_months   TINYINT UNSIGNED NULL,      -- 4 cột dưới đây chỉ dùng cho tin thực tập
+  start_date        DATE NULL,
+  sessions_per_week TINYINT UNSIGNED NULL,      -- số buổi mỗi tuần
+  supports_report   TINYINT(1) NULL,            -- hỗ trợ dấu và số liệu làm báo cáo
+  skills            JSON NULL,                  -- mảng tên kỹ năng, tối đa 8
   job_type      ENUM('full_time','part_time','internship') NOT NULL,
   location      VARCHAR(150) NOT NULL,          -- tỉnh/thành, dùng để lọc
   salary_min    INT UNSIGNED,

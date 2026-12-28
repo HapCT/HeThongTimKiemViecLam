@@ -8,7 +8,9 @@ function buildJobFilters({
   job_type,
   min_salary,
   max_salary,
-  company_id
+  company_id,
+  max_duration,
+  supports_report
 } = {}) {
   const params = [];
   const whereClauses = ['j.is_deleted = 0'];
@@ -44,9 +46,22 @@ function buildJobFilters({
   }
 
   if (keyword) {
-    whereClauses.push('(j.title LIKE ? OR j.description LIKE ? OR j.requirements LIKE ? OR comp.name LIKE ?)');
+    // skills là cột JSON, mặc định so phân biệt hoa thường, nên đổi sang collation của các cột chữ
+    whereClauses.push(`(j.title LIKE ? OR j.description LIKE ? OR j.requirements LIKE ? OR comp.name LIKE ?
+      OR CONVERT(j.skills USING utf8mb4) COLLATE utf8mb4_unicode_ci LIKE ?)`);
     const kw = `%${String(keyword).trim()}%`;
-    params.push(kw, kw, kw, kw);
+    params.push(kw, kw, kw, kw, kw);
+  }
+
+  // Tin chưa ghi thời lượng thì không hiện khi lọc
+  const maxDuration = parseInt(max_duration, 10);
+  if (maxDuration > 0) {
+    whereClauses.push('j.duration_months <= ?');
+    params.push(maxDuration);
+  }
+
+  if (supports_report === '1' || supports_report === 'true') {
+    whereClauses.push('j.supports_report = 1');
   }
 
   if (min_salary) {

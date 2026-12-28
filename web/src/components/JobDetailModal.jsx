@@ -18,6 +18,8 @@ import ApplyModal from './ApplyModal';
 import { isDeadlinePassed } from '../utils/jobDeadline';
 import { formatSalary, JOB_TYPE_LABELS } from '../utils/jobFormat';
 import DeadlineStamp from './ui/DeadlineStamp';
+import InternshipFacts from './ui/InternshipFacts';
+import SkillTags from './ui/SkillTags';
 import CompanyMark from './ui/CompanyMark';
 import StatusTag from './ui/StatusTag';
 import './JobDetailModal.css';
@@ -122,6 +124,7 @@ export default function JobDetailModal({ visible, job: initialJob, onClose, onRe
             </div>
             <div><dt>Số lượng tuyển</dt><dd>{job.quantity || 1} người</dd></div>
             <div><dt>Lượt xem</dt><dd>{job.view_count || 1} lượt</dd></div>
+            <InternshipFacts job={job} />
           </dl>
         </div>
 
@@ -167,6 +170,13 @@ export default function JobDetailModal({ visible, job: initialJob, onClose, onRe
           <h3 className="display">Mô tả công việc</h3>
           <div className="job-modal__text">{job.description}</div>
         </section>
+
+        {job.skills?.length > 0 && (
+          <section className="job-modal__section">
+            <h3 className="display">Kỹ năng cần có</h3>
+            <SkillTags skills={job.skills} />
+          </section>
+        )}
 
         {job.requirements && (
           <section className="job-modal__section">

@@ -165,7 +165,7 @@ function mentions(text, term) {
 }
 
 function matchedSkills(job, skills) {
-  const text = [job.title, job.requirements, job.description].filter(Boolean).join('\n').toLowerCase();
+  const text = [job.title, job.skills?.join('\n'), job.requirements, job.description].filter(Boolean).join('\n').toLowerCase();
   return skills.filter((skill) => skillTerms(skill).some((term) => mentions(text, term)));
 }
 

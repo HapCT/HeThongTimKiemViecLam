@@ -112,7 +112,28 @@ const JOB_TYPES = ['internship', 'full_time', 'part_time'];
 const JOB_STATUSES = ['pending', 'approved', 'rejected', 'closed'];
 const optionalNumber = z.coerce.number().nullish();
 
+// Số nguyên trong khoảng, hoặc null để xoá trống
+const optInt = (min, max, label) => {
+  const message = `${label} phải là số nguyên từ ${min} đến ${max}`;
+  return z.coerce.number({ error: message }).int(message).min(min, message).max(max, message).nullish();
+};
+// Bỏ mục trống và mục trùng (không phân biệt hoa thường), giữ cách viết của mục đầu tiên
+const uniqueSkills = (list) => {
+  const seen = new Map();
+  for (const skill of list) if (skill && !seen.has(skill.toLowerCase())) seen.set(skill.toLowerCase(), skill);
+  return [...seen.values()];
+};
+
 const jobFields = {
+  // Thông tin thực tập (controller xoá trống nếu tin không phải thực tập)
+  duration_months: optInt(1, 12, 'Thời lượng thực tập (tháng)'),
+  start_date: z.iso.date('Ngày bắt đầu phải có dạng YYYY-MM-DD').nullish(),
+  sessions_per_week: optInt(1, 12, 'Số buổi mỗi tuần'),
+  supports_report: z.union([z.boolean(), z.literal(0), z.literal(1)], { error: 'Hỗ trợ báo cáo phải là có hoặc không' }).nullish(),
+  skills: z.array(z.string().trim().max(40, 'Mỗi kỹ năng tối đa 40 ký tự').transform((s) => s.replace(/\s+/g, ' ')), { error: 'Kỹ năng phải là một danh sách' })
+    .transform(uniqueSkills)
+    .pipe(z.array(z.string()).max(8, 'Tối đa 8 kỹ năng'))
+    .nullish(),
   requirements: z.string().nullish(),
   benefits: z.string().nullish(),
   location: z.string().nullish(),

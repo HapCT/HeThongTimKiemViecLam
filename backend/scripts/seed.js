@@ -35,6 +35,24 @@ const viDateFromNow = (days) => dateFromNow(days).split('-').reverse().join('/')
 
 // Hạn nộp (số ngày kể từ hôm nay). Tin 8 và 10 cố ý đã hết hạn để demo lọc tin hết hạn.
 const DEADLINE_DAYS = { 1: 30, 2: 21, 3: 2, 4: 40, 5: 25, 6: 6, 7: 35, 8: -3, 9: 45, 10: -2, 11: 12, 12: 28, 13: 30, 14: 40, 15: 35 };
+// Thông tin thực tập: [số tháng, số buổi/tuần, hỗ trợ báo cáo, bắt đầu sau hạn nộp bao nhiêu ngày (null: linh hoạt), kỹ năng]
+const INTERNSHIP_INFO = {
+  1: [3, 8, 1, 14, ['Node.js', 'React', 'TypeScript', 'MySQL', 'Git']],
+  2: [3, 10, 1, 14, ['Java', 'Spring Boot', 'REST API']],
+  3: [2, 6, 1, null, ['Figma', 'UI/UX', 'HTML/CSS']],
+  4: [6, 8, 1, 21, ['Python', 'SQL', 'Pandas', 'Scikit-learn']],
+  5: [3, 8, 0, 14, ['Linux', 'TCP/IP', 'CTF']],
+  6: [2, 6, 1, 7, ['Phân tích nghiệp vụ', 'Giao tiếp', 'SQL']],
+  7: [4, 8, 0, 14, ['React Native', 'Flutter', 'Redux', 'REST API']],
+  8: [6, 10, 0, null, ['Unity', 'C#']],
+  9: [4, 10, 1, 14, ['Linux', 'Docker', 'CI/CD']],
+  10: [3, 6, 0, null, ['Viết nội dung', 'Google Analytics']],
+  11: [3, 6, 1, 10, ['React', 'Next.js', 'JavaScript', 'HTML/CSS']],
+  12: [3, 8, 1, null, ['C/C++', 'IoT']],
+  13: [2, 8, 1, 14, ['Java', 'Python', 'Kiểm thử phần mềm']],
+  14: [3, 6, 0, null, ['Photoshop', 'Clip Studio Paint']],
+  15: [6, 10, 0, 21, ['Golang', 'C/C++']]
+};
 // Tin được đăng cách đây bao nhiêu ngày (rải trong 8 tuần cho biểu đồ)
 const POSTED_DAYS_AGO = { 1: 52, 2: 48, 3: 44, 4: 41, 5: 37, 6: 33, 7: 30, 8: 45, 9: 26, 10: 40, 11: 22, 12: 15, 13: 3, 14: 2, 15: 1 };
 // Ngày tạo tài khoản, rải trong 12 tuần cho biểu đồ "tài khoản mới".
@@ -687,10 +705,12 @@ async function seed() {
     ];
 
     for (const j of jobs) {
+      const [months, sessions, report, startAfter, skills] = INTERNSHIP_INFO[j.id];
       await conn.query(
-        `INSERT INTO jobs (id, company_id, category_id, title, description, requirements, benefits, job_type, location, salary_min, salary_max, salary_negotiable, quantity, deadline, status, reject_reason, view_count, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [j.id, j.company_id, j.category_id, j.title, j.description, j.requirements, j.benefits, j.job_type, j.location, j.salary_min, j.salary_max, j.salary_negotiable, j.quantity, dateFromNow(DEADLINE_DAYS[j.id]), j.status, j.reject_reason || null, j.view_count, dateTimeFromNow(-POSTED_DAYS_AGO[j.id], '10:00:00')]
+        `INSERT INTO jobs (id, company_id, category_id, title, description, requirements, benefits, job_type, location, salary_min, salary_max, salary_negotiable, quantity, deadline, status, reject_reason, view_count, created_at, duration_months, sessions_per_week, supports_report, start_date, skills)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [j.id, j.company_id, j.category_id, j.title, j.description, j.requirements, j.benefits, j.job_type, j.location, j.salary_min, j.salary_max, j.salary_negotiable, j.quantity, dateFromNow(DEADLINE_DAYS[j.id]), j.status, j.reject_reason || null, j.view_count, dateTimeFromNow(-POSTED_DAYS_AGO[j.id], '10:00:00'),
+          months, sessions, report, startAfter === null ? null : dateFromNow(DEADLINE_DAYS[j.id] + startAfter), JSON.stringify(skills)]
       );
     }
     console.log(`✓ Đã thêm ${jobs.length} tin tuyển dụng (12 approved, trong đó 2 tin đã hết hạn; 2 pending, 1 bị từ chối để demo duyệt)`);

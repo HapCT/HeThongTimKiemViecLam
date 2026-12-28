@@ -50,7 +50,7 @@ cd backend
 npm run migrate
 ```
 
-Các file trong `backend/migrations/` dùng `CREATE TABLE IF NOT EXISTS`, chạy lại nhiều lần vẫn an toàn.
+Các file trong `backend/migrations/` chỉ thêm bảng, cột còn thiếu, chạy lại nhiều lần vẫn an toàn.
 
 ### 2. Biến môi trường
 
@@ -105,7 +105,7 @@ cd backend
 npm test
 ```
 
-Lệnh này tạo một CSDL riêng `job_system_test` từ `job_system.sql`, seed dữ liệu, bật server ở cổng 5005, chạy 151 test rồi tắt server. CSDL dev không bị đụng tới: số dòng các bảng được đếm trước và sau khi chạy. Test không gọi Gemini thật (dùng Gemini giả) nên không tốn lượt.
+Lệnh này tạo một CSDL riêng `job_system_test` từ `job_system.sql`, seed dữ liệu, bật server ở cổng 5005, chạy 158 test rồi tắt server. CSDL dev không bị đụng tới: số dòng các bảng được đếm trước và sau khi chạy. Test không gọi Gemini thật (dùng Gemini giả) nên không tốn lượt.
 
 Web: `npm run lint` và `npm run build` trong `web/`. Mobile: `npx tsc --noEmit` trong `mobile/`.
 

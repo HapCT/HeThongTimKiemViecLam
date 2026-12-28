@@ -68,6 +68,8 @@
 .job-card__meta .anticon { color: var(--ink-3); margin-right: 2px; }
 .job-card__meta > span:first-child { color: var(--ink); font-weight: 600; }
 
+.job-card__internship { margin: 0; font-size: 13.5px; color: var(--ink-2); }
+
 .job-card__chip {
   padding: 2px 8px;
   border-radius: var(--r-tag);

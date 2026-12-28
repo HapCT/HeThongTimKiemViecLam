@@ -94,7 +94,9 @@ function buildJobText(job) {
     `Hình thức: ${JOB_TYPE_LABELS[job.job_type] || job.job_type}`,
     job.location && `Địa điểm: ${job.location}`,
     job.description && `Mô tả công việc:\n${job.description}`,
-    job.requirements && `Yêu cầu:\n${job.requirements}`
+    job.requirements && `Yêu cầu:\n${job.requirements}`,
+    // Tin không ghi kỹ năng thì nội dung không đổi, kết quả đã chấm vẫn dùng lại được
+    job.skills?.length && `Kỹ năng cần có: ${job.skills.join(', ')}`
   ].filter(Boolean).join('\n'));
 }
 

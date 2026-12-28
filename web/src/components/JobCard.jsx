@@ -5,16 +5,18 @@ import { EnvironmentOutlined, WalletOutlined, HeartOutlined, HeartFilled } from 
 import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { isDeadlinePassed } from '../utils/jobDeadline';
-import { formatSalary, JOB_TYPE_LABELS, APPLICATION_STATUS_LABELS } from '../utils/jobFormat';
+import { formatSalary, formatInternship, JOB_TYPE_LABELS, APPLICATION_STATUS_LABELS } from '../utils/jobFormat';
 import DeadlineStamp from './ui/DeadlineStamp';
+import SkillTags from './ui/SkillTags';
 import './JobCard.css';
 
-export default function JobCard({ job, onSelect, reason }) {
+export default function JobCard({ job, onSelect, onSkill, reason }) {
   const navigate = useNavigate();
   const { isCandidate } = useAuth();
   const [saved, setSaved] = useState(Boolean(job.is_saved));
   const [saving, setSaving] = useState(false);
 
+  const internship = formatInternship(job);
   const closed = job.status === 'closed' || isDeadlinePassed(job.deadline);
 
   const handleToggleSave = async (e) => {
@@ -86,6 +88,9 @@ export default function JobCard({ job, onSelect, reason }) {
           <span className="job-card__chip">{JOB_TYPE_LABELS[job.job_type] || job.job_type}</span>
           {job.category_name && <span className="job-card__chip">{job.category_name}</span>}
         </div>
+
+        {internship && <p className="job-card__internship">{internship}</p>}
+        <SkillTags skills={job.skills} max={4} onSelect={onSkill} />
 
         <div className="job-card__foot">
           <span className="job-card__count">

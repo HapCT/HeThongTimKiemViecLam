@@ -3,6 +3,18 @@ const { notify } = require('../services/notificationService');
 const { safeOnJobApproved } = require('../services/jobAlertService');
 const { buildJobFilters } = require('../services/jobSearch');
 
+// Cột thực tập và kỹ năng cần ghi. Trường không gửi lên thì không có trong kết quả (giữ nguyên khi sửa),
+// gửi null thì xoá trống. Tin không phải thực tập thì bỏ hết thông tin thực tập.
+function internshipColumns(body, jobType) {
+  const columns = {};
+  for (const field of ['duration_months', 'start_date', 'sessions_per_week', 'supports_report']) {
+    if (jobType !== 'internship') columns[field] = null;
+    else if (body[field] !== undefined) columns[field] = body[field];
+  }
+  if (body.skills !== undefined) columns.skills = body.skills?.length ? JSON.stringify(body.skills) : null;
+  return columns;
+}
+
 // GET /api/jobs (Search & Filter)
 exports.getJobs = async (req, res) => {
   try {
@@ -17,6 +29,8 @@ exports.getJobs = async (req, res) => {
       page = 1,
       limit = 10,
       company_id,
+      max_duration,
+      supports_report,
       sort
     } = req.query;
 
@@ -47,7 +61,8 @@ exports.getJobs = async (req, res) => {
     }
 
     const { whereSql, params } = buildJobFilters({
-      status: effectiveStatus, keyword, category_id, location, job_type, min_salary, max_salary, company_id
+      status: effectiveStatus, keyword, category_id, location, job_type, min_salary, max_salary, company_id,
+      max_duration, supports_report
     });
 
     // Total count query
@@ -180,10 +195,12 @@ exports.createJob = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Tiêu đề, địa điểm và mô tả công việc là bắt buộc' });
     }
 
+    const extra = internshipColumns(req.body, job_type);
+    const extraNames = Object.keys(extra);
     const [result] = await pool.query(
       `INSERT INTO jobs
-       (company_id, category_id, title, description, requirements, benefits, job_type, location, salary_min, salary_max, salary_negotiable, quantity, deadline, status)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       (company_id, category_id, title, description, requirements, benefits, job_type, location, salary_min, salary_max, salary_negotiable, quantity, deadline, status${extraNames.map((c) => `, ${c}`).join('')})
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?${', ?'.repeat(extraNames.length)})`,
       [
         companyId,
         category_id || null,
@@ -198,7 +215,8 @@ exports.createJob = async (req, res) => {
         salary_negotiable ? 1 : 0,
         quantity || 1,
         deadline || null,
-        status
+        status,
+        ...Object.values(extra)
       ]
     );
 
@@ -285,6 +303,7 @@ exports.updateJob = async (req, res) => {
       }
     }
 
+    const extra = internshipColumns(req.body, job_type || existingJob.job_type);
     await pool.query(
       `UPDATE jobs
        SET company_id = ?,
@@ -300,7 +319,7 @@ exports.updateJob = async (req, res) => {
            salary_negotiable = COALESCE(?, salary_negotiable),
            quantity = COALESCE(?, quantity),
            deadline = COALESCE(?, deadline),
-           status = ?
+           status = ?${Object.keys(extra).map((c) => `, ${c} = ?`).join('')}
        WHERE id = ?`,
       [
         targetCompanyId,
@@ -317,6 +336,7 @@ exports.updateJob = async (req, res) => {
         quantity,
         deadline,
         nextStatus,
+        ...Object.values(extra),
         id
       ]
     );

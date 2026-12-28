@@ -26,6 +26,8 @@ import { useAuth } from '../context/AuthContext';
 import ApplyModal from '../components/ApplyModal';
 import JobCard from '../components/JobCard';
 import DeadlineStamp from '../components/ui/DeadlineStamp';
+import InternshipFacts from '../components/ui/InternshipFacts';
+import SkillTags from '../components/ui/SkillTags';
 import CompanyMark from '../components/ui/CompanyMark';
 import StatusTag from '../components/ui/StatusTag';
 import EmptyState from '../components/ui/EmptyState';
@@ -243,6 +245,7 @@ export default function JobDetailPage() {
                     <dd>{job.category_name}</dd>
                   </div>
                 )}
+                <InternshipFacts job={job} />
               </dl>
             </div>
 
@@ -383,6 +386,13 @@ export default function JobDetailPage() {
               <h2 className="display">Mô tả công việc</h2>
               <div className="job-detail__text">{job.description}</div>
             </section>
+
+            {job.skills?.length > 0 && (
+              <section className="job-detail__section">
+                <h2 className="display">Kỹ năng cần có</h2>
+                <SkillTags skills={job.skills} />
+              </section>
+            )}
 
             {job.requirements && (
               <section className="job-detail__section">

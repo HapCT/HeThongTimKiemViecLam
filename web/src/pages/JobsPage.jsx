@@ -4,6 +4,7 @@ import {
   Input,
   Select,
   Radio,
+  Checkbox,
   Segmented,
   Pagination,
   Skeleton,
@@ -37,6 +38,8 @@ export default function JobsPage() {
   const [location, setLocation] = useState(searchParams.get('location') || '');
   const [jobType, setJobType] = useState(searchParams.get('job_type') || '');
   const [salaryFilter, setSalaryFilter] = useState('');
+  const [maxDuration, setMaxDuration] = useState('');
+  const [supportsReport, setSupportsReport] = useState(false);
   const [sort, setSort] = useState(searchParams.get('sort') === 'deadline' ? 'deadline' : 'newest');
   const [page, setPage] = useState(1);
 
@@ -76,6 +79,9 @@ export default function JobsPage() {
         params.append('min_salary', 10000000);
       }
 
+      if (maxDuration) params.append('max_duration', maxDuration);
+      if (supportsReport) params.append('supports_report', 1);
+
       if (sort === 'deadline') params.append('sort', 'deadline');
 
       params.append('page', page);
@@ -96,7 +102,7 @@ export default function JobsPage() {
 
   useEffect(() => {
     fetchJobs();
-  }, [keyword, categoryId, location, jobType, salaryFilter, sort, page]);
+  }, [keyword, categoryId, location, jobType, salaryFilter, maxDuration, supportsReport, sort, page]);
 
   // Thứ tự sắp xếp ghi lên URL để chia sẻ/quay lại vẫn giữ
   const handleSortChange = (value) => {
@@ -114,12 +120,20 @@ export default function JobsPage() {
     setPage(1);
   };
 
+  // Bấm nhãn kỹ năng trên thẻ tin: tìm theo kỹ năng đó, giữ các bộ lọc khác
+  const handleSkill = (skill) => {
+    changeFilter(setKeyword)(skill);
+    window.scrollTo(0, 0);
+  };
+
   const handleResetFilters = () => {
     setKeyword('');
     setCategoryId('');
     setLocation('');
     setJobType('');
     setSalaryFilter('');
+    setMaxDuration('');
+    setSupportsReport(false);
     setPage(1);
     // Đặt lại bộ lọc, giữ nguyên cách sắp xếp
     setSearchParams(sort === 'deadline' ? { sort: 'deadline' } : {});
@@ -216,6 +230,29 @@ export default function JobsPage() {
                 <Radio value="above_10m">Trên 10 triệu</Radio>
               </Radio.Group>
             </div>
+
+            <div className="jobs-page__field">
+              <span className="jobs-page__label">Thông tin thực tập</span>
+              <Select
+                value={maxDuration}
+                onChange={changeFilter(setMaxDuration)}
+                aria-label="Thời lượng thực tập"
+                className="jobs-page__select"
+                options={[
+                  { value: '', label: 'Mọi thời lượng' },
+                  { value: 2, label: 'Đến 2 tháng' },
+                  { value: 3, label: 'Đến 3 tháng' },
+                  { value: 6, label: 'Đến 6 tháng' }
+                ]}
+              />
+              <Checkbox
+                checked={supportsReport}
+                onChange={(e) => changeFilter(setSupportsReport)(e.target.checked)}
+                className="jobs-page__check"
+              >
+                Có hỗ trợ làm báo cáo
+              </Checkbox>
+            </div>
           </aside>
 
           <section className="jobs-page__results" aria-label="Kết quả tìm kiếm">
@@ -241,6 +278,11 @@ export default function JobsPage() {
                 />
               </div>
             </div>
+            {isCandidate && (maxDuration || supportsReport) && (
+              <p className="jobs-page__alert-note">
+                Báo tin mới chưa tính thời lượng và hỗ trợ báo cáo, chỉ theo các bộ lọc còn lại.
+              </p>
+            )}
 
             {loading ? (
               <Skeleton active paragraph={{ rows: 8 }} title={false} />
@@ -262,6 +304,7 @@ export default function JobsPage() {
                       key={job.id}
                       job={job}
                       onSelect={(j) => navigate(`/jobs/${j.id}`)}
+                      onSkill={handleSkill}
                     />
                   ))}
                 </div>

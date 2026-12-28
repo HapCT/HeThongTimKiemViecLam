@@ -34,7 +34,7 @@ exports.searchCandidates = async (req, res) => {
     let matchKeywords = [];
     if (jobId !== null) {
       const jobParams = [jobId];
-      let jobSql = 'SELECT title, description, requirements FROM jobs WHERE id = ? AND is_deleted = 0';
+      let jobSql = 'SELECT title, description, requirements, skills FROM jobs WHERE id = ? AND is_deleted = 0';
       if (req.user.role === 'company') {
         jobSql += ' AND company_id = ?';
         jobParams.push(req.user.company_id);
@@ -48,7 +48,7 @@ exports.searchCandidates = async (req, res) => {
         'and', 'the', 'with', 'for', 'from', 'this', 'that', 'cần', 'có', 'và', 'của',
         'cho', 'với', 'các', 'một', 'những', 'được', 'trong', 'ứng', 'viên', 'kinh', 'nghiệm'
       ]);
-      const jobText = [jobRows[0].title, jobRows[0].description, jobRows[0].requirements]
+      const jobText = [jobRows[0].skills?.join(' '), jobRows[0].title, jobRows[0].description, jobRows[0].requirements]
         .filter(Boolean)
         .join(' ')
         .toLowerCase();

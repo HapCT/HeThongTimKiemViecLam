@@ -970,24 +970,32 @@ Mục tiêu: sinh viên nhìn thẻ tin là biết thực tập bao lâu, mấy 
 - Bấm nhãn kỹ năng thì tìm theo từ khoá đó, không thêm bộ lọc kỹ năng. Nhờ vậy cảnh báo việc mới dùng được luôn.
 
 ## Backend
-- [ ] `migrations/006_internship_info.sql` (chạy lại được, không mất dữ liệu) và `job_system.sql`.
-- [ ] `validate.js`: kiểm 5 trường; kỹ năng bỏ khoảng trắng thừa và trùng lặp không phân biệt hoa thường.
-- [ ] `createJob`, `updateJob`: không gửi trường nào thì giữ nguyên, gửi `null` thì xoá trống.
-- [ ] `jobSearch.js`: từ khoá tìm cả trong `skills`; thêm lọc `max_duration` và `supports_report`.
-- [ ] AI chấm CV và gợi ý của chatbot đọc thêm `skills`. Tin không có kỹ năng giữ nguyên kết quả đã chấm, không gọi Gemini lại.
-- [ ] `seed.js`: điền 5 trường cho tin mẫu.
+- [x] `migrations/006_internship_info.sql` (chạy lại được, không mất dữ liệu) và `job_system.sql`.
+- [x] `validate.js`: kiểm 5 trường; kỹ năng bỏ khoảng trắng thừa và trùng lặp không phân biệt hoa thường.
+- [x] `createJob`, `updateJob`: không gửi trường nào thì giữ nguyên, gửi `null` thì xoá trống.
+- [x] `jobSearch.js`: từ khoá tìm cả trong `skills`; thêm lọc `max_duration` và `supports_report`.
+- [x] AI chấm CV và gợi ý của chatbot đọc thêm `skills`. Tin không có kỹ năng giữ nguyên kết quả đã chấm, không gọi Gemini lại.
+- [x] `seed.js`: điền 5 trường cho tin mẫu.
 
 ## Web
-- [ ] Form đăng/sửa tin: khối "Thông tin thực tập" chỉ hiện khi chọn Thực tập; ô nhập kỹ năng có gợi ý sẵn.
-- [ ] Thẻ tin: dòng "3 tháng · 4 buổi/tuần · Hỗ trợ báo cáo", tối đa 4 nhãn kỹ năng, còn lại ghi "+n".
-- [ ] Trang chi tiết và hộp xem tin khi Khoa duyệt: đủ 5 trường.
-- [ ] Trang Việc làm: lọc thời lượng (đến 2, 3, 6 tháng) và ô "Hỗ trợ làm báo cáo". Hai lọc này chưa vào cảnh báo việc mới, ghi rõ ở nút lưu cảnh báo.
+- [x] Form đăng/sửa tin: khối "Thông tin thực tập" chỉ hiện khi chọn Thực tập; ô nhập kỹ năng có gợi ý sẵn.
+- [x] Thẻ tin: dòng "3 tháng · 4 buổi/tuần · Hỗ trợ báo cáo", tối đa 4 nhãn kỹ năng, còn lại ghi "+n".
+- [x] Trang chi tiết và hộp xem tin khi Khoa duyệt: đủ 5 trường.
+- [x] Trang Việc làm: lọc thời lượng (đến 2, 3, 6 tháng) và ô "Hỗ trợ làm báo cáo". Hai lọc này chưa vào cảnh báo việc mới, ghi rõ ở nút lưu cảnh báo.
 
 ## Kiểm chứng
-- [ ] Test: tạo, sửa, xoá trống, giá trị sai → 400, đổi loại tin, tìm theo kỹ năng, hai bộ lọc.
-- [ ] Migration chạy hai lần trên CSDL tạm có dữ liệu cũ, số dòng không đổi.
-- [ ] Browser: doanh nghiệp đăng tin → Khoa duyệt → sinh viên lọc và xem; tin cũ không có trường mới; khổ 375px.
-- [ ] Cập nhật `bao-cao-bo-sung.md`, phần review ở đây.
+- [x] Test: tạo, sửa, xoá trống, giá trị sai → 400, đổi loại tin, tìm theo kỹ năng, hai bộ lọc.
+- [x] Migration chạy hai lần trên CSDL tạm có dữ liệu cũ, số dòng không đổi.
+- [x] Browser: doanh nghiệp đăng tin → Khoa duyệt → sinh viên lọc và xem; tin cũ không có trường mới; khổ 375px.
+- [x] Cập nhật `bao-cao-bo-sung.md`, phần review ở đây.
 
 ## Không làm đợt này
 - App mobile, huy hiệu phản hồi, nút báo cáo tin, bố cục hai cột.
+
+## Review
+- Test 158/158 (thêm 7 ca trong `internshipInfo.test.js`). Lint 29 cảnh báo (không tăng), web build ổn.
+- Migration: CSDL tạm bỏ 5 cột rồi chạy hai lượt; cấu trúc bảng `jobs` khớp `job_system.sql`, số dòng và nội dung tin không đổi.
+- Browser (CSDL tạm, đã xoá), khổ 1280 và 375px: đăng tin → Khoa xem khi duyệt → sinh viên lọc, bấm nhãn, xem chi tiết; sửa và đổi loại tin; tin cũ không hiện dòng trống.
+- `skills` là JSON nên so chữ phân biệt hoa thường; phải đổi collation khi tìm.
+- CSDL dev chưa chạy migration: người dùng tự chạy `npm run migrate`.
+- Chưa thử Gemini thật với tin có kỹ năng (test dùng nội dung gửi đi, không gọi AI).

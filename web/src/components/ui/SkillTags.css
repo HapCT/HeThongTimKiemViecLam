@@ -1,0 +1,17 @@
+.skill-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.skill-tags__item {
+  max-width: 100%;
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-tag);
+  background: var(--surface);
+  font: inherit;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ink-2);
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.skill-tags__item:hover { border-color: var(--pine); color: var(--pine-dark); }
+.skill-tags__more { font-size: 12.5px; color: var(--ink-3); }

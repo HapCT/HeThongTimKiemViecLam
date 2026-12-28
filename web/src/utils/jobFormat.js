@@ -10,6 +10,15 @@ export function formatSalary(job) {
   return 'Thỏa thuận';
 }
 
+// "3 tháng · 4 buổi/tuần · Hỗ trợ báo cáo"; tin không ghi gì thì trả chuỗi rỗng
+export function formatInternship(job) {
+  return [
+    job.duration_months && `${job.duration_months} tháng`,
+    job.sessions_per_week && `${job.sessions_per_week} buổi/tuần`,
+    Boolean(job.supports_report) && 'Hỗ trợ báo cáo'
+  ].filter(Boolean).join(' · ');
+}
+
 export const JOB_TYPE_LABELS = {
   internship: 'Thực tập',
   full_time: 'Toàn thời gian',

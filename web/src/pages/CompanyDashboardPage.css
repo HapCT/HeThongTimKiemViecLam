@@ -26,6 +26,23 @@
 .cdash__applicants-link.ant-btn { padding: 0; font-weight: 600; }
 
 .cdash__form { margin-top: 16px; }
+.cdash__internship {
+  min-width: 0;
+  margin: 0 0 24px;
+  padding: 12px 16px 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+}
+.cdash__internship legend {
+  width: auto;
+  margin: 0;
+  padding: 0 6px;
+  border: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.cdash__report.ant-form-item { margin-bottom: 8px; }
 .cdash__hint { font-size: 12px; }
 .cdash__cat-add {
   display: flex;

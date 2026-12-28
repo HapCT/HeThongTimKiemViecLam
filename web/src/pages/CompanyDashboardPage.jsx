@@ -12,6 +12,7 @@ import {
   Select,
   InputNumber,
   DatePicker,
+  Checkbox,
   message,
   Space,
   Popconfirm,
@@ -38,6 +39,14 @@ const { Text } = Typography;
 const { TextArea } = Input;
 const { Option } = Select;
 
+// Gợi ý sẵn khi nhập kỹ năng; doanh nghiệp gõ tên khác vẫn được
+const SKILL_SUGGESTIONS = [
+  'JavaScript', 'TypeScript', 'React', 'Node.js', 'HTML/CSS', 'Java', 'Spring Boot', 'Python', 'C#', 'C/C++', 'PHP',
+  'SQL', 'MySQL', 'Git', 'Docker', 'Linux', 'React Native', 'Flutter', 'Figma', 'UI/UX', 'Photoshop',
+  'Kiểm thử phần mềm', 'Phân tích nghiệp vụ', 'Excel', 'Viết nội dung', 'Tiếng Anh', 'Giao tiếp'
+];
+const MAX_SKILLS = 8;
+
 export default function CompanyDashboardPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -53,6 +62,7 @@ export default function CompanyDashboardPage() {
   const [editingJob, setEditingJob] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [form] = Form.useForm();
+  const isInternship = Form.useWatch('job_type', form) === 'internship';
 
   // Quick add new category
   const [newCategoryName, setNewCategoryName] = useState('');
@@ -144,6 +154,11 @@ export default function CompanyDashboardPage() {
       description: job.description,
       requirements: job.requirements,
       benefits: job.benefits,
+      duration_months: job.duration_months,
+      sessions_per_week: job.sessions_per_week,
+      start_date: job.start_date ? dayjs(job.start_date) : null,
+      supports_report: Boolean(job.supports_report),
+      skills: job.skills || [],
       status: job.status
     });
     setJobModalOpen(true);
@@ -154,7 +169,8 @@ export default function CompanyDashboardPage() {
     try {
       const payload = {
         ...values,
-        deadline: values.deadline ? values.deadline.format('YYYY-MM-DD') : null
+        deadline: values.deadline ? values.deadline.format('YYYY-MM-DD') : null,
+        start_date: values.start_date ? values.start_date.format('YYYY-MM-DD') : null
       };
 
       if (editingJob) {
@@ -480,6 +496,59 @@ export default function CompanyDashboardPage() {
               </Form.Item>
             </Col>
           </Row>
+
+          {isInternship && (
+            <fieldset className="cdash__internship">
+              <legend>Thông tin thực tập</legend>
+              <Row gutter={16}>
+                <Col xs={12} md={8}>
+                  <Form.Item
+                    name="duration_months"
+                    label="Thời lượng (tháng)"
+                    rules={[{ required: true, message: 'Nhập số tháng, từ 1 đến 12' }]}
+                  >
+                    <InputNumber min={1} max={12} precision={0} placeholder="VD: 3" style={{ width: '100%' }} />
+                  </Form.Item>
+                </Col>
+                <Col xs={12} md={8}>
+                  <Form.Item
+                    name="sessions_per_week"
+                    label="Số buổi mỗi tuần"
+                    rules={[{ required: true, message: 'Nhập số buổi, từ 1 đến 12' }]}
+                  >
+                    <InputNumber min={1} max={12} precision={0} placeholder="VD: 6" style={{ width: '100%' }} />
+                  </Form.Item>
+                </Col>
+                <Col xs={24} md={8}>
+                  <Form.Item name="start_date" label="Ngày bắt đầu">
+                    <DatePicker style={{ width: '100%' }} format="DD/MM/YYYY" placeholder="Để trống nếu linh hoạt" />
+                  </Form.Item>
+                </Col>
+              </Row>
+              <Form.Item name="supports_report" valuePropName="checked" className="cdash__report">
+                <Checkbox>Hỗ trợ đóng dấu và số liệu để sinh viên làm báo cáo thực tập</Checkbox>
+              </Form.Item>
+            </fieldset>
+          )}
+
+          <Form.Item
+            name="skills"
+            label="Kỹ năng cần có"
+            extra="Chọn hoặc gõ rồi nhấn Enter, tối đa 8 kỹ năng. Sinh viên thấy các nhãn này ngay trên thẻ tin."
+            rules={[{
+              validator: (_, value) => ((value || []).some((s) => s.trim().length > 40)
+                ? Promise.reject(new Error('Mỗi kỹ năng tối đa 40 ký tự'))
+                : Promise.resolve())
+            }]}
+          >
+            <Select
+              mode="tags"
+              maxCount={MAX_SKILLS}
+              tokenSeparators={[',', ';']}
+              placeholder="VD: React, Node.js"
+              options={SKILL_SUGGESTIONS.map((value) => ({ value, label: value }))}
+            />
+          </Form.Item>
 
           <Form.Item
             name="description"

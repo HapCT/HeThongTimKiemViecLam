@@ -39,7 +39,10 @@
 }
 .jobs-page__radios .ant-radio-wrapper { color: var(--ink-2); }
 
+.jobs-page__check.ant-checkbox-wrapper { margin-top: 10px; color: var(--ink-2); }
+
 /* ---------- Kết quả ---------- */
+.jobs-page__alert-note { margin: -4px 0 16px; font-size: 13px; color: var(--ink-3); }
 .jobs-page__toolbar {
   display: flex;
   justify-content: space-between;

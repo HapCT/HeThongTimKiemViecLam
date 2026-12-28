@@ -78,6 +78,7 @@ Sửa mô tả "Duyệt tin": khi duyệt, hệ thống tự báo cho sinh viên
 
 Thêm thuộc tính `is_discoverable` vào lớp Candidate (cho doanh nghiệp tìm thấy hay không).
 Thêm thuộc tính `cover_url`, `is_partner`, `partner_since`, `partner_note` vào lớp Company.
+Thêm thuộc tính `duration_months`, `start_date`, `sessions_per_week`, `supports_report`, `skills` vào lớp Job.
 Sửa đoạn mô tả trang công ty: trước đây mọi công ty đều ghi "Đối tác UTEHY, đã ký kết"; nay chỉ công ty admin đánh dấu mới hiện, ô còn lại là số sinh viên trúng tuyển và số người quan tâm.
 
 ### Thêm mục mới (đề xuất 3.2.5 hoặc 3.3): thiết kế 4 tính năng mới
@@ -112,11 +113,17 @@ Mỗi tính năng nên có một sơ đồ tuần tự (sequence diagram) ngắn
 - Khoá chính (sinh viên, tin) đảm bảo mỗi người chỉ được báo một lần cho mỗi tin.
 - Gợi ý: khớp cảnh báo +3, ngành học khớp nhóm ngành +2, cùng tỉnh +1.
 
+**Thông tin thực tập và nhãn kỹ năng**
+- Tin thực tập ghi thời lượng, số buổi mỗi tuần, ngày bắt đầu, có hỗ trợ dấu và số liệu làm báo cáo hay không. Tin loại khác không có các mục này.
+- Kỹ năng lưu dạng JSON trong bảng `jobs` (tối đa 8), không tạo bảng riêng vì chỉ cần tìm theo chữ.
+- Từ khoá tìm cả trong kỹ năng, nên bấm một nhãn là ra các tin cùng kỹ năng; cảnh báo việc mới và chatbot dùng chung quy tắc này.
+- Cột mới đều cho phép trống: tin cũ vẫn hiện bình thường, app mobile cũ vẫn chạy.
+
 ## Chương 4
 
 ### 4.1 Môi trường
 - [ ] Thêm thư viện mới: Socket.IO 4.8.3 (backend và web), Recharts 3.10.1, mammoth 1.13.0, @google/genai 2.31.
-- [ ] Cấu trúc thư mục: thêm `backend/migrations/` (5 file nâng cấp CSDL, chạy `npm run migrate`), `backend/seed-assets/` (ảnh mẫu công ty), `web/src/components/ui/`, `web/src/components/charts/`, `web/src/layouts/`, `web/DESIGN.md`.
+- [ ] Cấu trúc thư mục: thêm `backend/migrations/` (6 file nâng cấp CSDL, chạy `npm run migrate`), `backend/seed-assets/` (ảnh mẫu công ty), `web/src/components/ui/`, `web/src/components/charts/`, `web/src/layouts/`, `web/DESIGN.md`.
 - [ ] Số bảng CSDL: 19.
 
 ### 4.2 Ảnh giao diện: chụp lại toàn bộ (giao diện đã đổi)
@@ -133,7 +140,7 @@ Mỗi tính năng nên có một sơ đồ tuần tự (sequence diagram) ngắn
 Gợi ý: chạy `npm run seed -- --yes` ngay trước khi chụp để ngày tháng và hạn nộp đúng.
 
 ### 4.3 Kiểm thử
-- [ ] Đoạn kiểm thử tự động: 40 ca → **111 ca** trong 9 file. Lệnh `npm test` tự tạo CSDL test riêng, seed, bật server, chạy, rồi tắt; CSDL dev không đổi. Gemini được thay bằng bản giả nên test không tốn lượt.
+- [ ] Đoạn kiểm thử tự động: 40 ca → **158 ca** trong 14 file. Lệnh `npm test` tự tạo CSDL test riêng, seed, bật server, chạy, rồi tắt; CSDL dev không đổi. Gemini được thay bằng bản giả nên test không tốn lượt.
 - [ ] Ghi thêm cách kiểm tra test có tác dụng: với mỗi tính năng, cố ý bỏ một chỗ kiểm quyền hoặc một chỗ chặn trùng thì test tương ứng fail.
 - [ ] Bảng 4.2: thêm các ca dưới đây (đã chạy, đều đạt).
 
@@ -163,9 +170,12 @@ Gợi ý: chạy `npm run seed -- --yes` ngay trước khi chụp để ngày th
 | TC40 | Ảnh bìa và album | Rikkeisoft đổi ảnh bìa, thêm ảnh có chú thích, xoá ảnh | Trang công ty hiện ảnh mới; ảnh cũ và ảnh đã xoá biến khỏi máy chủ; album quá 8 ảnh bị chặn |
 | TC41 | Đối tác của khoa | Admin bật đối tác cho Rikkeisoft, năm 2026, có ghi chú | Trang công ty và danh sách doanh nghiệp hiện nhãn "Đối tác của khoa từ 2026" và đoạn ghi chú; công ty chưa bật thì không hiện |
 | TC42 | Chặn sửa đối tác | Doanh nghiệp tự gọi API bật đối tác; admin nhập năm 1999 | 403 / 400 |
+| TC43 | Đăng tin thực tập | Doanh nghiệp bỏ trống thời lượng và số buổi rồi bấm đăng; sau đó điền đủ | Form nhắc hai ô còn thiếu; điền đủ thì đăng được, Khoa thấy đủ thông tin khi duyệt |
+| TC44 | Lọc tin thực tập | Sinh viên chọn "Đến 2 tháng" và "Có hỗ trợ làm báo cáo" | Chỉ còn tin từ 2 tháng trở xuống có hỗ trợ báo cáo |
+| TC45 | Tìm theo kỹ năng | Sinh viên bấm nhãn "Kotlin" trên thẻ tin | Danh sách chỉ còn tin có kỹ năng đó, không mở tin |
 
 ### 4.4 Kết quả và hạn chế
-- [ ] Kết quả: thêm 4 tính năng, giao diện mới đồng nhất cho mọi trang, kiểm thử 146 ca.
+- [ ] Kết quả: thêm 4 tính năng, giao diện mới đồng nhất cho mọi trang, kiểm thử 158 ca.
 - [ ] Hạn chế, thay thế các ý cũ không còn đúng:
   - App mobile chưa có 4 tính năng mới.
   - Lượt xem tin chỉ có tổng cộng dồn, chưa có lượt xem theo ngày.

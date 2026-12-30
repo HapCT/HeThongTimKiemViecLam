@@ -20,11 +20,7 @@ exports.getCategories = async (req, res) => {
 // POST /api/categories
 exports.createCategory = async (req, res) => {
   try {
-    const { name } = req.body;
-    if (!name || !name.trim()) {
-      return res.status(400).json({ success: false, message: 'Tên ngành nghề là bắt buộc' });
-    }
-    const cleanName = name.trim();
+    const { name: cleanName } = req.body;
     // Kiểm tra xem ngành nghề đã tồn tại chưa (không phân biệt chữ hoa/thường)
     const [existing] = await pool.query('SELECT * FROM categories WHERE LOWER(TRIM(name)) = LOWER(?)', [cleanName]);
     if (existing.length > 0) {
@@ -52,12 +48,10 @@ exports.updateCategory = async (req, res) => {
   try {
     const { id } = req.params;
     const { name } = req.body;
-    if (!name) {
-      return res.status(400).json({ success: false, message: 'Tên danh mục là bắt buộc' });
-    }
-    await pool.query('UPDATE categories SET name = ? WHERE id = ?', [name.trim(), id]);
+    await pool.query('UPDATE categories SET name = ? WHERE id = ?', [name, id]);
     res.json({ success: true, message: 'Cập nhật thành công' });
   } catch (error) {
+    if (error.code === 'ER_DUP_ENTRY') return res.status(409).json({ success: false, message: 'Ngành nghề này đã có' });
     console.error('updateCategory error:', error);
     res.status(500).json({ success: false, message: 'Lỗi server' });
   }

@@ -140,7 +140,7 @@ exports.createForApplication = async (conn, applicationId) => {
 
 // GET /api/internships?status=&keyword=&page=&limit=
 exports.list = handle('listInternships', async (req, res) => {
-  const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+  const page = Math.min(100000, Math.max(1, parseInt(req.query.page, 10) || 1));
   const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 10));
   const { status } = req.query;
   const keyword = String(req.query.keyword || '').trim();

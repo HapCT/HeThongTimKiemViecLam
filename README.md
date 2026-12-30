@@ -107,7 +107,7 @@ cd backend
 npm test
 ```
 
-Lệnh này tạo một CSDL riêng `job_system_test` từ `job_system.sql`, seed dữ liệu, bật server ở cổng 5005, chạy 174 test rồi tắt server. CSDL dev không bị đụng tới: số dòng các bảng được đếm trước và sau khi chạy. Test không gọi Gemini thật (dùng Gemini giả) nên không tốn lượt.
+Lệnh này tạo một CSDL riêng `job_system_test` từ `job_system.sql`, seed dữ liệu, bật server ở cổng 5005, chạy 178 test rồi tắt server. CSDL dev không bị đụng tới: số dòng các bảng được đếm trước và sau khi chạy. Test không gọi Gemini thật (dùng Gemini giả) nên không tốn lượt.
 
 Web: `npm run lint` và `npm run build` trong `web/`. Mobile: `npx tsc --noEmit` trong `mobile/`.
 

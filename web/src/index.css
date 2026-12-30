@@ -258,4 +258,39 @@ a {
   }
 }
 
+/* Thanh trên của vai trò có nhiều mục: thu gọn dần để không mục nào bị cắt */
+.site-header--full .nav-link-item {
+  padding: 7px 10px;
+}
+@media (max-width: 1439px) {
+  /* Vai trò và Đăng xuất vẫn có trong menu tài khoản */
+  .site-header--full .header-role,
+  .site-header--full .btn-logout-header {
+    display: none !important;
+  }
+}
+@media (max-width: 1260px) {
+  .site-header--full .mobile-only {
+    display: flex !important;
+  }
+  .site-header--full .desktop-only {
+    display: none !important;
+  }
+}
+@media (max-width: 960px) {
+  .header-role,
+  .btn-logout-header {
+    display: none !important;
+  }
+}
+@media (max-width: 480px) {
+  .header-container {
+    padding: 0 12px;
+    gap: 8px;
+  }
+  .header-post-label {
+    display: none;
+  }
+}
+
 

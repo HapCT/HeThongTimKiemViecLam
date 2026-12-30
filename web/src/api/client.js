@@ -26,7 +26,8 @@ api.interceptors.response.use(
   (response) => response.data,
   (error) => {
     const message = error.response?.data?.message || error.message || 'Lỗi kết nối máy chủ';
-    return Promise.reject(new Error(message));
+    // status: undefined khi mất mạng; AuthContext dựa vào đây để biết phiên đăng nhập còn hợp lệ hay không
+    return Promise.reject(Object.assign(new Error(message), { status: error.response?.status }));
   }
 );
 

@@ -22,10 +22,13 @@ export const AuthProvider = ({ children }) => {
             setUser(res.data);
             localStorage.setItem('user', JSON.stringify(res.data));
           }
-        } catch {
-          localStorage.removeItem('token');
-          localStorage.removeItem('user');
-          setUser(null);
+        } catch (err) {
+          // Chỉ xoá phiên khi token hỏng hoặc tài khoản bị khoá; mất mạng, 429, 500 là lỗi tạm thời
+          if (err.status === 401 || err.status === 403) {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            setUser(null);
+          }
         }
       }
       setLoading(false);

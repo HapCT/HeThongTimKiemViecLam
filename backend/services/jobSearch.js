@@ -64,12 +64,13 @@ function buildJobFilters({
     whereClauses.push('j.supports_report = 1');
   }
 
-  if (min_salary) {
+  // Lương không phải số thì bỏ qua bộ lọc, như các bộ lọc khác
+  if (parseInt(min_salary, 10) > 0) {
     whereClauses.push('(j.salary_max >= ? OR j.salary_negotiable = 1)');
     params.push(parseInt(min_salary, 10));
   }
 
-  if (max_salary) {
+  if (parseInt(max_salary, 10) > 0) {
     whereClauses.push('(j.salary_min <= ? OR j.salary_negotiable = 1)');
     params.push(parseInt(max_salary, 10));
   }

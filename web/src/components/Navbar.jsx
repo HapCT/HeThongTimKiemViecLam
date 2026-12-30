@@ -357,7 +357,7 @@ export default function Navbar() {
   ];
 
   return (
-    <header className="site-header">
+    <header className={`site-header ${isCandidate || isCompany || isAdmin ? 'site-header--full' : ''}`}>
       <div className="header-container">
         {/* Logo Brand - Clean typography without icon */}
         <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0, textDecoration: 'none' }}>
@@ -441,6 +441,7 @@ export default function Navbar() {
                 <Button
                   type="primary"
                   icon={<PlusOutlined />}
+                  aria-label="Đăng tin"
                   onClick={() => navigate('/company/dashboard?action=new')}
                   style={{
                     borderRadius: 8,
@@ -451,7 +452,7 @@ export default function Navbar() {
                     padding: '0 14px'
                   }}
                 >
-                  Đăng tin
+                  <span className="header-post-label">Đăng tin</span>
                 </Button>
               )}
 
@@ -527,6 +528,7 @@ export default function Navbar() {
                     {getUserDisplayName()}
                   </span>
                   <Tag
+                    className="header-role"
                     color={ROLES[user?.role]?.tagColor || 'blue'}
                     style={{
                       fontSize: 10,

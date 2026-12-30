@@ -10,7 +10,7 @@ exports.searchCandidates = async (req, res) => {
   try {
     const rawPage = Number.parseInt(req.query.page, 10);
     const rawLimit = Number.parseInt(req.query.limit, 10);
-    const page = Number.isFinite(rawPage) && rawPage > 0 ? rawPage : 1;
+    const page = Number.isFinite(rawPage) && rawPage > 0 ? Math.min(rawPage, 100000) : 1;
     const limit = Number.isFinite(rawLimit) ? Math.min(Math.max(rawLimit, 1), 50) : 12;
     const offset = (page - 1) * limit;
 

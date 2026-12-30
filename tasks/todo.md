@@ -1081,3 +1081,25 @@ Trạng thái: `pending` → `active` → `completed`; `pending` → `declined` 
 - Tên và trang chính của vai trò gom về `web/src/utils/roles.js`, thêm vai trò sau này chỉ sửa một chỗ chính.
 - Sửa kèm: nền dòng đang chọn trong bảng (antd tự suy ra) quá đậm, chữ phụ không đọc được; đặt lại ở theme.
 - App mobile vốn đã từ chối tài khoản không phải sinh viên; chỉ sửa câu báo cho nhắc cả giảng viên.
+
+# Sửa 4 lỗi sau lượt kiểm hệ thống (30/12/2026)
+- [x] Tự đăng xuất oan: chỉ xoá phiên khi `/auth/me` trả 401 hoặc 403; mất mạng, 429, 500 thì giữ đăng nhập.
+- [x] Menu trên bị cắt: dưới 1440px ẩn nhãn vai trò và nút Đăng xuất (vẫn có trong menu tài khoản); từ 1260px trở xuống dùng menu thu gọn.
+- [x] Trang doanh nghiệp tràn 21px trên điện thoại: nút "Đăng tin" chỉ còn biểu tượng.
+- [x] API trả 500 khi dữ liệu sai: kiểm mã trên đường dẫn một chỗ cho mọi route; lương và số trang sai thì bỏ qua; kiểm tên ngành nghề; lưu tin hai lần cùng lúc không lỗi.
+
+## Review
+- 178/178 test đạt (thêm 4 trong `badInput.test.js`). Bỏ thử chỗ kiểm mã thì test hỏng.
+- Gửi lại 4.206 lượt gọi sai bằng mọi vai trò: không còn lượt nào trả 500.
+- Trình duyệt: 5 vai trò và khách ở 14 cỡ từ 320px tới 1600px, không tràn, không mục nào bị cắt.
+
+# Nhập tin tuyển dụng thật từ API công khai (30/12/2026) — chờ duyệt
+Nguồn: API tuyển dụng do công ty tự mở (SmartRecruiters, Greenhouse). Đo ngày 30/12/2026: 636 tin ở Việt Nam từ 10 công ty, khoảng 77 tin thực tập hoặc fresher (Bosch 44, Eurofins 25, SGS 5, Endava 2, Accor 1).
+Không cào JobsGO, ITviec, CareerLink, 123job, CareerViet: điều khoản cấm thu thập hoặc sao chép lại. TopCV, TopDev chặn máy đọc.
+
+- [ ] Migration 009: `jobs.source_url` (duy nhất, cho phép trống) và `jobs.source_name`. Tin cũ để trống.
+- [ ] Script `npm run import-jobs`: mặc định chỉ xem trước, thêm `--yes` mới ghi; giới hạn số tin mỗi công ty; chạy lại thì cập nhật, không tạo trùng.
+- [ ] Công ty nhập về có tài khoản khoá, không đăng nhập được, không gắn nhãn đối tác của khoa. Không lấy tên, email hay điện thoại của nhân viên tuyển dụng.
+- [ ] Trang tin ghi rõ nguồn; nút ứng tuyển mở tin gốc của công ty, vì công ty không đọc hồ sơ trên JobUTEHY. API chặn nộp đơn vào tin nhập.
+- [ ] Tin không còn ở nguồn thì tự đóng. Lương không có thì ghi thoả thuận.
+- [ ] Test bằng dữ liệu mẫu lưu sẵn (không gọi mạng), migration hai lần trên CSDL tạm, xem trên trình duyệt ở 1280px và 375px.

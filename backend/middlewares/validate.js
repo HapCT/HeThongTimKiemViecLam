@@ -355,8 +355,17 @@ const internshipSchemas = {
   })
 };
 
+const categorySchema = z.object({ name: requiredText(150, 'tên ngành nghề') });
+
+// Mã trên đường dẫn (/:id, /:jobId...) phải là số nguyên dương, nếu không MySQL báo lỗi và API trả 500
+const numericParam = (req, res, next, value) => (
+  /^\d{1,10}$/.test(value) ? next() : res.status(400).json({ success: false, message: 'Mã không hợp lệ' })
+);
+
 module.exports = {
   validate,
+  numericParam,
+  categorySchema,
   internshipSchemas,
   matchSchemas,
   jobAlertSchemas,

@@ -2,36 +2,48 @@ const { pool } = require('../config/db');
 
 // POST /api/saved-jobs/toggle (Hỗ trợ cả body { job_id } hoặc params :jobId)
 exports.toggleSaveJob = async (req, res) => {
+  let conn;
   try {
     const candidateId = req.user.candidate_id;
     if (!candidateId) {
       return res.status(403).json({ success: false, message: 'Chỉ ứng viên mới có thể lưu việc làm' });
     }
 
-    const jobId = req.body?.job_id || req.params?.jobId;
-    if (!jobId) {
+    const jobId = Number(req.body?.job_id || req.params?.jobId);
+    if (!Number.isInteger(jobId) || jobId <= 0) {
       return res.status(400).json({ success: false, message: 'Vui lòng cung cấp job_id' });
     }
 
-    const [existing] = await pool.query('SELECT * FROM saved_jobs WHERE candidate_id = ? AND job_id = ?', [candidateId, jobId]);
+    // Khoá theo sinh viên: bấm dồn dập thì xử lý lần lượt, không khoá chéo nhau trong MySQL
+    conn = await pool.getConnection();
+    await conn.beginTransaction();
+    await conn.query('SELECT id FROM candidates WHERE id = ? FOR UPDATE', [candidateId]);
+
+    const [existing] = await conn.query('SELECT * FROM saved_jobs WHERE candidate_id = ? AND job_id = ?', [candidateId, jobId]);
 
     // Nếu đã lưu thì luôn cho phép bỏ lưu bất kể trạng thái tin
     if (existing.length > 0) {
-      await pool.query('DELETE FROM saved_jobs WHERE candidate_id = ? AND job_id = ?', [candidateId, jobId]);
+      await conn.query('DELETE FROM saved_jobs WHERE candidate_id = ? AND job_id = ?', [candidateId, jobId]);
+      await conn.commit();
       return res.json({ success: true, message: 'Đã bỏ lưu tin tuyển dụng', data: { is_saved: false } });
     }
 
     // Nếu chưa lưu: chỉ cho lưu tin approved và chưa bị xóa; ngược lại trả 404
-    const [jobs] = await pool.query('SELECT id, status, is_deleted FROM jobs WHERE id = ?', [jobId]);
+    const [jobs] = await conn.query('SELECT id, status, is_deleted FROM jobs WHERE id = ?', [jobId]);
     if (jobs.length === 0 || jobs[0].is_deleted === 1 || jobs[0].status !== 'approved') {
+      await conn.rollback();
       return res.status(404).json({ success: false, message: 'Tin tuyển dụng không tồn tại hoặc chưa được công khai' });
     }
 
-    await pool.query('INSERT INTO saved_jobs (candidate_id, job_id) VALUES (?, ?)', [candidateId, jobId]);
+    await conn.query('INSERT INTO saved_jobs (candidate_id, job_id) VALUES (?, ?)', [candidateId, jobId]);
+    await conn.commit();
     return res.json({ success: true, message: 'Đã lưu việc làm vào mục yêu thích', data: { is_saved: true } });
   } catch (error) {
+    if (conn) await conn.rollback();
     console.error('toggleSaveJob error:', error);
     res.status(500).json({ success: false, message: 'Lỗi server' });
+  } finally {
+    if (conn) conn.release();
   }
 };
 

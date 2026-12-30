@@ -116,6 +116,12 @@ const jobAlertRoutes = require('./routes/jobAlertRoutes');
 const invitationRoutes = require('./routes/invitationRoutes');
 const internshipRoutes = require('./routes/internshipRoutes');
 
+// Kiểm mã trên đường dẫn một lần cho mọi route
+const { numericParam } = require('./middlewares/validate');
+[jobRoutes, applicationRoutes, interviewRoutes, candidateRoutes, companyRoutes, savedJobRoutes, categoryRoutes, notificationRoutes,
+  adminRoutes, matchRoutes, conversationRoutes, jobAlertRoutes, invitationRoutes, internshipRoutes
+].forEach((router) => ['id', 'jobId', 'photoId', 'applicationId'].forEach((name) => router.param(name, numericParam)));
+
 // Mount routes
 app.use('/api/auth', authRoutes);
 app.use('/api/jobs', jobRoutes);

@@ -43,7 +43,7 @@ exports.getJobs = async (req, res) => {
 
     // Giới hạn trần limit tối đa 50 và trang tối thiểu là 1 để chống DoS
     const safeLimit = Math.min(Math.max(parseInt(limit, 10) || 10, 1), 50);
-    const safePage = Math.max(parseInt(page, 10) || 1, 1);
+    const safePage = Math.min(Math.max(parseInt(page, 10) || 1, 1), 100000);
     const offset = (safePage - 1) * safeLimit;
 
     // Phân quyền lọc trạng thái (status):

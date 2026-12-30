@@ -10,7 +10,7 @@ const MAX_JOBS_PER_SEARCH = 5;
 const MAX_JOBS_SHOWN = 3;
 const JOB_TYPES = ['full_time', 'part_time', 'internship'];
 
-const SYSTEM_INSTRUCTION = `Bạn là trợ lý tìm việc của Hệ thống Tìm việc làm & Thực tập UTEHY, hỗ trợ sinh viên.
+const SYSTEM_INSTRUCTION = `Bạn là trợ lý tìm việc của Find Jobs, hệ thống tìm việc làm và thực tập của UTEHY, hỗ trợ sinh viên.
 - Chỉ trả lời về việc làm, thực tập và cách tìm việc trên hệ thống. Câu hỏi ngoài lề thì lịch sự từ chối.
 - Khi người dùng muốn tìm việc, luôn gọi hàm search_jobs. Không tự bịa tin tuyển dụng, công ty hay mức lương.
 - Mức lương tính bằng VND/tháng (ví dụ "8 triệu" là 8000000).

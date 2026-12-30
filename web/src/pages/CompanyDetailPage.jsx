@@ -266,6 +266,11 @@ export default function CompanyDetailPage() {
               <div className="company-detail__text">
                 {company.description || 'Doanh nghiệp chưa thêm phần giới thiệu.'}
               </div>
+              {company.source_url && (
+                <p className="company-detail__source">
+                  Tài khoản mô phỏng, không do công ty quản lý. Thông tin lấy từ <a href={company.source_url} target="_blank" rel="noopener noreferrer">trang tuyển dụng công khai</a>.
+                </p>
+              )}
             </section>
 
             {company.photos?.length > 0 && (

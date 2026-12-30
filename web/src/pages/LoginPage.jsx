@@ -36,7 +36,7 @@ export default function LoginPage() {
       <div className="login-page__box">
         <div className="login-page__head">
           <h1 className="login-page__title display">Đăng nhập</h1>
-          <p className="login-page__desc">Dùng email và mật khẩu bạn đã đăng ký trên JobUTEHY.</p>
+          <p className="login-page__desc">Dùng email và mật khẩu bạn đã đăng ký trên Find Jobs.</p>
         </div>
 
         <div className="panel login-page__card">

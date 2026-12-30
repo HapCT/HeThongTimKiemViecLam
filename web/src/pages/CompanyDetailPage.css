@@ -213,3 +213,6 @@
   .company-detail__identity { align-items: flex-start; gap: 14px; }
   .company-detail__crumbs { display: none; }
 }
+
+.company-detail__source a { color: var(--primary); text-decoration: underline; }
+.company-detail__source { margin: 14px 0 0; font-size: 13px; color: var(--ink-2); }

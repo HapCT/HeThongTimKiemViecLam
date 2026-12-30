@@ -174,7 +174,7 @@ Mỗi tính năng nên có một sơ đồ tuần tự (sequence diagram) ngắn
 Gợi ý: chạy `npm run seed -- --yes` ngay trước khi chụp để ngày tháng và hạn nộp đúng.
 
 ### 4.3 Kiểm thử
-- [ ] Đoạn kiểm thử tự động: 40 ca → **178 ca** trong 16 file. Lệnh `npm test` tự tạo CSDL test riêng, seed, bật server, chạy, rồi tắt; CSDL dev không đổi. Gemini được thay bằng bản giả nên test không tốn lượt.
+- [ ] Đoạn kiểm thử tự động: 40 ca → **182 ca** trong 17 file. Lệnh `npm test` tự tạo CSDL test riêng, seed, bật server, chạy, rồi tắt; CSDL dev không đổi. Gemini được thay bằng bản giả nên test không tốn lượt.
 - [ ] Ghi thêm cách kiểm tra test có tác dụng: với mỗi tính năng, cố ý bỏ một chỗ kiểm quyền hoặc một chỗ chặn trùng thì test tương ứng fail.
 - [ ] Bảng 4.2: thêm các ca dưới đây (đã chạy, đều đạt).
 
@@ -217,9 +217,13 @@ Gợi ý: chạy `npm run seed -- --yes` ngay trước khi chụp để ngày th
 | TC53 | Đổi phân công | Khoa chuyển sinh viên sang giảng viên khác | Giảng viên cũ mở kỳ đó nhận 404, giảng viên mới mở được |
 | TC54 | Phân công sai | Danh sách có một kỳ đã dừng hoặc mã không tồn tại; giảng viên bị khoá | 409 / 404 / 400, không sinh viên nào bị phân |
 | TC55 | Giảng viên chấm | Giảng viên nhận xét, chấm; giảng viên khác chấm; giảng viên dừng kỳ | Kỳ hoàn thành, sinh viên thấy tên người chấm; 404; 403 |
+| TC56 | Nhập tin thật | Chạy `import-jobs --yes` hai lần liên tiếp | Lần đầu thêm 238 tin và 10 tài khoản công ty; lần hai thêm 0, chỉ cập nhật |
+| TC57 | Mô phỏng công ty nhập | Sinh viên nộp hồ sơ vào tin của Bosch; đăng nhập `tuyendung@bosch.example` | Trang tin ghi "Tin mô phỏng" kèm link tin gốc; tài khoản mô phỏng thấy hồ sơ |
 
 ### 4.4 Kết quả và hạn chế
-- [ ] Kết quả: thêm 4 tính năng, giao diện mới đồng nhất cho mọi trang, kiểm thử 178 ca.
+- [ ] Ứng dụng đổi tên thành **Find Jobs**: thay tên cũ JobUTEHY ở chỗ có nhắc và chụp lại các ảnh giao diện có logo.
+- [ ] Dữ liệu: ngoài dữ liệu mẫu, hệ thống có 238 tin thật (85 tin thực tập) của 10 công ty, lấy ngày 30/12/2026 từ API tuyển dụng công khai SmartRecruiters và Greenhouse. Bảng `jobs`, `companies` thêm cột `source_url` (tin gốc, trang tuyển dụng gốc). Nêu rõ tài khoản các công ty này là mô phỏng.
+- [ ] Kết quả: thêm 4 tính năng, giao diện mới đồng nhất cho mọi trang, kiểm thử 182 ca.
 - [ ] Hạn chế, thay thế các ý cũ không còn đúng:
   - App mobile chưa có 4 tính năng mới.
   - Lượt xem tin chỉ có tổng cộng dồn, chưa có lượt xem theo ngày.

@@ -56,6 +56,7 @@ CREATE TABLE companies (
   is_partner  TINYINT(1) NOT NULL DEFAULT 0,    -- admin đánh dấu đối tác của khoa
   partner_since YEAR,
   partner_note  VARCHAR(500),
+  source_url    VARCHAR(500) NULL,              -- trang tuyển dụng gốc, chỉ có ở công ty mô phỏng
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
   INDEX idx_company_name (name)
 ) ENGINE=InnoDB;
@@ -96,6 +97,7 @@ CREATE TABLE jobs (
   sessions_per_week TINYINT UNSIGNED NULL,      -- số buổi mỗi tuần
   supports_report   TINYINT(1) NULL,            -- hỗ trợ dấu và số liệu làm báo cáo
   skills            JSON NULL,                  -- mảng tên kỹ năng, tối đa 8
+  source_url    VARCHAR(500) NULL,              -- tin gốc, chỉ có ở tin nhập từ API công khai
   job_type      ENUM('full_time','part_time','internship') NOT NULL,
   location      VARCHAR(150) NOT NULL,          -- tỉnh/thành, dùng để lọc
   salary_min    INT UNSIGNED,
@@ -116,6 +118,7 @@ CREATE TABLE jobs (
   FOREIGN KEY (reviewed_by) REFERENCES users(id)      ON DELETE SET NULL,
   INDEX idx_search (status, job_type, location, category_id),
   INDEX idx_salary (salary_min, salary_max),
+  UNIQUE KEY uq_job_source (source_url),
   FULLTEXT KEY ft_job (title, description)      -- tìm theo từ khoá
 ) ENGINE=InnoDB;
 

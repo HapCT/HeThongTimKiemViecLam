@@ -32,10 +32,10 @@ describe('=== DANH SÁCH TIN: SẮP XẾP VÀ SỐ TIN ĐANG MỞ ===', () => {
   });
 
   test('Số tin của ngành và doanh nghiệp khớp với số tin đang mở', async () => {
-    // Các file test khác chạy song song và tạo tin ở ngành 1 cho FPT (company 1) và MoMo (company 4), nên bỏ các mục đó ra
+    // Các file test khác chạy song song và tạo tin ở ngành 1 cho FPT (company 1) và MoMo (company 4), và nhập công ty thử (có source_url), nên bỏ các mục đó ra
     const jobs = (await request('/jobs?limit=50')).data.data.jobs;
     const categories = (await request('/categories')).data.data.filter((c) => c.id !== 1);
-    const companies = (await request('/companies')).data.data.filter((c) => ![1, 4].includes(c.id));
+    const companies = (await request('/companies')).data.data.filter((c) => ![1, 4].includes(c.id) && !c.source_url);
     assert.ok(categories.length > 0 && companies.length > 0);
 
     for (const cat of categories) {

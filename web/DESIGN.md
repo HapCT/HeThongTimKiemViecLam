@@ -1,4 +1,4 @@
-# Giao diện JobUTEHY
+# Giao diện Find Jobs
 
 Hướng thiết kế: **bảng tin thực tập của khoa**. Hạn nộp là điểm nhấn duy nhất (ô lịch `DeadlineStamp`, ≤ 7 ngày tô vàng dạ quang). Mọi thứ khác yên tĩnh, rõ ràng, sáng.
 Trang mẫu đã làm theo hướng này: `src/pages/HomePage.jsx` + `HomePage.css`, `src/components/JobCard.jsx` + `JobCard.css`. Đọc hai trang này trước khi làm trang khác.

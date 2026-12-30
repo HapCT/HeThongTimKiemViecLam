@@ -1,4 +1,4 @@
-# Hệ thống hỗ trợ tìm kiếm việc làm và thực tập cho sinh viên
+# Find Jobs: hệ thống hỗ trợ tìm kiếm việc làm và thực tập cho sinh viên
 
 Đồ án 4, Trường Đại học Sư phạm Kỹ thuật Hưng Yên (UTEHY).
 Sinh viên thực hiện: Phạm Huy Anh, mã sinh viên 12523003, lớp 12523W.4.
@@ -75,6 +75,20 @@ Seed chép ảnh mẫu của 5 công ty (logo, ảnh bìa, 3 ảnh album) từ `
 
 Lệnh seed xoá sạch dữ liệu trong `DB_NAME` rồi tạo lại dữ liệu mẫu, nên phải có cờ `--yes`. Ngày tháng (hạn nộp, ngày nộp đơn, lịch phỏng vấn) tính theo ngày chạy seed, nên chạy lại seed trước buổi demo thì tin không bị hết hạn.
 
+### Nhập tin tuyển dụng thật (tuỳ chọn)
+
+```powershell
+cd backend
+npm run import-jobs
+npm run import-jobs -- --yes
+```
+
+Lệnh đầu chỉ xem trước, lệnh sau mới ghi. Tin lấy từ API tuyển dụng công khai của 10 công ty (SmartRecruiters, Greenhouse), chỉ lấy tin ở Việt Nam, ưu tiên thực tập và fresher, tối đa 50 tin mỗi công ty (đổi bằng `--limit=20`, chọn một công ty bằng `--company=bosch`). Chạy lại thì cập nhật chứ không tạo trùng; tin đã gỡ ở nguồn thì chuyển sang đã đóng; tin doanh nghiệp tự sửa hoặc tự đóng thì giữ nguyên.
+
+Mỗi công ty có một tài khoản mô phỏng `tuyendung@<tên>.example`, mật khẩu là `SEED_PASSWORD`. Các tài khoản này không do công ty thật quản lý và trang tin có ghi rõ. Email, số điện thoại trong nội dung tin bị ẩn. Logo thật của công ty chỉ tải về máy, không nằm trong git; trước khi đưa web lên mạng công khai cần xin phép hoặc gỡ phần dữ liệu này.
+
+Chạy `npm run seed` sẽ xoá cả dữ liệu nhập, khi đó chạy lại `import-jobs`.
+
 ### 4. Chạy
 
 Cách nhanh: chạy `start.bat` ở thư mục gốc. Script bật backend (cổng 5000), web (cổng 3000) rồi mở trình duyệt.
@@ -107,7 +121,7 @@ cd backend
 npm test
 ```
 
-Lệnh này tạo một CSDL riêng `job_system_test` từ `job_system.sql`, seed dữ liệu, bật server ở cổng 5005, chạy 178 test rồi tắt server. CSDL dev không bị đụng tới: số dòng các bảng được đếm trước và sau khi chạy. Test không gọi Gemini thật (dùng Gemini giả) nên không tốn lượt.
+Lệnh này tạo một CSDL riêng `job_system_test` từ `job_system.sql`, seed dữ liệu, bật server ở cổng 5005, chạy 182 test rồi tắt server. CSDL dev không bị đụng tới: số dòng các bảng được đếm trước và sau khi chạy. Test không gọi Gemini thật (dùng Gemini giả) nên không tốn lượt.
 
 Web: `npm run lint` và `npm run build` trong `web/`. Mobile: `npx tsc --noEmit` trong `mobile/`.
 
@@ -125,6 +139,7 @@ Mật khẩu của mọi tài khoản là giá trị `SEED_PASSWORD` trong `.env
 | Doanh nghiệp | `tuyendung@vng.com.vn` | VNG |
 | Doanh nghiệp | `careers@momo.vn` | MoMo |
 | Doanh nghiệp | `career@rikkeisoft.com` | Rikkeisoft |
+| Doanh nghiệp mô phỏng | `tuyendung@bosch.example` | Có sau khi chạy `import-jobs`; còn `eurofins`, `sgs`, `accor`, `grab`, `endava`, `nielseniq`, `ubisoft`, `axon`, `binance` |
 | Sinh viên | `phamhuyanh44@gmail.com` | Công nghệ thông tin; đang thực tập ở Rikkeisoft, tuần 3 |
 | Sinh viên | `nguyenvanan@utehy.edu.vn` | Kỹ thuật phần mềm |
 | Sinh viên | `tranthimai@utehy.edu.vn` | Kinh tế số |

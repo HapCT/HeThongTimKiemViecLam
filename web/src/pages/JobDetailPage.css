@@ -227,3 +227,6 @@
   .job-detail__facts { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .job-detail__related-head h2 { font-size: 19px; }
 }
+
+.job-detail__source a, .job-detail__howto a { color: var(--primary); text-decoration: underline; }
+.job-detail__source { margin: 10px 0 0; font-size: 13px; color: var(--ink-2); text-align: center; }

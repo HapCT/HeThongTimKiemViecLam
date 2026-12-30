@@ -7,7 +7,7 @@ export default function Footer() {
     <footer className="site-footer">
       <div className="app-container site-footer__grid">
         <div>
-          <div className="site-footer__brand display">JobUTEHY</div>
+          <div className="site-footer__brand display">Find Jobs</div>
           <p className="site-footer__about">
             Hệ thống hỗ trợ tìm kiếm việc làm và thực tập cho sinh viên Trường Đại học Sư phạm Kỹ thuật Hưng Yên.
             Tin tuyển dụng được Khoa Công nghệ Thông tin duyệt trước khi đăng.
@@ -32,7 +32,7 @@ export default function Footer() {
           </ul>
         </div>
       </div>
-      <div className="app-container site-footer__bottom">© 2026 JobUTEHY</div>
+      <div className="app-container site-footer__bottom">© 2026 Find Jobs</div>
     </footer>
   );
 }

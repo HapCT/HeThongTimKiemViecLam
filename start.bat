@@ -10,12 +10,12 @@ echo =====================================================================
 echo.
 
 echo [1/3] Đang khởi động Backend Server (Port 5000)...
-start "JobUTEHY - Backend API" cmd /k "cd /d %~dp0backend && npm start"
+start "Find Jobs - Backend API" cmd /k "cd /d %~dp0backend && npm start"
 
 timeout /t 2 /nobreak >nul
 
 echo [2/3] Đang khởi động Frontend Web Portal (Port 3000)...
-start "JobUTEHY - Frontend Web" cmd /k "cd /d %~dp0web && npm run dev"
+start "Find Jobs - Frontend Web" cmd /k "cd /d %~dp0web && npm run dev"
 
 timeout /t 3 /nobreak >nul
 

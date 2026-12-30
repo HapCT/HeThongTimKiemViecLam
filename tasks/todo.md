@@ -1093,13 +1093,21 @@ Trạng thái: `pending` → `active` → `completed`; `pending` → `declined` 
 - Gửi lại 4.206 lượt gọi sai bằng mọi vai trò: không còn lượt nào trả 500.
 - Trình duyệt: 5 vai trò và khách ở 14 cỡ từ 320px tới 1600px, không tràn, không mục nào bị cắt.
 
-# Nhập tin tuyển dụng thật từ API công khai (30/12/2026) — chờ duyệt
-Nguồn: API tuyển dụng do công ty tự mở (SmartRecruiters, Greenhouse). Đo ngày 30/12/2026: 636 tin ở Việt Nam từ 10 công ty, khoảng 77 tin thực tập hoặc fresher (Bosch 44, Eurofins 25, SGS 5, Endava 2, Accor 1).
+# Nhập tin tuyển dụng thật từ API công khai (30/12/2026) — xong, chưa commit
+Nguồn: API tuyển dụng do công ty tự mở (SmartRecruiters, Greenhouse), 636 tin ở Việt Nam từ 10 công ty.
 Không cào JobsGO, ITviec, CareerLink, 123job, CareerViet: điều khoản cấm thu thập hoặc sao chép lại. TopCV, TopDev chặn máy đọc.
+Quyết định của Huy Anh: lấy đủ thông tin và tạo tài khoản cho công ty để mô phỏng đúng, nên tài khoản dùng được và sinh viên nộp được trong hệ thống.
 
-- [ ] Migration 009: `jobs.source_url` (duy nhất, cho phép trống) và `jobs.source_name`. Tin cũ để trống.
-- [ ] Script `npm run import-jobs`: mặc định chỉ xem trước, thêm `--yes` mới ghi; giới hạn số tin mỗi công ty; chạy lại thì cập nhật, không tạo trùng.
-- [ ] Công ty nhập về có tài khoản khoá, không đăng nhập được, không gắn nhãn đối tác của khoa. Không lấy tên, email hay điện thoại của nhân viên tuyển dụng.
-- [ ] Trang tin ghi rõ nguồn; nút ứng tuyển mở tin gốc của công ty, vì công ty không đọc hồ sơ trên JobUTEHY. API chặn nộp đơn vào tin nhập.
-- [ ] Tin không còn ở nguồn thì tự đóng. Lương không có thì ghi thoả thuận.
-- [ ] Test bằng dữ liệu mẫu lưu sẵn (không gọi mạng), migration hai lần trên CSDL tạm, xem trên trình duyệt ở 1280px và 375px.
+- [x] Migration 009: `jobs.source_url` (duy nhất), `companies.source_url`.
+- [x] `npm run import-jobs`: xem trước, `--yes` mới ghi; chạy lại không trùng; tin gỡ ở nguồn thì đóng; bản doanh nghiệp tự sửa được giữ.
+- [x] Tài khoản công ty đuôi `.example`; không lấy tên, email, điện thoại người tuyển dụng.
+- [x] Nhãn mô phỏng và link tin gốc trên web, nhãn ở form nộp trên mobile.
+- [x] Test bằng dữ liệu mẫu, migration hai lần, trình duyệt 1280 và 375.
+- [x] Sao lưu `backend/backups/job_system_truoc_nhap_tin_20261230.sql`, chạy migration 006–009 và nhập 238 tin vào CSDL dev.
+- [x] Sửa thêm: bấm lưu tin dồn dập gây khoá chéo trong MySQL (lỗi 500), giờ xử lý lần lượt theo sinh viên.
+- [x] Đổi tên ứng dụng thành Find Jobs (web, mobile, email, trợ lý chat, CV xuất ra). Tên trường UTEHY giữ nguyên.
+
+## Review
+- 182/182 test, build web đạt, tsc mobile đạt. Dữ liệu cũ của CSDL dev giữ nguyên (so mã băm 8 bảng trước và sau).
+- 10 tài khoản công ty nhập, FPT và admin đăng nhập được trên CSDL dev.
+- Phần app mobile chỉ kiểm bằng tsc, chưa mở trên điện thoại.

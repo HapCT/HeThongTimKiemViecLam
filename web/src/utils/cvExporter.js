@@ -399,7 +399,7 @@ export function generateCVHTML(cv, extraInfo = {}) {
   <!-- Top Action Bar for Quick Print / Save PDF -->
   <div class="top-action-bar no-print">
     <div style="display: flex; align-items: center; gap: 12px;">
-      <span style="font-weight: 800; font-size: 16px; color: #38bdf8;">JobUTEHY · Xuất file CV</span>
+      <span style="font-weight: 800; font-size: 16px; color: #38bdf8;">Find Jobs · Xuất file CV</span>
       <span class="action-guide">
         Hộp thoại xuất file PDF đang tự động mở. Chọn <b>"Lưu dưới dạng PDF" (Save as PDF)</b> để tải về máy tính.
       </span>
@@ -493,7 +493,7 @@ export function generateCVHTML(cv, extraInfo = {}) {
     <!-- Footer Watermark -->
     <div class="cv-footer">
       <span>Cổng Thông Tin Việc Làm & Thực Tập Sinh Viên UTEHY</span>
-      <span>Tạo từ JobUTEHY</span>
+      <span>Tạo từ Find Jobs</span>
     </div>
   </div>
 

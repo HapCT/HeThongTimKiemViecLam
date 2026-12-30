@@ -50,7 +50,7 @@ exports.sendInterviewEmail = async ({ toEmail, candidateName, companyName, jobTi
   const safeScheduledAt = escapeHtml(scheduledAt);
   const safeNote = escapeHtml(note);
   // Tiêu đề email (subject) là plain text header, KHÔNG escape HTML để tránh hiện &amp;
-  const subject = `[UTEHY Internship] Lời mời phỏng vấn từ ${companyName} - Vị trí: ${jobTitle}`;
+  const subject = `[Find Jobs] Lời mời phỏng vấn từ ${companyName} - Vị trí: ${jobTitle}`;
 
   const validLocationUrl = sanitizeUrl(location);
   const safeLocation = escapeHtml(location);
@@ -95,7 +95,7 @@ exports.sendInterviewEmail = async ({ toEmail, candidateName, companyName, jobTi
   if (transporter && toEmail) {
     try {
       await transporter.sendMail({
-        from: `"UTEHY Job Portal" <${process.env.SMTP_USER}>`,
+        from: `"Find Jobs" <${process.env.SMTP_USER}>`,
         to: toEmail,
         subject,
         html
@@ -122,7 +122,7 @@ exports.sendApplicationStatusEmail = async ({ toEmail, candidateName, companyNam
   const safeNote = escapeHtml(note);
 
   // Tiêu đề email (subject) là plain text header, KHÔNG escape HTML
-  const subject = `[UTEHY Internship] ${statusTitle} từ ${companyName} - Vị trí: ${jobTitle}`;
+  const subject = `[Find Jobs] ${statusTitle} từ ${companyName} - Vị trí: ${jobTitle}`;
 
   const html = `
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 10px; background-color: #ffffff;">
@@ -158,7 +158,7 @@ exports.sendApplicationStatusEmail = async ({ toEmail, candidateName, companyNam
   if (transporter && toEmail) {
     try {
       await transporter.sendMail({
-        from: `"UTEHY Job Portal" <${process.env.SMTP_USER}>`,
+        from: `"Find Jobs" <${process.env.SMTP_USER}>`,
         to: toEmail,
         subject,
         html
@@ -177,7 +177,7 @@ exports.sendApplicationStatusEmail = async ({ toEmail, candidateName, companyNam
  * @returns {{ subject: string, html: string }} (trả về để kiểm thử nội dung)
  */
 exports.sendJobAlertEmail = async ({ toEmail, candidateName, jobId, jobTitle, companyName, location, alertLabel }) => {
-  const subject = `[UTEHY Internship] Tin mới khớp cảnh báo "${alertLabel}": ${jobTitle}`;
+  const subject = `[Find Jobs] Tin mới khớp cảnh báo "${alertLabel}": ${jobTitle}`;
   const webUrl = process.env.WEB_URL || 'http://localhost:3000';
   const html = `
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #DDE3DE; border-radius: 10px; background-color: #ffffff;">
@@ -191,7 +191,7 @@ exports.sendJobAlertEmail = async ({ toEmail, candidateName, jobId, jobTitle, co
 
   if (transporter && toEmail) {
     try {
-      await transporter.sendMail({ from: `"UTEHY Job Portal" <${process.env.SMTP_USER}>`, to: toEmail, subject, html });
+      await transporter.sendMail({ from: `"Find Jobs" <${process.env.SMTP_USER}>`, to: toEmail, subject, html });
       console.log(`📧 [EMAIL SENT] Cảnh báo việc mới tới: ${toEmail}`);
     } catch (err) {
       console.error('⚠️ [EMAIL FAILED] Gửi email thất bại:', err.message);

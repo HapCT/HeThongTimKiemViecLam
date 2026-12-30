@@ -294,6 +294,12 @@ export default function JobDetailPage() {
                 </Button>
               )}
 
+              {job.source_url && (
+                <p className="job-detail__source">
+                  Tin mô phỏng, <a href={job.source_url} target="_blank" rel="noopener noreferrer">xem tin gốc</a>
+                </p>
+              )}
+
               <div className="job-detail__secondary">
                 <Button
                   className="job-detail__save"
@@ -410,10 +416,16 @@ export default function JobDetailPage() {
 
             <section className="job-detail__howto">
               <h2>Cách ứng tuyển</h2>
-              <p>
+              {job.source_url && (
+                <p>
+                  <strong>Tin mô phỏng.</strong> Nội dung lấy từ tin tuyển dụng công khai của {job.company_name}. Hồ sơ nộp ở đây chỉ tới tài khoản
+                  mô phỏng trên hệ thống, không tới công ty. Muốn ứng tuyển thật, hãy <a href={job.source_url} target="_blank" rel="noopener noreferrer">mở tin gốc</a>.
+                </p>
+              )}
+              {!job.source_url && <p>
                 Bấm <strong>Ứng tuyển ngay</strong>, chọn CV đã tạo trên hệ thống và viết vài dòng gửi nhà tuyển dụng.
                 Hồ sơ được chuyển thẳng tới bộ phận nhân sự của <strong>{job.company_name}</strong>; bạn theo dõi kết quả ở mục <em>Việc làm đã ứng tuyển</em>.
-              </p>
+              </p>}
             </section>
           </article>
 

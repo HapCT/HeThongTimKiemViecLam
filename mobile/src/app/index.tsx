@@ -262,7 +262,7 @@ export default function HomeScreen() {
       {/* Header */}
       <View style={styles.header}>
         <View>
-          <Text style={styles.logoText}>JobUTEHY 🎓</Text>
+          <Text style={styles.logoText}>Find Jobs 🎓</Text>
           <Text style={styles.subLogoText}>Cổng Thực Tập & Việc Làm Ứng Viên</Text>
         </View>
         {user ? (
@@ -522,6 +522,11 @@ export default function HomeScreen() {
               <Text style={{ fontSize: 13, color: '#2563eb', marginBottom: 16 }}>
                 Công ty: {selectedJob?.company_name}
               </Text>
+              {selectedJob?.source_url ? (
+                <Text style={{ fontSize: 13, color: '#334155', marginBottom: 16 }}>
+                  Tin mô phỏng từ nguồn công khai. Hồ sơ chỉ tới tài khoản mô phỏng, không tới công ty.
+                </Text>
+              ) : null}
 
               <Text style={{ fontSize: 13, fontWeight: '700', color: '#334155', marginBottom: 6 }}>
                 📄 CV sử dụng ứng tuyển:

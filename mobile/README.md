@@ -1,4 +1,4 @@
-# 📱 UTEHY Job Portal - Ứng dụng Di động Tìm Việc & Thực Tập Sinh Viên
+# 📱 Find Jobs - Ứng dụng Di động Tìm Việc & Thực Tập Sinh Viên
 
 Ứng dụng di động dành cho sinh viên Đại học Sư phạm Kỹ thuật Hưng Yên (UTEHY), hỗ trợ tìm kiếm cơ hội thực tập, việc làm CNTT & kỹ thuật, lưu tin yêu thích, nộp hồ sơ CV và quản lý lịch hẹn phỏng vấn doanh nghiệp trực tuyến.
 

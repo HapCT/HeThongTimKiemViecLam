@@ -362,7 +362,7 @@ export default function Navbar() {
         {/* Logo Brand - Clean typography without icon */}
         <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0, textDecoration: 'none' }}>
           <span className="display" style={{ fontSize: 23, fontWeight: 750, color: 'var(--ink)', lineHeight: 1 }}>
-            Job<span style={{ color: 'var(--pine)' }}>UTEHY</span>
+            Find&nbsp;<span style={{ color: 'var(--pine)' }}>Jobs</span>
           </span>
         </Link>
 
@@ -613,7 +613,7 @@ export default function Navbar() {
         title={
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <span className="display" style={{ fontSize: 18, fontWeight: 750, color: 'var(--ink)' }}>
-              Job<span style={{ color: 'var(--pine)' }}>UTEHY</span>
+              Find&nbsp;<span style={{ color: 'var(--pine)' }}>Jobs</span>
             </span>
           </div>
         }

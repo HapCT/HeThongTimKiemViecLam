@@ -1,3 +1,6 @@
+// "thực tập", "intern" là loại hình của tin: nhiều tin thực tập viết tiếng Anh nên không có chữ "thực tập" để so
+const INTERN_WORD = /(^|\s)(thực tập sinh|thực tập|thuc tap sinh|thuc tap|internship|intern)(?=\s|$)/i;
+
 // Dựng điều kiện WHERE cho tìm kiếm việc làm, dùng chung cho GET /api/jobs và chatbot.
 // status: 'all' | 'approved' | 'pending' | ... (đã được phân quyền ở nơi gọi)
 function buildJobFilters({
@@ -47,10 +50,25 @@ function buildJobFilters({
 
   if (keyword) {
     // skills là cột JSON, mặc định so phân biệt hoa thường, nên đổi sang collation của các cột chữ
-    whereClauses.push(`(j.title LIKE ? OR j.description LIKE ? OR j.requirements LIKE ? OR comp.name LIKE ?
-      OR CONVERT(j.skills USING utf8mb4) COLLATE utf8mb4_unicode_ci LIKE ?)`);
-    const kw = `%${String(keyword).trim()}%`;
-    params.push(kw, kw, kw, kw, kw);
+    const textSql = `(j.title LIKE ? OR j.description LIKE ? OR j.requirements LIKE ? OR comp.name LIKE ?
+      OR CONVERT(j.skills USING utf8mb4) COLLATE utf8mb4_unicode_ci LIKE ?)`;
+    const text = String(keyword).normalize('NFC').trim();
+    const addText = (value) => params.push(...Array(5).fill(`%${value}%`));
+    if (INTERN_WORD.test(text)) {
+      // Chỉ gõ "intern" thì lọc theo loại hình, vì so chữ sẽ dính cả "international".
+      // "thực tập React": khớp nguyên cụm, hoặc là tin thực tập có chữ "React"
+      const rest = text.replace(INTERN_WORD, ' ').replace(/\s+/g, ' ').trim();
+      if (rest) {
+        whereClauses.push(`(${textSql} OR (j.job_type = 'internship' AND ${textSql}))`);
+        addText(text);
+        addText(rest);
+      } else {
+        whereClauses.push("j.job_type = 'internship'");
+      }
+    } else {
+      whereClauses.push(textSql);
+      addText(text);
+    }
   }
 
   // Tin chưa ghi thời lượng thì không hiện khi lọc

@@ -159,16 +159,18 @@ export async function getJobs(params: {
   category_id?: number | string;
   location?: string;
   job_type?: string;
-} = {}) {
+  page?: number;
+} = {}): Promise<{ jobs: any[]; total: number }> {
   const searchParams = new URLSearchParams();
   if (params.keyword) searchParams.append('keyword', params.keyword);
   if (params.category_id) searchParams.append('category_id', String(params.category_id));
   if (params.location) searchParams.append('location', params.location);
   if (params.job_type) searchParams.append('job_type', params.job_type);
+  searchParams.append('page', String(params.page || 1));
+  searchParams.append('limit', '20');
 
-  const query = searchParams.toString() ? `?${searchParams.toString()}` : '';
-  const res = await request(`/jobs${query}`);
-  return res.data?.jobs || [];
+  const res = await request(`/jobs?${searchParams.toString()}`);
+  return { jobs: res.data?.jobs || [], total: Number(res.data?.pagination?.total) || 0 };
 }
 
 export async function getJobById(id: number | string) {

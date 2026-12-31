@@ -57,11 +57,12 @@ const province = (text) => PROVINCES.find(([pattern]) => pattern.test(plain(text
 
 // Xếp ngành theo tên tin trước, rồi mới tới nhóm việc của nguồn (nhóm của nguồn hay để chung chung)
 const CATEGORY_RULES = [
-  [/software|developer|devops|\bit\b|\bai\b|data|cloud|\bqa\b|test automation|android|ios|frontend|backend|full.?stack|cyber|lap trinh|information technology/, 'Công nghệ thông tin'],
-  [/design|\bui\b|\bux\b|2d|3d|artist|thiet ke/, 'Thiết kế đồ họa & UI/UX'],
+  [/software|developer|devops|\bit\b|\bai\b|data|cloud|\bqa\b|test automation|android|ios|frontend|backend|full.?stack|cyber|lap trinh|information technology|infrastructure engineer|firmware|\bsap\b/, 'Công nghệ thông tin'],
+  // Không bắt chữ "design" trần: "Mechanical Design" là kỹ thuật
+  [/graphic|designer|\bui\b|\bux\b|\b[23]d\b|artist|art\/creative|thiet ke do hoa/, 'Thiết kế đồ họa & UI/UX'],
   [/marketing|communication|content|public relations|social media|truyen thong|brand/, 'Marketing & Truyền thông'],
   [/account(ant|ing)|financ|audit|\btax\b|ke toan|tai chinh|treasury|controlling/, 'Kinh tế - Tài chính'],
-  [/\bhr\b|human resources|recruit|talent acquisition|admin|nhan su|hanh chinh|payroll|legal|secretary/, 'Hành chính - Nhân sự'],
+  [/\bhr(bp)?\b|human resources|recruit|talent acquisition|admin|nhan su|hanh chinh|payroll|legal|secretary/, 'Hành chính - Nhân sự'],
   [/hotel|chef|cook|restaurant|bartender|waiter|waitress|housekeep|front office|guest|culinary|\bspa\b|\bf&b\b|food & beverage|kitchen|pastry|concierge|commis|butler|le tan|bep/, 'Du lịch - Nhà hàng - Khách sạn'],
   [/\blab\b|laboratory|chemi|microbio|analyst.*(food|water)|kiem nghiem|hoa hoc|inspector|inspection|quality|auditor|giam dinh|testing/, 'Kiểm nghiệm - Chất lượng'],
   [/sales|customer|business development|account manage|kinh doanh|khach hang|merchant|partner/, 'Kinh doanh - Chăm sóc khách hàng'],

@@ -1,9 +1,12 @@
 // Sắp xếp danh sách tin và số tin đang mở hiển thị ở trang chủ
-const { test, describe } = require('node:test');
+const { test, describe, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { request } = require('./helpers');
+const { pool } = require('../config/db');
 
 describe('=== DANH SÁCH TIN: SẮP XẾP VÀ SỐ TIN ĐANG MỞ ===', () => {
+  after(() => pool.end());
+
   test('sort=deadline trả tin hạn gần nhất trước, không có tin hết hạn', async () => {
     const res = await request('/jobs?limit=50&sort=deadline');
     assert.strictEqual(res.status, 200);
@@ -29,6 +32,28 @@ describe('=== DANH SÁCH TIN: SẮP XẾP VÀ SỐ TIN ĐANG MỞ ===', () => {
     assert.ok(hit, 'phải có tin ghi OWASP ở phần yêu cầu');
     assert.ok(!/OWASP/i.test(`${hit.title} ${hit.description} ${hit.company_name}`), 'dữ liệu mẫu phải chỉ ghi ở phần yêu cầu');
     assert.strictEqual(pagination.total, jobs.length);
+  });
+
+  test('Tìm "thực tập" ra cả tin thực tập không ghi chữ đó, kèm từ khác thì vẫn lọc theo từ đó', async () => {
+    const all = async (query) => (await request(`/jobs?limit=50&${query}`)).data.data;
+    // Tin chỉ có tiếng Anh, đóng lại ngay khi xong để không đụng file test chạy song song
+    const [[company]] = await pool.query('SELECT id FROM companies ORDER BY id LIMIT 1');
+    const word = `Zebralang${Date.now()}`;
+    const add = (title, type) => pool.query("INSERT INTO jobs (company_id, category_id, title, description, job_type, location, status) VALUES (?, 1, ?, 'English only post', ?, 'Hà Nội', 'approved')", [company.id, title, type]);
+    const [intern] = await add(`${word} Trainee`, 'internship');
+    const [full] = await add(`${word} Engineer`, 'full_time');
+    try {
+      for (const kw of ['thực tập', 'thuc tap', 'Thực tập sinh', 'intern'].map((k) => `${k} ${word}`)) {
+        assert.deepStrictEqual((await all(`keyword=${encodeURIComponent(kw)}`)).jobs.map((j) => j.id), [intern.insertId], kw);
+      }
+      assert.strictEqual((await all(`keyword=${word}`)).jobs.length, 2);
+      const found = (await all(`keyword=${encodeURIComponent('thực tập'.normalize('NFD'))}`)).jobs.map((j) => j.id);
+      assert.ok(found.includes(intern.insertId) && !found.includes(full.insertId));
+      assert.ok((await all('keyword=intern')).jobs.every((j) => j.job_type === 'internship'), 'không dính "international"');
+      assert.strictEqual((await all('keyword=internal-zzz')).jobs.length, 0);
+    } finally {
+      await pool.query('DELETE FROM jobs WHERE id IN (?)', [[intern.insertId, full.insertId]]);
+    }
   });
 
   test('Số tin của ngành và doanh nghiệp khớp với số tin đang mở', async () => {

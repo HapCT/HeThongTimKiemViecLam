@@ -40,6 +40,12 @@ describe('Nhập tin tuyển dụng từ API công khai', () => {
     const g = fromGreenhouse(source, { absolute_url: 'https://x/1', title: 'Accountant', location: { name: 'Hanoi, Vietnam' }, first_published: '2026-12-01T00:00:00Z',
       content: '&lt;div class=&quot;content-intro&quot;&gt;&lt;p&gt;Về công ty&lt;/p&gt;&lt;/div&gt;&lt;p&gt;Mô tả&lt;/p&gt;' });
     assert.deepStrictEqual([g.company_description, g.description, g.location, g.category, g.job_type], ['Về công ty', 'Mô tả', 'Hà Nội', 'Kinh tế - Tài chính', 'full_time']);
+    const category = (title, label = 'Engineering') => fromSmartRecruiters(source, posting('9', title, { function: { label } })).category;
+    assert.strictEqual(category('Mechanical Design Engineering Intern'), 'Kỹ thuật - Cơ điện tử');
+    assert.strictEqual(category('Junior Infrastructure Engineer'), 'Công nghệ thông tin');
+    assert.strictEqual(category('MEP Engineer - Building and Infrastructure'), 'Kỹ thuật - Cơ điện tử');
+    assert.strictEqual(category('HRBP Assistant Intern'), 'Hành chính - Nhân sự');
+    assert.strictEqual(category('Graphic Designer'), 'Thiết kế đồ họa & UI/UX');
     assert.strictEqual(province('Đại Từ, Thái Nguyên'), 'Thái Nguyên');
   });
 

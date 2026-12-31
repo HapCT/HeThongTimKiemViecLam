@@ -174,7 +174,7 @@ Mỗi tính năng nên có một sơ đồ tuần tự (sequence diagram) ngắn
 Gợi ý: chạy `npm run seed -- --yes` ngay trước khi chụp để ngày tháng và hạn nộp đúng.
 
 ### 4.3 Kiểm thử
-- [ ] Đoạn kiểm thử tự động: 40 ca → **182 ca** trong 17 file. Lệnh `npm test` tự tạo CSDL test riêng, seed, bật server, chạy, rồi tắt; CSDL dev không đổi. Gemini được thay bằng bản giả nên test không tốn lượt.
+- [ ] Đoạn kiểm thử tự động: 40 ca → **183 ca** trong 17 file. Lệnh `npm test` tự tạo CSDL test riêng, seed, bật server, chạy, rồi tắt; CSDL dev không đổi. Gemini được thay bằng bản giả nên test không tốn lượt.
 - [ ] Ghi thêm cách kiểm tra test có tác dụng: với mỗi tính năng, cố ý bỏ một chỗ kiểm quyền hoặc một chỗ chặn trùng thì test tương ứng fail.
 - [ ] Bảng 4.2: thêm các ca dưới đây (đã chạy, đều đạt).
 
@@ -223,7 +223,7 @@ Gợi ý: chạy `npm run seed -- --yes` ngay trước khi chụp để ngày th
 ### 4.4 Kết quả và hạn chế
 - [ ] Ứng dụng đổi tên thành **Find Jobs**: thay tên cũ JobUTEHY ở chỗ có nhắc và chụp lại các ảnh giao diện có logo.
 - [ ] Dữ liệu: ngoài dữ liệu mẫu, hệ thống có 238 tin thật (85 tin thực tập) của 10 công ty, lấy ngày 30/12/2026 từ API tuyển dụng công khai SmartRecruiters và Greenhouse. Bảng `jobs`, `companies` thêm cột `source_url` (tin gốc, trang tuyển dụng gốc). Nêu rõ tài khoản các công ty này là mô phỏng.
-- [ ] Kết quả: thêm 4 tính năng, giao diện mới đồng nhất cho mọi trang, kiểm thử 182 ca.
+- [ ] Kết quả: thêm 4 tính năng, giao diện mới đồng nhất cho mọi trang, kiểm thử 183 ca.
 - [ ] Hạn chế, thay thế các ý cũ không còn đúng:
   - App mobile chưa có 4 tính năng mới.
   - Lượt xem tin chỉ có tổng cộng dồn, chưa có lượt xem theo ngày.

@@ -36,8 +36,8 @@ exports.getJobs = async (req, res) => {
 
     // Chỉ nhận các kiểu sắp xếp trong danh sách, không ghép chuỗi người dùng vào SQL
     const ORDER_BY = {
-      newest: 'j.created_at DESC',
-      deadline: 'j.deadline IS NULL, j.deadline ASC, j.created_at DESC'
+      newest: 'j.created_at DESC, j.id DESC',
+      deadline: 'j.deadline IS NULL, j.deadline ASC, j.created_at DESC, j.id DESC'
     };
     const orderBySql = ORDER_BY[sort] || ORDER_BY.newest;
 

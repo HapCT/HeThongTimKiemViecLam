@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   View,
   Text,
@@ -28,6 +28,12 @@ export default function HomeScreen() {
   const [categories, setCategories] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [total, setTotal] = useState(0);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const page = useRef(1);
+  const query = useRef<any>({});
+  // Đổi bộ lọc khi trang cũ còn đang tải: chỉ nhận kết quả của lượt gọi mới nhất
+  const requestId = useRef(0);
 
   // Search & Filter state
   const [keyword, setKeyword] = useState('');
@@ -82,21 +88,47 @@ export default function HomeScreen() {
     }
   };
 
-  const loadJobs = async () => {
+  const loadJobs = async (searchText = keyword) => {
+    const id = ++requestId.current;
+    query.current = {
+      keyword: searchText.trim() || undefined,
+      category_id: selectedCatId || undefined,
+      job_type: selectedType || undefined,
+      location: selectedLocation || undefined,
+    };
     setLoading(true);
+    setLoadingMore(false);
     try {
-      const data = await getJobs({
-        keyword: keyword.trim() || undefined,
-        category_id: selectedCatId || undefined,
-        job_type: selectedType || undefined,
-        location: selectedLocation || undefined,
-      });
-      setJobs(data);
+      const data = await getJobs(query.current);
+      if (id !== requestId.current) return;
+      page.current = 1;
+      setJobs(data.jobs);
+      setTotal(data.total);
     } catch (err: any) {
-      Alert.alert('Lỗi', err.message || 'Không thể tải danh sách việc làm');
+      if (id === requestId.current) Alert.alert('Lỗi', err.message || 'Không thể tải danh sách việc làm');
     } finally {
-      setLoading(false);
-      setRefreshing(false);
+      if (id === requestId.current) {
+        setLoading(false);
+        setRefreshing(false);
+      }
+    }
+  };
+
+  const loadMore = async () => {
+    if (loading || loadingMore || jobs.length >= total) return;
+    const id = requestId.current;
+    setLoadingMore(true);
+    try {
+      const data = await getJobs({ ...query.current, page: page.current + 1 });
+      if (id !== requestId.current) return;
+      page.current += 1;
+      setTotal(data.jobs.length ? data.total : jobs.length);
+      // Có tin mới đăng giữa hai lần tải thì trang sau lặp lại vài tin, bỏ tin đã có
+      setJobs((prev) => [...prev, ...data.jobs.filter((j: any) => !prev.some((p) => p.id === j.id))]);
+    } catch (err) {
+      console.warn('Không thể tải thêm tin:', err);
+    } finally {
+      if (id === requestId.current) setLoadingMore(false);
     }
   };
 
@@ -181,7 +213,6 @@ export default function HomeScreen() {
       await applyJob(selectedJob.id, defaultCV.id, coverLetter);
       Alert.alert('Thành công 🎉', 'Đã nộp hồ sơ ứng tuyển thành công! Doanh nghiệp sẽ sớm phản hồi cho bạn.');
       setApplyModalVisible(false);
-      loadJobs();
     } catch (err: any) {
       Alert.alert('Thông báo', err.message || 'Nộp hồ sơ thất bại');
     } finally {
@@ -290,7 +321,7 @@ export default function HomeScreen() {
             returnKeyType="search"
           />
           {keyword.length > 0 && (
-            <TouchableOpacity onPress={() => { setKeyword(''); loadJobs(); }}>
+            <TouchableOpacity onPress={() => { setKeyword(''); loadJobs(''); }}>
               <Text style={{ fontSize: 14, color: '#94a3b8' }}>✕</Text>
             </TouchableOpacity>
           )}
@@ -400,6 +431,12 @@ export default function HomeScreen() {
             setRefreshing(true);
             loadJobs();
           }}
+          onEndReached={loadMore}
+          onEndReachedThreshold={0.5}
+          ListHeaderComponent={
+            total > 0 ? <Text style={{ fontSize: 13, color: '#64748b', marginBottom: 8 }}>{total} tin đang tuyển</Text> : null
+          }
+          ListFooterComponent={loadingMore ? <ActivityIndicator color="#2563eb" style={{ marginVertical: 16 }} /> : null}
           ListEmptyComponent={
             <View style={styles.emptyContainer}>
               <Text style={{ fontSize: 40, marginBottom: 12 }}>🔍</Text>
@@ -418,7 +455,7 @@ export default function HomeScreen() {
               <Text style={styles.modalTitle} numberOfLines={2}>
                 {selectedJob?.title}
               </Text>
-              <TouchableOpacity onPress={() => { setDetailModalVisible(false); loadJobs(); }} style={styles.closeBtn}>
+              <TouchableOpacity onPress={() => { setDetailModalVisible(false); }} style={styles.closeBtn}>
                 <Text style={{ fontSize: 18, color: '#64748b' }}>✕</Text>
               </TouchableOpacity>
             </View>

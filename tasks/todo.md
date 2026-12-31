@@ -1093,7 +1093,7 @@ Trạng thái: `pending` → `active` → `completed`; `pending` → `declined` 
 - Gửi lại 4.206 lượt gọi sai bằng mọi vai trò: không còn lượt nào trả 500.
 - Trình duyệt: 5 vai trò và khách ở 14 cỡ từ 320px tới 1600px, không tràn, không mục nào bị cắt.
 
-# Nhập tin tuyển dụng thật từ API công khai (30/12/2026) — xong, chưa commit
+# Nhập tin tuyển dụng thật từ API công khai (30/12/2026) — xong
 Nguồn: API tuyển dụng do công ty tự mở (SmartRecruiters, Greenhouse), 636 tin ở Việt Nam từ 10 công ty.
 Không cào JobsGO, ITviec, CareerLink, 123job, CareerViet: điều khoản cấm thu thập hoặc sao chép lại. TopCV, TopDev chặn máy đọc.
 Quyết định của Huy Anh: lấy đủ thông tin và tạo tài khoản cho công ty để mô phỏng đúng, nên tài khoản dùng được và sinh viên nộp được trong hệ thống.
@@ -1111,3 +1111,13 @@ Quyết định của Huy Anh: lấy đủ thông tin và tạo tài khoản cho
 - 182/182 test, build web đạt, tsc mobile đạt. Dữ liệu cũ của CSDL dev giữ nguyên (so mã băm 8 bảng trước và sau).
 - 10 tài khoản công ty nhập, FPT và admin đăng nhập được trên CSDL dev.
 - Phần app mobile chỉ kiểm bằng tsc, chưa mở trên điện thoại.
+
+# Sửa 4 lỗi lộ ra khi có nhiều tin (31/12/2026) — xong
+- [x] Mobile chỉ hiện 10 tin đầu: tải tiếp khi cuộn, ghi tổng số tin. Sửa kèm: đóng chi tiết không tải lại từ đầu; xoá từ khoá thì danh sách về đủ.
+- [x] Tìm "thực tập" hoặc "intern" ra mọi tin thực tập; "thực tập Python" ra tin thực tập có chữ Python. Dùng chung cho web, mobile, trợ lý chat, cảnh báo việc mới.
+- [x] Xếp lại ngành cho tin nhập (Mechanical Design, Infrastructure Engineer, SAP, Firmware, HRBP).
+- [x] `npm audit fix`: backend còn 0 lỗ hổng, web còn `xlsx` (chưa có bản vá trên npm; web chỉ dùng để xuất file, không đọc file người lạ).
+
+## Review
+- 183/183 test, 126 lượt mở trang web sạch với thư viện mới. App mobile bản chạy trên trình duyệt: tải đủ 13 trang (242 tin). Chưa thử trên điện thoại thật.
+- Đã chạy lại `import-jobs --yes` trên CSDL dev, sao lưu trước ở `backend/backups/job_system_truoc_xep_nganh_20261231.sql`.

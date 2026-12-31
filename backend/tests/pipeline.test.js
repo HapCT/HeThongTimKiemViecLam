@@ -1,11 +1,14 @@
 // Luồng trạng thái hồ sơ ứng tuyển và tìm kiếm ứng viên của doanh nghiệp.
 // Tự tạo tin, ứng viên, CV và đơn riêng để không phụ thuộc dữ liệu seed (node --test chạy các file song song).
-const { test, describe, before } = require('node:test');
+const { test, describe, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const { request, login } = require('./helpers');
+const { pool } = require('../config/db');
 
 const authHeader = (token) => ({ Authorization: `Bearer ${token}` });
 const stamp = Date.now();
+
+after(() => pool.end());
 
 async function registerCandidate(suffix, extra = {}) {
   const res = await request('/auth/register', {
@@ -172,6 +175,29 @@ describe('=== LUỒNG TRẠNG THÁI HỒ SƠ VÀ TÌM ỨNG VIÊN ===', () => {
       assert.strictEqual((await setStatus(fptToken, 'cancelled')).status, 200);
       assert.ok((await titles(token)).some((t) => t.endsWith('đã huỷ lịch phỏng vấn')));
       assert.strictEqual((await setStatus(token, 'confirmed')).status, 409);
+    });
+
+    test('Lịch phỏng vấn đã qua giờ hẹn: không đặt được, ứng viên không trả lời được, công ty vẫn đánh dấu xong được', async () => {
+      const token = await registerCandidate('lichqua');
+      const appId = await applyWithNewCandidate('lichqua', jobId, token);
+      const schedule = (when) => request('/interviews', {
+        method: 'POST', headers: authHeader(fptToken),
+        body: JSON.stringify({ application_id: appId, scheduled_at: when, format: 'offline', location: 'Hà Nội' })
+      });
+      assert.strictEqual((await schedule('2020-01-15 09:00:00')).status, 400);
+      const created = await schedule('2099-01-15 09:00:00');
+      assert.strictEqual(created.status, 201, JSON.stringify(created.data));
+      const id = created.data.data.id;
+      await pool.query("UPDATE interviews SET scheduled_at = NOW() - INTERVAL 1 HOUR WHERE id = ?", [id]);
+      const setStatus = (who, status) => request(`/interviews/${id}/status`, {
+        method: 'PATCH', headers: authHeader(who), body: JSON.stringify({ status })
+      });
+      for (const status of ['confirmed', 'declined']) {
+        const res = await setStatus(token, status);
+        assert.strictEqual(res.status, 409);
+        assert.match(res.data.message, /đã qua giờ hẹn/);
+      }
+      assert.strictEqual((await setStatus(fptToken, 'done')).status, 200);
     });
 
     test('Mở lại tin đã đóng: về chờ duyệt, không tự duyệt được', async () => {

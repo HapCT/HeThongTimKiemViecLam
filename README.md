@@ -73,7 +73,7 @@ npm run seed -- --yes
 
 Seed chép ảnh mẫu của 5 công ty (logo, ảnh bìa, 3 ảnh album) từ `backend/seed-assets/companies/` vào `backend/uploads/images/`. Ảnh mẫu do `backend/scripts/draw_seed_images.py` vẽ bằng Pillow, không dùng logo hay ảnh thật của công ty nào. Ảnh tên `seed_*` không bao giờ bị xoá khi doanh nghiệp đổi ảnh, vì CSDL dev và CSDL test dùng chung.
 
-Lệnh seed xoá sạch dữ liệu trong `DB_NAME` rồi tạo lại dữ liệu mẫu, nên phải có cờ `--yes`. Ngày tháng (hạn nộp, ngày nộp đơn, lịch phỏng vấn) tính theo ngày chạy seed, nên chạy lại seed trước buổi demo thì tin không bị hết hạn.
+Lệnh seed xoá sạch dữ liệu trong `DB_NAME` rồi tạo lại dữ liệu mẫu, nên phải có cờ `--yes`. Ngày tháng (hạn nộp, ngày nộp đơn, lịch phỏng vấn) tính theo ngày chạy seed, nên lâu ngày tin mẫu sẽ hết hạn. Trước buổi demo chạy `npm run refresh-demo` (xem trước) rồi `npm run refresh-demo -- --yes` để dời ngày tin, đơn và lịch phỏng vấn mẫu tới hôm nay; tin đã nhập, ảnh và tài khoản giữ nguyên.
 
 ### Nhập tin tuyển dụng thật (tuỳ chọn)
 
@@ -97,7 +97,7 @@ npm run company-images
 npm run company-images -- --yes
 ```
 
-Gắn logo, ảnh bìa và album thật (file `real_*` trong `backend/uploads/images/`) vào hồ sơ 15 công ty. Nguồn từng ảnh ghi trong `backend/data/company_images.json`, đều lấy từ trang chính thức của công ty. File ảnh không nằm trong git vì bản quyền thuộc các công ty: máy mới không có các file này thì lệnh bỏ qua và giữ ảnh mẫu. Ảnh doanh nghiệp tự tải lên không bị thay. Trước khi đưa web lên mạng công khai cần xin phép hoặc gỡ các ảnh này.
+Gắn logo, ảnh bìa và album thật (file `real_*` trong `backend/uploads/images/`) vào hồ sơ 15 công ty. Nguồn từng ảnh ghi trong `backend/data/company_images.json`, đều lấy từ trang chính thức của công ty. File ảnh không nằm trong git vì bản quyền thuộc các công ty: máy mới không có các file này thì lệnh bỏ qua và giữ ảnh mẫu. Ảnh doanh nghiệp tự tải lên không bị thay, trừ khi thêm `--all`: dùng sau buổi demo có đổi ảnh để trả về ảnh thật. Trước khi đưa web lên mạng công khai cần xin phép hoặc gỡ các ảnh này.
 
 ### 4. Chạy
 
@@ -131,7 +131,7 @@ cd backend
 npm test
 ```
 
-Lệnh này tạo một CSDL riêng `job_system_test` từ `job_system.sql`, seed dữ liệu, bật server ở cổng 5005, chạy 184 test rồi tắt server. CSDL dev không bị đụng tới: số dòng các bảng được đếm trước và sau khi chạy. Test không gọi Gemini thật (dùng Gemini giả) nên không tốn lượt.
+Lệnh này tạo một CSDL riêng `job_system_test` từ `job_system.sql`, seed dữ liệu, bật server ở cổng 5005, chạy 187 test rồi tắt server. CSDL dev không bị đụng tới: số dòng các bảng được đếm trước và sau khi chạy. Test không gọi Gemini thật (dùng Gemini giả) nên không tốn lượt.
 
 Web: `npm run lint` và `npm run build` trong `web/`. Mobile: `npx tsc --noEmit` trong `mobile/`.
 

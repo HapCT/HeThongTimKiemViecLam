@@ -78,6 +78,7 @@ export default function CandidateInterviewsPage() {
             {interviews.map((item) => {
               const when = splitDateTime(item.scheduled_at);
               const isLink = item.location?.startsWith('http');
+              const canAnswer = item.status === 'scheduled' && !when.isPast;
               const inactive = ['declined', 'cancelled', 'done'].includes(item.status);
               return (
                 <article
@@ -99,7 +100,9 @@ export default function CandidateInterviewsPage() {
                         <h3 className="interview-card__job display">{item.job_title}</h3>
                         <span className="interview-card__company">{item.company_name}</span>
                       </div>
-                      <StatusTag kind="interview" status={item.status} />
+                      {item.status === 'scheduled' && when.isPast
+                        ? <span className="status-tag status-tag--neutral">Đã qua giờ hẹn</span>
+                        : <StatusTag kind="interview" status={item.status} />}
                     </div>
 
                     <div className="interview-card__place">
@@ -127,7 +130,7 @@ export default function CandidateInterviewsPage() {
                       </p>
                     )}
 
-                    {(isLink || item.status === 'scheduled') && (
+                    {(isLink || canAnswer) && (
                       <div className="interview-card__actions">
                         {isLink && (
                           <Button
@@ -139,7 +142,7 @@ export default function CandidateInterviewsPage() {
                             Vào phòng phỏng vấn
                           </Button>
                         )}
-                        {item.status === 'scheduled' && (
+                        {canAnswer && (
                           <>
                             <Button
                               type={isLink ? 'default' : 'primary'}

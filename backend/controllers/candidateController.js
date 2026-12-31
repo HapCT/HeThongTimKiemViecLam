@@ -437,10 +437,11 @@ exports.uploadCVFile = async (req, res) => {
 };
 
 // Xoá ảnh do người dùng tải lên (uploads/images); link ảnh ngoài thì bỏ qua.
-// Ảnh mẫu seed_* dùng chung cho CSDL dev và CSDL test nên không bao giờ xoá (seed chép lại mỗi lần chạy).
+// Ảnh dùng lại được thì không bao giờ xoá: seed_* (chung cho CSDL dev và test), real_* (gắn lại bằng npm run company-images),
+// import_logo_* (logo nhập cùng tin tuyển dụng).
 function removeImageFile(imageUrl) {
   if (!imageUrl || !imageUrl.startsWith('/uploads/images/')) return;
-  if (path.basename(imageUrl).startsWith('seed_')) return;
+  if (/^(seed_|real_|import_logo_)/.test(path.basename(imageUrl))) return;
   const filePath = path.join(__dirname, '../uploads/images', path.basename(imageUrl));
   try {
     if (fs.existsSync(filePath)) fs.unlinkSync(filePath);

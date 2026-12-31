@@ -77,6 +77,22 @@ describe('=== ẢNH CÔNG TY & ĐỐI TÁC ===', () => {
     assert.equal(page.data.data.cover_url, second.data.data.url);
   });
 
+  test('Ảnh thật (real_) và logo nhập (import_logo_) không bị xoá khi công ty đổi ảnh', async () => {
+    for (const name of ['real_test_cover.png', 'import_logo_test.png']) {
+      const file = path.join(IMG_DIR, name);
+      fs.writeFileSync(file, PNG);
+      try {
+        await pool.query('UPDATE companies SET cover_url = ? WHERE id = ?', [`/uploads/images/${name}`, COMPANY_ID]);
+        const res = await upload('/companies/upload-cover', company);
+        assert.equal(res.status, 200, JSON.stringify(res.data));
+        created.push(res.data.data.url);
+        assert.ok(fs.existsSync(file), `${name} phải còn`);
+      } finally {
+        fs.rmSync(file, { force: true });
+      }
+    }
+  });
+
   test('Album: thêm có chú thích, tối đa 8 ảnh, công ty khác không xoá được, xoá thì mất tệp', async () => {
     const [[{ total }]] = await pool.query('SELECT COUNT(*) AS total FROM company_photos WHERE company_id = ?', [COMPANY_ID]);
     const added = [];

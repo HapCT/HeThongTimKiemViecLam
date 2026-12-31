@@ -14,6 +14,10 @@ exports.scheduleInterview = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Vui lòng cung cấp mã đơn ứng tuyển, thời gian và địa điểm/link phỏng vấn' });
     }
 
+    if (new Date(scheduled_at).getTime() < Date.now()) {
+      return res.status(400).json({ success: false, message: 'Thời gian phỏng vấn phải ở phía trước' });
+    }
+
     const [apps] = await pool.query(
       `SELECT a.*, j.title AS job_title, j.company_id, c.user_id AS candidate_user_id, c.full_name AS candidate_name, u.email AS candidate_email, comp.name AS company_name
        FROM applications a
@@ -228,6 +232,9 @@ exports.updateInterviewStatus = async (req, res) => {
       }
       if (['cancelled', 'done'].includes(interview.status)) {
         return res.status(409).json({ success: false, message: 'Lịch phỏng vấn này đã huỷ hoặc đã xong, không trả lời được nữa' });
+      }
+      if (new Date(interview.scheduled_at).getTime() < Date.now()) {
+        return res.status(409).json({ success: false, message: 'Buổi phỏng vấn này đã qua giờ hẹn, không trả lời được nữa' });
       }
     } else if (userRole === 'company') {
       // Công ty chỉ đổi được lịch của công ty mình

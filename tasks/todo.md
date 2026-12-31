@@ -1164,3 +1164,12 @@ Review:
 - [x] Script `npm run company-images` gắn ảnh, xem trước mặc định, không đụng ảnh công ty tự tải lên.
 - [x] Sao lưu CSDL (`backups/job_system_truoc_anh_that_20261231.sql`) rồi ghi.
 - [x] Kiểm trang công ty ở 1280 và 375, chạy đủ test.
+
+---
+
+## ✅ Sửa 3 lỗi: ngày demo, ảnh thật, lịch phỏng vấn cũ (31/12/2026, nhánh fix/demo-dates-images)
+- [x] `npm run refresh-demo` dời ngày tin, đơn, lịch phỏng vấn, thông báo mẫu tới hôm nay; không đụng tin đã nhập. Đã chạy trên CSDL dev: dời 29 ngày, 10/12 tin mẫu còn hạn (2 tin cố ý hết hạn như seed).
+- [x] Đổi hoặc xoá ảnh không còn xoá file `real_*` và `import_logo_*`; `company-images -- --yes --all` trả về ảnh thật.
+- [x] Lịch phỏng vấn đã qua giờ hẹn: không xác nhận hay từ chối được (API, web, mobile), không đặt được lịch ở quá khứ.
+
+Review: 187/187 test (chạy 3 lượt), lint 0 lỗi, web build và mobile `tsc` qua; xem trang phỏng vấn trước và sau khi dời ngày ở 1280 và 375. Bản sao lưu: `backups/job_system_truoc_doi_ngay_20261231.sql`.

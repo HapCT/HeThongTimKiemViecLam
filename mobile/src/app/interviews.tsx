@@ -108,7 +108,10 @@ export default function InterviewsScreen() {
 
   const renderInterviewCard = ({ item }: { item: any }) => {
     const isOnline = item.format === 'online' || (item.location && item.location.includes('http'));
-    const statusMeta = getStatusBadge(item.status);
+    const isPast = new Date(item.scheduled_at).getTime() < Date.now();
+    const statusMeta = isPast && item.status === 'scheduled'
+      ? { label: 'Đã qua giờ hẹn', bg: '#f1f5f9', color: '#64748b' }
+      : getStatusBadge(item.status);
 
     return (
       <View style={styles.card}>
@@ -158,7 +161,7 @@ export default function InterviewsScreen() {
             </TouchableOpacity>
           )}
 
-          {item.status === 'scheduled' && (
+          {item.status === 'scheduled' && !isPast && (
             <>
               <TouchableOpacity
                 style={styles.declineBtn}

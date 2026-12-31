@@ -11,7 +11,8 @@
     "test:direct": "node --test tests/**/*.test.js",
     "migrate": "node scripts/migrate.js",
     "import-jobs": "node scripts/import_jobs.js",
-    "company-images": "node scripts/company_images.js"
+    "company-images": "node scripts/company_images.js",
+    "refresh-demo": "node scripts/refresh_demo.js"
   },
   "keywords": [],
   "author": "",

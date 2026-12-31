@@ -2,7 +2,8 @@
 //   npm run company-images                   chỉ xem trước, không ghi
 //   npm run company-images -- --yes          ghi vào CSDL trong .env
 // File ảnh nằm ở uploads/images (không đưa lên git vì bản quyền thuộc các công ty); nguồn từng ảnh ghi trong file JSON.
-// Chỉ thay ảnh mẫu và ảnh nhập tự động, không đụng ảnh công ty tự tải lên. Chạy lại nhiều lần vẫn an toàn.
+//   npm run company-images -- --yes --all    thay cả ảnh công ty tự tải lên (trả về ảnh thật sau khi demo đổi ảnh)
+// Không có --all thì chỉ thay ảnh mẫu và ảnh nhập tự động. Chạy lại nhiều lần vẫn an toàn.
 const fs = require('fs');
 const path = require('path');
 const { pool } = require('../config/db');
@@ -10,11 +11,12 @@ const COMPANIES = require('../data/company_images.json');
 
 const IMAGE_DIR = path.join(__dirname, '..', 'uploads', 'images');
 const WRITE = process.argv.includes('--yes');
+const ALL = process.argv.includes('--all');
 const AUTO = /^\/uploads\/images\/(seed_company|import_logo_|real_)/;
 
 const url = (image) => `/uploads/images/${image.file}`;
 const onDisk = (image) => image && fs.existsSync(path.join(IMAGE_DIR, image.file));
-const replaceable = (current) => !current || AUTO.test(current);
+const replaceable = (current) => ALL || !current || AUTO.test(current);
 
 (async () => {
   const conn = await pool.getConnection();
@@ -33,7 +35,7 @@ const replaceable = (current) => !current || AUTO.test(current);
 
       const photos = item.photos.filter(onDisk);
       const [current] = await conn.query('SELECT url FROM company_photos WHERE company_id = ?', [company.id]);
-      if (photos.length && current.every((p) => AUTO.test(p.url))) {
+      if (photos.length && current.every((p) => replaceable(p.url))) {
         await conn.query('DELETE FROM company_photos WHERE company_id = ?', [company.id]);
         await conn.query('INSERT INTO company_photos (company_id, url, caption) VALUES ?', [photos.map((p) => [company.id, url(p), p.caption])]);
         done.push(`${photos.length} ảnh album`);

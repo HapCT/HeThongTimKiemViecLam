@@ -4,7 +4,7 @@ import { Button, Col, Form, Input, Row, Select, Upload, message } from 'antd';
 import { SaveOutlined, UploadOutlined } from '@ant-design/icons';
 import { useAuth } from '../context/AuthContext';
 import api from '../api/client';
-import { shrinkImage } from '../utils/shrinkImage';
+import { imageProblem, shrinkImage } from '../utils/shrinkImage';
 import PageHeader from '../components/ui/PageHeader';
 import CompanyMark from '../components/ui/CompanyMark';
 import CompanyMediaPanel from '../components/CompanyMediaPanel';
@@ -14,8 +14,6 @@ import './CompanyProfilePage.css';
 const { TextArea } = Input;
 
 const SIZE_OPTIONS = ['Dưới 50 nhân viên', '50-200 nhân viên', '200-500 nhân viên', '500-1000 nhân viên', '1000+ nhân viên'];
-const MAX_LOGO_MB = 2;
-const LOGO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 // Hồ sơ doanh nghiệp: logo và thông tin hiện ở trang công ty, thẻ tin, chat
 export default function CompanyProfilePage() {
@@ -51,15 +49,10 @@ export default function CompanyProfilePage() {
   };
 
   const beforeUpload = (file) => {
-    if (!LOGO_TYPES.includes(file.type)) {
-      message.error('Logo phải là ảnh JPG, PNG hoặc WEBP');
-      return Upload.LIST_IGNORE;
-    }
-    if (file.size > MAX_LOGO_MB * 1024 * 1024) {
-      message.error(`Logo tối đa ${MAX_LOGO_MB} MB`);
-      return Upload.LIST_IGNORE;
-    }
-    return true;
+    const problem = imageProblem(file);
+    if (!problem) return true;
+    message.error(problem);
+    return Upload.LIST_IGNORE;
   };
 
   const uploadLogo = async ({ file, onSuccess, onError }) => {
@@ -103,7 +96,7 @@ export default function CompanyProfilePage() {
                 {user?.logo_url ? 'Đổi logo' : 'Tải logo lên'}
               </Button>
             </Upload>
-            <p className="company-profile__hint">JPG, PNG hoặc WEBP, tối đa {MAX_LOGO_MB} MB. Ảnh vuông nhìn rõ nhất.</p>
+            <p className="company-profile__hint">JPG, PNG hoặc WEBP. Ảnh vuông nhìn rõ nhất, ảnh lớn được tự thu nhỏ.</p>
 
             <h2 className="profile-summary__name display">{companyName}</h2>
             <p className="profile-summary__major">{user?.industry || 'Chưa cập nhật lĩnh vực'}</p>

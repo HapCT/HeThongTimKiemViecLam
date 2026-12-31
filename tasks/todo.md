@@ -1142,3 +1142,25 @@ Review:
 - Làm thêm ngoài kế hoạch: thư viện biểu đồ tải sau phần còn lại của trang; công ty mở tin của mình không tính lượt xem (vì bấm sửa giờ gọi trang chi tiết); menu điện thoại trả mục "Hồ sơ doanh nghiệp" về đúng tài khoản công ty (trước nằm ở menu sinh viên) và thêm "Tìm ứng viên".
 - Thêm cột vào bảng `jobs` thì thêm cả ở `backend/services/jobColumns.js`; quên thì test báo.
 - 184/184 test, 126 lượt mở trang ở 1280 và 375 không lỗi mới. Chưa thử app mobile trên máy thật.
+
+---
+
+## ✅ Sửa 5 lỗi khi mạng kém và ảnh lớn (31/12/2026, nhánh fix/loading-failures)
+- [x] Tải lỗi một phần của web thì chỉ phần đó báo lỗi kèm nút "Tải lại trang", không trắng cả web (`LoadBoundary`: trang, menu, thông báo, đổi mật khẩu, khung chat, biểu đồ).
+- [x] Sửa tin: chỉ mở form theo lần bấm cuối, nút quay khi đang tải; bấm "Đăng tin" giữa chừng không bị tin đang chờ đè.
+- [x] Chi tiết tin tải lỗi: báo lỗi và có nút "Thử lại" (web và mobile); kết quả về muộn của tin trước bị bỏ.
+- [x] Ảnh tới 20 MB được thu nhỏ trước, sau đó mới kiểm giới hạn 2 MB của máy chủ (logo, ảnh bìa, album, ảnh hồ sơ, ảnh CV).
+- [x] Mobile: cập nhật 7 thư viện gián tiếp trong `package-lock.json`, `npm audit` 25 xuống 18, hết mức nghiêm trọng.
+
+## Review
+- `npm test` 184/184; lint 0 lỗi; web build, mobile `tsc` và export web qua; mở 126 lượt trang không có lỗi mới.
+- Thử trên trình duyệt với tệp bị chặn, API trả 500, phản hồi về ngược thứ tự và ảnh 10,4 MB (còn khoảng 1 MB sau khi thu nhỏ).
+- Còn lại: 18 cảnh báo mobile cần nâng Expo 58; chưa thử trên điện thoại thật.
+
+---
+
+## ✅ Ảnh thật cho 15 công ty (31/12/2026)
+- [x] Lấy logo, ảnh bìa, album từ trang chính thức của từng công ty; ghi nguồn ở `backend/data/company_images.json`.
+- [x] Script `npm run company-images` gắn ảnh, xem trước mặc định, không đụng ảnh công ty tự tải lên.
+- [x] Sao lưu CSDL (`backups/job_system_truoc_anh_that_20261231.sql`) rồi ghi.
+- [x] Kiểm trang công ty ở 1280 và 375, chạy đủ test.

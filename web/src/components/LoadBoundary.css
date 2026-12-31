@@ -1,0 +1,22 @@
+.part-failed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+  padding: 12px 16px;
+}
+.part-failed__text { color: var(--ink-2); }
+
+.part-failed--floating {
+  position: fixed;
+  left: 50%;
+  top: 76px; /* dưới đầu trang; góc dưới là chỗ của cú */
+  z-index: 1100;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  transform: translateX(-50%);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+}

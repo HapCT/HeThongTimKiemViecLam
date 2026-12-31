@@ -2,23 +2,16 @@ import { useEffect, useState } from 'react';
 import { Button, Image, Input, Popconfirm, Upload, message } from 'antd';
 import { DeleteOutlined, PictureOutlined, PlusOutlined, UploadOutlined } from '@ant-design/icons';
 import api from '../api/client';
-import { shrinkImage } from '../utils/shrinkImage';
+import { imageProblem, shrinkImage } from '../utils/shrinkImage';
 import './CompanyMediaPanel.css';
 
 const MAX_PHOTOS = 8;
-const MAX_MB = 2;
-const TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 const checkImage = (file) => {
-  if (!TYPES.includes(file.type)) {
-    message.error('Ảnh phải là JPG, PNG hoặc WEBP');
-    return Upload.LIST_IGNORE;
-  }
-  if (file.size > MAX_MB * 1024 * 1024) {
-    message.error(`Ảnh tối đa ${MAX_MB} MB`);
-    return Upload.LIST_IGNORE;
-  }
-  return true;
+  const problem = imageProblem(file);
+  if (!problem) return true;
+  message.error(problem);
+  return Upload.LIST_IGNORE;
 };
 
 const postImage = async (url, file, fields = {}) => {
@@ -103,7 +96,7 @@ export default function CompanyMediaPanel({ companyId, coverUrl, onCoverChange }
         <Upload accept=".jpg,.jpeg,.png,.webp" showUploadList={false} beforeUpload={checkImage} customRequest={uploadCover}>
           <Button icon={<UploadOutlined />} loading={busy === 'cover'}>{coverUrl ? 'Đổi ảnh bìa' : 'Tải ảnh bìa'}</Button>
         </Upload>
-        <span className="media-panel__hint">Ảnh ngang, tỉ lệ khoảng 10:3 (ví dụ 1600×480), tối đa {MAX_MB} MB.</span>
+        <span className="media-panel__hint">Ảnh ngang, tỉ lệ khoảng 10:3 (ví dụ 1600×480). Ảnh lớn được tự thu nhỏ.</span>
       </div>
 
       <h2 className="panel__title media-panel__section">

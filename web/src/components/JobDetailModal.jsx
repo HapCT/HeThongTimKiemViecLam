@@ -29,23 +29,27 @@ export default function JobDetailModal({ visible, job: initialJob, onClose, onRe
   const [applyModalOpen, setApplyModalOpen] = useState(false);
   const [job, setJob] = useState(initialJob);
   const [saved, setSaved] = useState(Boolean(initialJob?.is_saved));
+  const [loadError, setLoadError] = useState('');
+  const [attempt, setAttempt] = useState(0); // tăng khi bấm Thử lại
 
   useEffect(() => {
-    if (visible && initialJob?.id) {
-      setJob(initialJob);
-      setSaved(Boolean(initialJob.is_saved));
+    if (!visible || !initialJob?.id) return undefined;
+    let alive = true; // đóng hộp hoặc mở tin khác thì bỏ kết quả về muộn
+    setJob(initialJob);
+    setSaved(Boolean(initialJob.is_saved));
+    setLoadError('');
 
-      // Gọi API GET /api/jobs/:id để tự động tăng lượt xem (view_count + 1) và lấy thông tin mới nhất
-      api.get(`/jobs/${initialJob.id}`)
-        .then((res) => {
-          if (res?.data) {
-            setJob(res.data);
-            setSaved(Boolean(res.data.is_saved));
-          }
-        })
-        .catch((err) => console.error('Fetch job error:', err));
-    }
-  }, [visible, initialJob?.id]);
+    // Gọi API GET /api/jobs/:id để tự động tăng lượt xem (view_count + 1) và lấy thông tin mới nhất
+    api.get(`/jobs/${initialJob.id}`)
+      .then((res) => {
+        if (alive && res?.data) {
+          setJob(res.data);
+          setSaved(Boolean(res.data.is_saved));
+        }
+      })
+      .catch((err) => { if (alive) setLoadError(err.message || 'Không tải được nội dung tin'); });
+    return () => { alive = false; };
+  }, [visible, initialJob?.id, attempt]);
 
   const handleClose = () => {
     if (onClose) onClose();
@@ -168,7 +172,14 @@ export default function JobDetailModal({ visible, job: initialJob, onClose, onRe
         {/* Nội dung tin */}
         <section className="job-modal__section">
           <h3 className="display">Mô tả công việc</h3>
-          <div className="job-modal__text">{job.description ?? 'Đang tải nội dung...'}</div>
+          {loadError ? (
+            <div className="job-modal__failed" role="alert">
+              <span>Không tải được nội dung tin: {loadError}</span>
+              <Button onClick={() => setAttempt((n) => n + 1)}>Thử lại</Button>
+            </div>
+          ) : (
+            <div className="job-modal__text">{job.description ?? 'Đang tải nội dung...'}</div>
+          )}
         </section>
 
         {job.skills?.length > 0 && (

@@ -45,6 +45,8 @@ export default function HomeScreen() {
   // Job Detail Modal
   const [selectedJob, setSelectedJob] = useState<any | null>(null);
   const [detailModalVisible, setDetailModalVisible] = useState(false);
+  const [detailError, setDetailError] = useState('');
+  const detailRequest = useRef(0);
 
   // Apply Modal
   const [applyModalVisible, setApplyModalVisible] = useState(false);
@@ -162,15 +164,18 @@ export default function HomeScreen() {
   };
 
   const openDetail = async (job: any) => {
+    // Mở tin khác khi tin trước còn đang tải: chỉ nhận kết quả của lần mở mới nhất
+    const id = ++detailRequest.current;
     setSelectedJob(job);
+    setDetailError('');
     setDetailModalVisible(true);
     try {
       const data = await getJobById(job.id);
-      if (data) {
+      if (data && id === detailRequest.current) {
         setSelectedJob(data);
       }
-    } catch (e) {
-      console.error('Error fetching job details:', e);
+    } catch (err: any) {
+      if (id === detailRequest.current) setDetailError(err.message || 'Lỗi kết nối');
     }
   };
 
@@ -492,7 +497,16 @@ export default function HomeScreen() {
 
               {/* Mô tả */}
               <Text style={styles.sectionHeader}>📋 Mô tả công việc</Text>
-              <Text style={styles.sectionBody}>{selectedJob?.description ?? 'Đang tải nội dung...'}</Text>
+              {detailError ? (
+                <View>
+                  <Text style={[styles.sectionBody, { color: '#dc2626' }]}>Không tải được nội dung tin: {detailError}</Text>
+                  <TouchableOpacity onPress={() => openDetail(selectedJob)} style={{ alignSelf: 'flex-start', paddingVertical: 12 }}>
+                    <Text style={{ color: '#2563eb', fontWeight: '700' }}>Thử lại</Text>
+                  </TouchableOpacity>
+                </View>
+              ) : (
+                <Text style={styles.sectionBody}>{selectedJob?.description ?? 'Đang tải nội dung...'}</Text>
+              )}
 
               {/* Yêu cầu */}
               {selectedJob?.requirements && (

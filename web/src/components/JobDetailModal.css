@@ -108,3 +108,11 @@
   .job-modal__key { gap: 12px; }
   .job-modal__facts { grid-template-columns: minmax(0, 1fr); gap: 6px; }
 }
+
+.job-modal__failed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  color: var(--brick);
+}

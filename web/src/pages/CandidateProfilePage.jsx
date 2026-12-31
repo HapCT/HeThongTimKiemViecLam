@@ -25,7 +25,7 @@ import {
 import dayjs from 'dayjs';
 import { useAuth } from '../context/AuthContext';
 import api from '../api/client';
-import { shrinkImage } from '../utils/shrinkImage';
+import { imageProblem, shrinkImage } from '../utils/shrinkImage';
 import PageHeader from '../components/ui/PageHeader';
 import './CandidateProfilePage.css';
 
@@ -90,7 +90,14 @@ export default function CandidateProfilePage() {
             />
             <Upload
               name="image"
+              accept=".jpg,.jpeg,.png,.webp"
               showUploadList={false}
+              beforeUpload={(file) => {
+                const problem = imageProblem(file);
+                if (!problem) return true;
+                message.error(problem);
+                return Upload.LIST_IGNORE;
+              }}
               customRequest={async ({ file, onSuccess, onError }) => {
                 setUploadingAvatar(true);
                 try {

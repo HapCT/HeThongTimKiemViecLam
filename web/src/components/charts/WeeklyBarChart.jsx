@@ -1,5 +1,6 @@
 import { Suspense, lazy } from 'react';
 import { shortDate } from '../../utils/chartTheme';
+import LoadBoundary, { PartFailed } from '../LoadBoundary';
 
 // Thư viện vẽ biểu đồ nặng nên tải sau: chú giải, bảng số liệu và phần còn lại của trang hiện trước
 const WeeklyBars = lazy(() => import('./WeeklyBars'));
@@ -20,9 +21,11 @@ export default function WeeklyBarChart({ data, series, height = 220, caption }) 
         </ul>
       )}
       <div style={{ width: '100%', height }} role="img" aria-label={caption}>
-        <Suspense fallback={null}>
-          <WeeklyBars data={data} series={series} />
-        </Suspense>
+        <LoadBoundary fallback={<PartFailed />}>
+          <Suspense fallback={null}>
+            <WeeklyBars data={data} series={series} />
+          </Suspense>
+        </LoadBoundary>
       </div>
       <details className="chart-table">
         <summary>Xem dạng bảng</summary>

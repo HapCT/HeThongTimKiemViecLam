@@ -2,6 +2,7 @@ import { Suspense, lazy, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import api from '../api/client';
 import Mascot from './mascot/Mascot';
+import LoadBoundary, { PartFailed } from './LoadBoundary';
 
 const ChatPanel = lazy(() => import('./ChatPanel'));
 
@@ -41,9 +42,11 @@ export default function ChatbotWidget() {
     <>
       <Mascot chatOpen={open} onToggle={() => setOpen((v) => !v)} />
       {open && (
-        <Suspense fallback={null}>
-          <ChatPanel messages={messages} sending={sending} onSend={send} onClose={() => setOpen(false)} />
-        </Suspense>
+        <LoadBoundary fallback={<PartFailed onClose={() => setOpen(false)} />}>
+          <Suspense fallback={null}>
+            <ChatPanel messages={messages} sending={sending} onSend={send} onClose={() => setOpen(false)} />
+          </Suspense>
+        </LoadBoundary>
       )}
     </>
   );

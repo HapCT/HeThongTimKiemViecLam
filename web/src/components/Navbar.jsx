@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { ROLES } from '../utils/roles';
 import { useRealtime } from '../context/RealtimeContext';
 import api from '../api/client';
+import LoadBoundary, { PartFailed } from './LoadBoundary';
 import { Badge, Dropdown, Avatar, Button, Popover, Tag } from 'antd';
 import { BellOutlined, MessageOutlined, SolutionOutlined, UserOutlined, LogoutOutlined, CheckCircleOutlined, PlusOutlined, FileTextOutlined, CalendarOutlined, HeartOutlined, DashboardOutlined, TeamOutlined, AuditOutlined, AppstoreOutlined, KeyOutlined, MenuOutlined, BankOutlined, MailOutlined } from '@ant-design/icons';
 
@@ -82,15 +83,17 @@ export default function Navbar() {
   };
 
   const notificationContent = (
-    <Suspense fallback={<div style={{ width: 340, height: 120 }} />}>
-      <NotificationList
-        notifications={notifications}
-        unreadCount={unreadCount}
-        onRead={markNotificationRead}
-        onReadAll={markAllRead}
-        onClose={() => setNotifOpen(false)}
-      />
-    </Suspense>
+    <LoadBoundary fallback={<PartFailed />}>
+      <Suspense fallback={<div style={{ width: 340, height: 120 }} />}>
+        <NotificationList
+          notifications={notifications}
+          unreadCount={unreadCount}
+          onRead={markNotificationRead}
+          onReadAll={markAllRead}
+          onClose={() => setNotifOpen(false)}
+        />
+      </Suspense>
+    </LoadBoundary>
   );
 
   const userMenuItems = [
@@ -521,14 +524,18 @@ export default function Navbar() {
       </div>
 
       {drawerMounted && (
-        <Suspense fallback={null}>
-          <NavDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} onChangePassword={openPassword} displayName={getUserDisplayName()} />
-        </Suspense>
+        <LoadBoundary fallback={drawerOpen && <PartFailed onClose={() => setDrawerOpen(false)} />}>
+          <Suspense fallback={null}>
+            <NavDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} onChangePassword={openPassword} displayName={getUserDisplayName()} />
+          </Suspense>
+        </LoadBoundary>
       )}
       {passwordMounted && (
-        <Suspense fallback={null}>
-          <ChangePasswordModal open={passwordOpen} onClose={() => setPasswordOpen(false)} />
-        </Suspense>
+        <LoadBoundary fallback={passwordOpen && <PartFailed onClose={() => setPasswordOpen(false)} />}>
+          <Suspense fallback={null}>
+            <ChangePasswordModal open={passwordOpen} onClose={() => setPasswordOpen(false)} />
+          </Suspense>
+        </LoadBoundary>
       )}
     </header>
   );

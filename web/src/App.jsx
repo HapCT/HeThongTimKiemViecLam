@@ -1,5 +1,5 @@
 import React, { Suspense, lazy } from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { ConfigProvider, Spin } from 'antd';
 import viVN from 'antd/locale/vi_VN';
 
@@ -9,6 +9,7 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ChatbotWidget from './components/ChatbotWidget';
 import ProtectedRoute from './components/ProtectedRoute';
+import LoadBoundary, { PageFailed } from './components/LoadBoundary';
 import DashboardLayout from './layouts/DashboardLayout';
 
 // Lazy load pages for optimized bundle splitting
@@ -50,6 +51,16 @@ function PageLoading() {
     <div style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       <Spin size="large" />
     </div>
+  );
+}
+
+// Trang lỗi thì đầu trang vẫn còn; bấm sang trang khác là dùng tiếp được
+function PageArea({ children }) {
+  const { pathname } = useLocation();
+  return (
+    <LoadBoundary resetKey={pathname} fallback={<PageFailed />}>
+      <Suspense fallback={<PageLoading />}>{children}</Suspense>
+    </LoadBoundary>
   );
 }
 
@@ -95,7 +106,7 @@ export default function App() {
           <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
             <Navbar />
             <main style={{ flex: 1 }}>
-              <Suspense fallback={<PageLoading />}>
+              <PageArea>
                 <Routes>
                   {/* Public Routes */}
                   <Route path="/" element={<HomePage />} />
@@ -221,7 +232,7 @@ export default function App() {
                   {/* Real 404 Fallback */}
                   <Route path="*" element={<NotFoundPage />} />
                 </Routes>
-              </Suspense>
+              </PageArea>
             </main>
             <Footer />
             <ChatbotWidget />

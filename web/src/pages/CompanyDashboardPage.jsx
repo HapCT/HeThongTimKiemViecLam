@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import {
   Row,
@@ -60,6 +60,8 @@ export default function CompanyDashboardPage() {
   // Modal create/edit job
   const [jobModalOpen, setJobModalOpen] = useState(false);
   const [editingJob, setEditingJob] = useState(null);
+  const [openingId, setOpeningId] = useState(null); // tin đang tải nội dung để sửa
+  const editRequest = useRef(0); // chỉ mở form theo lần bấm cuối cùng
   const [submitting, setSubmitting] = useState(false);
   const [form] = Form.useForm();
   const isInternship = Form.useWatch('job_type', form) === 'internship';
@@ -125,6 +127,8 @@ export default function CompanyDashboardPage() {
   };
 
   function openCreateModal() {
+    editRequest.current += 1; // bỏ tin đang chờ mở để sửa, kẻo nó đè lên form mới
+    setOpeningId(null);
     setEditingJob(null);
     form.resetFields();
     form.setFieldsValue({
@@ -141,13 +145,20 @@ export default function CompanyDashboardPage() {
 
   const openEditModal = async (record) => {
     // Danh sách không kèm nội dung dài; không tải được thì không mở form, kẻo lưu đè nội dung trống
+    const request = ++editRequest.current;
+    setOpeningId(record.id);
     let job;
     try {
       job = (await api.get(`/jobs/${record.id}`)).data;
     } catch (err) {
-      message.error(err.message || 'Không tải được nội dung tin');
+      if (request === editRequest.current) {
+        setOpeningId(null);
+        message.error(err.message || 'Không tải được nội dung tin');
+      }
       return;
     }
+    if (request !== editRequest.current) return;
+    setOpeningId(null);
     setEditingJob(job);
     form.setFieldsValue({
       title: job.title,
@@ -282,6 +293,7 @@ export default function CompanyDashboardPage() {
           <Button
             size="small"
             icon={<EditOutlined />}
+            loading={openingId === record.id}
             onClick={() => openEditModal(record)}
             aria-label="Sửa tin"
           />

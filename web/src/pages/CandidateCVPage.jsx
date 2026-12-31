@@ -29,7 +29,7 @@ import {
   UserOutlined
 } from '@ant-design/icons';
 import api from '../api/client';
-import { shrinkImage } from '../utils/shrinkImage';
+import { imageProblem, shrinkImage } from '../utils/shrinkImage';
 import { useAuth } from '../context/AuthContext';
 import { downloadCVAsPDF, cvShowsPhoto } from '../utils/cvExporter';
 import { fetchProtectedCvBlobUrl, openProtectedCvInNewTab } from '../api/fileHelper';
@@ -373,15 +373,10 @@ export default function CandidateCVPage() {
   };
 
   const beforePhotoUpload = (file) => {
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-      message.error('Ảnh phải là JPG, PNG hoặc WEBP');
-      return Upload.LIST_IGNORE;
-    }
-    if (file.size > 2 * 1024 * 1024) {
-      message.error('Ảnh tối đa 2 MB');
-      return Upload.LIST_IGNORE;
-    }
-    return true;
+    const problem = imageProblem(file);
+    if (!problem) return true;
+    message.error(problem);
+    return Upload.LIST_IGNORE;
   };
 
   // Khối ảnh trong hộp tạo/sửa CV

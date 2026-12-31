@@ -87,7 +87,17 @@ Lệnh đầu chỉ xem trước, lệnh sau mới ghi. Tin lấy từ API tuy�
 
 Mỗi công ty có một tài khoản mô phỏng `tuyendung@<tên>.example`, mật khẩu là `SEED_PASSWORD`. Các tài khoản này không do công ty thật quản lý và trang tin có ghi rõ. Email, số điện thoại trong nội dung tin bị ẩn. Logo thật của công ty chỉ tải về máy, không nằm trong git; trước khi đưa web lên mạng công khai cần xin phép hoặc gỡ phần dữ liệu này.
 
-Chạy `npm run seed` sẽ xoá cả dữ liệu nhập, khi đó chạy lại `import-jobs`.
+Chạy `npm run seed` sẽ xoá cả dữ liệu nhập, khi đó chạy lại `import-jobs` rồi `company-images`.
+
+### Ảnh thật của công ty (tuỳ chọn)
+
+```powershell
+cd backend
+npm run company-images
+npm run company-images -- --yes
+```
+
+Gắn logo, ảnh bìa và album thật (file `real_*` trong `backend/uploads/images/`) vào hồ sơ 15 công ty. Nguồn từng ảnh ghi trong `backend/data/company_images.json`, đều lấy từ trang chính thức của công ty. File ảnh không nằm trong git vì bản quyền thuộc các công ty: máy mới không có các file này thì lệnh bỏ qua và giữ ảnh mẫu. Ảnh doanh nghiệp tự tải lên không bị thay. Trước khi đưa web lên mạng công khai cần xin phép hoặc gỡ các ảnh này.
 
 ### 4. Chạy
 

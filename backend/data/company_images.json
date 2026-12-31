@@ -1,0 +1,394 @@
+[
+  {
+    "company": "Công ty Cổ phần FPT (FPT Software)",
+    "logo": {
+      "file": "real_fpt_logo.png",
+      "source": "https://fptsoftware.com"
+    },
+    "cover": {
+      "file": "real_fpt_cover.jpg",
+      "source": "https://fptsoftware.com/-/media/project/fpt-software/global/common/fptsoftware_building_d.png?modified=20230518152255"
+    },
+    "photos": [
+      {
+        "file": "real_fpt_1.jpg",
+        "caption": "Tập thể nhân viên FPT Software",
+        "source": "https://fptsoftware.com/-/media/project/fpt-software/fso/chu-thi-thanh-ha-2.jpg?modified=20261130105753"
+      },
+      {
+        "file": "real_fpt_2.jpg",
+        "caption": "Chuyên gia FPT chia sẻ tại hội thảo",
+        "source": "https://fptsoftware.com/-/media/project/fpt-software/fso/khac-do-2.jpg?modified=20261130110826"
+      },
+      {
+        "file": "real_fpt_3.jpg",
+        "caption": "Tọa đàm cùng khách hàng",
+        "source": "https://fptsoftware.com/-/media/project/fpt-software/fso/cuong-dao.jpg?modified=20261130111815"
+      }
+    ]
+  },
+  {
+    "company": "Tổng Công ty Dịch vụ Số Viettel (Viettel Digital)",
+    "logo": {
+      "file": "real_viettel_logo.png",
+      "source": "https://tuyendung.viettel.vn"
+    },
+    "cover": {
+      "file": "real_viettel_cover.jpg",
+      "source": "https://tuyendung.viettel.vn/share/images/market/viettel/slider1.webp"
+    },
+    "photos": [
+      {
+        "file": "real_viettel_1.jpg",
+        "caption": "Trụ sở Tập đoàn Viettel",
+        "source": "https://tuyendung.viettel.vn/share/images/market/viettel/slider1.webp"
+      },
+      {
+        "file": "real_viettel_2.jpg",
+        "caption": "Khu lễ tân",
+        "source": "https://tuyendung.viettel.vn/share/images/market/viettel/slider3.webp"
+      },
+      {
+        "file": "real_viettel_3.jpg",
+        "caption": "Hội trường",
+        "source": "https://tuyendung.viettel.vn/share/images/market/viettel/slider2.webp"
+      },
+      {
+        "file": "real_viettel_4.jpg",
+        "caption": "Không gian làm việc nhóm",
+        "source": "https://tuyendung.viettel.vn/share/images/market/viettel/social_image.jpg"
+      }
+    ]
+  },
+  {
+    "company": "Công ty Cổ phần VNG (VNG Corporation)",
+    "logo": {
+      "file": "real_vng_logo.png",
+      "source": "https://vng.com.vn"
+    },
+    "cover": {
+      "file": "real_vng_cover.jpg",
+      "source": "https://d20fxs96r49620.cloudfront.net/prod/media/uploads/public/628/73f/941/62873f9415724195566590.jpg"
+    },
+    "photos": [
+      {
+        "file": "real_vng_1.jpg",
+        "caption": "VNG Campus",
+        "source": "https://d20fxs96r49620.cloudfront.net/prod/media/uploads/public/628/f39/de4/628f39de49939064834280.jpg"
+      },
+      {
+        "file": "real_vng_2.jpg",
+        "caption": "Khu sinh hoạt chung tại VNG Campus",
+        "source": "https://d20fxs96r49620.cloudfront.net/prod/media/uploads/public/626/8fd/3d7/6268fd3d7793e206986109.jpg"
+      },
+      {
+        "file": "real_vng_3.jpg",
+        "caption": "Buổi chia sẻ Game Talk",
+        "source": "https://d20fxs96r49620.cloudfront.net/prod/media/uploads/public/64c/b2c/95b/64cb2c95b25fd590936924.png"
+      },
+      {
+        "file": "real_vng_4.jpg",
+        "caption": "Nhân viên VNG",
+        "source": "https://d20fxs96r49620.cloudfront.net/prod/media/uploads/public/626/8f2/4db/6268f24db0277271598737.jpg"
+      }
+    ]
+  },
+  {
+    "company": "Công ty Cổ phần Dịch vụ Di động Trực tuyến (MoMo)",
+    "logo": {
+      "file": "real_momo_logo.png",
+      "source": "https://momo.vn"
+    },
+    "cover": {
+      "file": "real_momo_cover.jpg",
+      "source": "https://homepage.momocdn.net/blogscontents/hn-office-cover-251223145952.png"
+    },
+    "photos": [
+      {
+        "file": "real_momo_1.jpg",
+        "caption": "Khu lễ tân văn phòng MoMo",
+        "source": "https://homepage.momocdn.net/blogscontents/momo-amazone-s3-api-251107143159-638981227196036115.jpg"
+      },
+      {
+        "file": "real_momo_2.jpg",
+        "caption": "Văn phòng MoMo tại Hà Nội",
+        "source": "https://homepage.momocdn.net/blogscontents/hn-office-cover-251223145952.png"
+      },
+      {
+        "file": "real_momo_3.jpg",
+        "caption": "Đội ngũ MoMo",
+        "source": "https://homepage.momocdn.net/blogscontents/ldp-blog-1-251218120506.png"
+      },
+      {
+        "file": "real_momo_4.jpg",
+        "caption": "Tiệc năm mới 2026",
+        "source": "https://homepage.momocdn.net/blogscontents/nyp-blog-1-260323152900.png"
+      }
+    ]
+  },
+  {
+    "company": "Công ty Cổ phần Rikkeisoft",
+    "logo": {
+      "file": "real_rikkeisoft_logo.png",
+      "source": "https://rikkeisoft.com"
+    },
+    "cover": {
+      "file": "real_rikkeisoft_cover.jpg",
+      "source": "https://rikkeisoft.com/wp-content/uploads/2026/06/about-hero-team-scaled.jpg"
+    },
+    "photos": [
+      {
+        "file": "real_rikkeisoft_1.jpg",
+        "caption": "Nhân viên trao đổi công việc",
+        "source": "https://tuyendung.rikkeisoft.com/assets/front/images/moitruonglamviec.jpg"
+      },
+      {
+        "file": "real_rikkeisoft_2.jpg",
+        "caption": "Buổi họp tại Rikkeisoft",
+        "source": "https://tuyendung.rikkeisoft.com/storage/legacy/banner/41/41bde70844966188425c51332c3b2bd64a5de29b3f0aeb2916c0c2d9466ca01b.webp"
+      },
+      {
+        "file": "real_rikkeisoft_3.jpg",
+        "caption": "Sự kiện chuyển đổi số",
+        "source": "https://tuyendung.rikkeisoft.com/storage/legacy/posts/06/0683e02cac32badcbdbd4e6f023688664bf9fbfc215335ddee91df9486707fbf.webp"
+      }
+    ]
+  },
+  {
+    "company": "Bosch Việt Nam",
+    "cover": {
+      "file": "real_bosch_cover.jpg",
+      "source": "https://assets.bosch.com/media/global/fallback/fallback-16x9.jpg"
+    },
+    "photos": [
+      {
+        "file": "real_bosch_1.jpg",
+        "caption": "Nhân viên Bosch",
+        "source": "https://assets.bosch.com/media/global/career/wlab/jobs-pair-programming_res_1984x1116.webp"
+      },
+      {
+        "file": "real_bosch_2.jpg",
+        "caption": "Kỹ sư Bosch cùng robot công nghiệp",
+        "source": "https://assets.bosch.com/media/global/career/wlab/grow_res_1280x720.webp"
+      },
+      {
+        "file": "real_bosch_3.jpg",
+        "caption": "Nhà máy của tập đoàn Bosch",
+        "source": "https://assets.bosch.com/media/global/bosch_group/bosch-industry_res_1280x720.webp"
+      }
+    ]
+  },
+  {
+    "company": "Eurofins Việt Nam",
+    "cover": {
+      "file": "real_eurofins_cover.jpg",
+      "source": "https://cdnmediaassets.eurofins.com/eurofins-apac/media/zvongjjv/who-we-are_eurofins-laboratory_nantes_cropped.jpg"
+    },
+    "photos": [
+      {
+        "file": "real_eurofins_1.jpg",
+        "caption": "Phòng thí nghiệm Eurofins tại Les Ulis, Pháp",
+        "source": "https://cdnmediaassets.eurofins.com/eurofins-apac/media/vjrney4l/france_les-ulis_eurofins-bpt-2023_75_compresed.jpg"
+      },
+      {
+        "file": "real_eurofins_2.jpg",
+        "caption": "Kiểm nghiệm bằng LC-MS/MS",
+        "source": "https://cdnmediaassets.eurofins.com/eurofins-apac/media/ix3ll2zn/lc-msms-4_169.jpg"
+      },
+      {
+        "file": "real_eurofins_3.jpg",
+        "caption": "Phòng thí nghiệm Eurofins tại Nantes, Pháp",
+        "source": "https://cdnmediaassets.eurofins.com/eurofins-apac/media/zvongjjv/who-we-are_eurofins-laboratory_nantes_cropped.jpg"
+      }
+    ]
+  },
+  {
+    "company": "SGS Việt Nam",
+    "cover": {
+      "file": "real_sgs_cover.jpg",
+      "source": "https://www.sgs.com/-/media/sgscorp/images/corporate/sgs-oil-gas--chemical-antwerp-belgium.cdn.en-VN.jpg"
+    },
+    "photos": [
+      {
+        "file": "real_sgs_1.jpg",
+        "caption": "Chuyên viên giám định SGS",
+        "source": "https://www.sgs.com/-/media/sgscorp/images/knowledge-solutions/sgs-inspection-geneva-switzerland.cdn.en-VN.jpg"
+      },
+      {
+        "file": "real_sgs_2.jpg",
+        "caption": "Đội SGS tại Antwerp, Bỉ",
+        "source": "https://www.sgs.com/-/media/sgscorp/images/corporate/sgs-oil-gas--chemical-antwerp-belgium.cdn.en-VN.jpg"
+      },
+      {
+        "file": "real_sgs_3.jpg",
+        "caption": "Thử nghiệm chất lượng dầu",
+        "source": "https://www.sgs.com/-/media/sgscorp/images/corporate/services/oil-undergoing-quality-testing.cdn.en-VN.jpg"
+      }
+    ]
+  },
+  {
+    "company": "Accor",
+    "cover": {
+      "file": "real_accor_cover.jpg",
+      "source": "https://m.ahstatic.com/is/image/accorhotels/Cam_Ranh_xxxxxxxxx_i129156-1:11by5?fmt=jpg&wid=1400&qlt=85"
+    },
+    "photos": [
+      {
+        "file": "real_accor_1.jpg",
+        "caption": "Mövenpick Resort Cam Ranh",
+        "source": "https://m.ahstatic.com/is/image/accorhotels/aja_p_5550-19:4by3?fmt=jpg&wid=1400&qlt=85"
+      },
+      {
+        "file": "real_accor_2.jpg",
+        "caption": "Biệt thự hồ bơi, Mövenpick Resort Cam Ranh",
+        "source": "https://m.ahstatic.com/is/image/accorhotels/HCM_P_9370827:4by3?fmt=jpg&wid=1400&qlt=85"
+      },
+      {
+        "file": "real_accor_3.jpg",
+        "caption": "Phòng hướng biển, Mövenpick Resort Cam Ranh",
+        "source": "https://m.ahstatic.com/is/image/accorhotels/HCM_P_3362905:4by3?fmt=jpg&wid=1400&qlt=85"
+      },
+      {
+        "file": "real_accor_4.jpg",
+        "caption": "Bãi biển, Mövenpick Resort Cam Ranh",
+        "source": "https://m.ahstatic.com/is/image/accorhotels/HCM_P_4713256:4by3?fmt=jpg&wid=1400&qlt=85"
+      }
+    ]
+  },
+  {
+    "company": "Grab Việt Nam",
+    "cover": {
+      "file": "real_grab_cover.jpg",
+      "source": "https://assets.grab.com/wp-content/uploads/sites/11/2026/11/25184935/Grab2-1200x600-1-scaled.jpg"
+    },
+    "photos": [
+      {
+        "file": "real_grab_1.jpg",
+        "caption": "Chương trình học bổng GrabScholar",
+        "source": "https://assets.grab.com/wp-content/uploads/sites/11/2025/12/29120026/VN_GrabScholar-Grants-and-Scholarships-for-Partners-Children.png"
+      },
+      {
+        "file": "real_grab_2.jpg",
+        "caption": "Lễ trao học bổng GrabScholar",
+        "source": "https://assets.grab.com/wp-content/uploads/sites/11/2026/10/29124425/1200x660_GrabScholar_1.jpg"
+      },
+      {
+        "file": "real_grab_3.jpg",
+        "caption": "Ký kết hợp tác giữa Vietjet và Grab Việt Nam",
+        "source": "https://assets.grab.com/wp-content/uploads/sites/11/2026/11/18144627/Banner-Sovico.png"
+      },
+      {
+        "file": "real_grab_4.jpg",
+        "caption": "Đội xích lô hợp tác cùng Grab",
+        "source": "https://assets.grab.com/wp-content/uploads/sites/11/2025/12/29115602/VN_Grab-Drives-Digital-Transformation-in-Local-Tourism-via-Public-Private-Partnerships.jpg"
+      }
+    ]
+  },
+  {
+    "company": "Endava Việt Nam",
+    "cover": {
+      "file": "real_endava_cover.jpg",
+      "source": "https://www.endava.com/hubfs/Endava%202024/Image-Library/Locations/Bogota/end-bog-189/team-strategy-meeting-collaboration-insight.webp"
+    },
+    "photos": [
+      {
+        "file": "real_endava_1.jpg",
+        "caption": "Nhân viên Endava",
+        "source": "https://www.endava.com/hubfs/Endava%202024/Careers/Careers%20landing%20other%20images/video-poster/endava-staff-on-stairs-video-content-poster.jpg"
+      },
+      {
+        "file": "real_endava_2.jpg",
+        "caption": "Trao đổi trong giờ làm việc",
+        "source": "https://www.endava.com/hubfs/Endava%202024/Careers/Careers%20landing%20other%20images/quote-background/endava-employees-enjoying-conversation-quote-carousel-2000px.jpg"
+      },
+      {
+        "file": "real_endava_3.jpg",
+        "caption": "Trao đổi trên sân thượng văn phòng Bogota",
+        "source": "https://www.endava.com/hubfs/Endava%202024/Image-Library/Locations/Bogota/end-bog-290/team-rooftop-meeting-cityscape-card-pillars-3.webp"
+      }
+    ]
+  },
+  {
+    "company": "NielsenIQ Việt Nam",
+    "cover": {
+      "file": "real_nielseniq_cover.jpg",
+      "source": "https://nielseniq.com/wp-content/uploads/sites/4/2024/09/GFK_NLF_July22_EditsHQ-114_small-e1756299223864.jpg"
+    },
+    "photos": [
+      {
+        "file": "real_nielseniq_1.jpg",
+        "caption": "Ảnh minh họa từ trang NielsenIQ",
+        "source": "https://nielseniq.com/wp-content/uploads/sites/4/2025/07/group-in-meeting-clapping.jpg?w=1000"
+      }
+    ]
+  },
+  {
+    "company": "Ubisoft Đà Nẵng",
+    "cover": {
+      "file": "real_ubisoft_cover.jpg",
+      "source": "https://staticctf.ubisoft.com/8aefmxkxpxwl/5k0CQYt9tRCADaddARM7VQ/f20285239b3030bc06ca56a4a4676ed5/Da-Nang_Header_56.jpg?w=1920"
+    },
+    "photos": [
+      {
+        "file": "real_ubisoft_1.jpg",
+        "caption": "Đội ngũ Ubisoft Đà Nẵng",
+        "source": "https://staticctf.ubisoft.com/8aefmxkxpxwl/1NLDXE5ARHOjaMGPCzA0J8/230179d2f9f0a7397bd6005746101c23/4-team.jpg?w=1920"
+      },
+      {
+        "file": "real_ubisoft_2.jpg",
+        "caption": "Hoạt động tập thể bên biển",
+        "source": "https://staticctf.ubisoft.com/8aefmxkxpxwl/2lhEdg04pn2QTogV50ljsD/7223a9f88cbc635c784911f8b448ccd7/Studio_introduction.jpg?w=1920"
+      },
+      {
+        "file": "real_ubisoft_3.jpg",
+        "caption": "Trang trí Tết tại studio",
+        "source": "https://staticctf.ubisoft.com/8aefmxkxpxwl/1M6a3YDIiJ2gxiGbj9bp2D/88d40d21f14288416695c56c2b27746e/thumbnail.jpg?w=1920"
+      }
+    ]
+  },
+  {
+    "company": "Axon Việt Nam",
+    "logo": {
+      "file": "real_axon_logo.png",
+      "source": "https://job-boards.greenhouse.io/axon"
+    },
+    "cover": {
+      "file": "real_axon_cover.jpg",
+      "source": "https://a.storyblok.com/f/198504/960x480/03bfa29784/axon_2023_august_events_hq_ceosummit_217.jpg/m/1920x0/filters:quality(80):format(jpeg)"
+    },
+    "photos": [
+      {
+        "file": "real_axon_1.jpg",
+        "caption": "Trụ sở Axon tại Scottsdale, Mỹ",
+        "source": "https://a.storyblok.com/f/198504/2880x2048/014aaa4e9e/axon_2021_may_corporateoffices_hq_scottsdale.jpg/m/1920x0/filters:quality(80):format(jpeg)"
+      },
+      {
+        "file": "real_axon_2.jpg",
+        "caption": "Nhân viên Axon",
+        "source": "https://a.storyblok.com/f/198504/2000x1247/4a2669ea5a/ldp-2000x1247.jpg/m/1920x0/filters:quality(80):format(jpeg)"
+      },
+      {
+        "file": "real_axon_3.jpg",
+        "caption": "Nhân viên Axon",
+        "source": "https://a.storyblok.com/f/198504/2334x1191/fae7f93939/560d8cce-dc04-4720-827a-6aa22283fa55__ita4300-1.png/m/1920x0/filters:quality(80):format(jpeg)"
+      },
+      {
+        "file": "real_axon_4.jpg",
+        "caption": "Sự kiện Axon Week 2024",
+        "source": "https://a.storyblok.com/f/198504/1319x977/ed6b0aad42/axon_events_axonweek_april_2024_miamibeach_daythree_thursday_228.jpg/m/1920x0/filters:quality(80):format(jpeg)"
+      }
+    ]
+  },
+  {
+    "company": "Binance",
+    "logo": {
+      "file": "real_binance_logo.png",
+      "source": "https://job-boards.greenhouse.io/binance"
+    },
+    "cover": {
+      "file": "real_binance_cover.jpg",
+      "source": "https://bin.bnbstatic.com/static/images/careers/video-cover.png"
+    },
+    "photos": []
+  }
+]

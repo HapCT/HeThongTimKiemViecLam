@@ -29,6 +29,7 @@ import {
   UserOutlined
 } from '@ant-design/icons';
 import api from '../api/client';
+import { shrinkImage } from '../utils/shrinkImage';
 import { useAuth } from '../context/AuthContext';
 import { downloadCVAsPDF, cvShowsPhoto } from '../utils/cvExporter';
 import { fetchProtectedCvBlobUrl, openProtectedCvInNewTab } from '../api/fileHelper';
@@ -358,7 +359,7 @@ export default function CandidateCVPage() {
     setUploadingPhoto(true);
     try {
       const formData = new FormData();
-      formData.append('image', file);
+      formData.append('image', await shrinkImage(file, 800));
       await api.post('/candidates/upload-avatar', formData, { headers: { 'Content-Type': 'multipart/form-data' } });
       await refreshUser();
       message.success('Đã cập nhật ảnh. Ảnh dùng chung cho mọi CV và hồ sơ.');

@@ -1121,3 +1121,24 @@ Quyết định của Huy Anh: lấy đủ thông tin và tạo tài khoản cho
 ## Review
 - 183/183 test, 126 lượt mở trang web sạch với thư viện mới. App mobile bản chạy trên trình duyệt: tải đủ 13 trang (242 tin). Chưa thử trên điện thoại thật.
 - Đã chạy lại `import-jobs --yes` trên CSDL dev, sao lưu trước ở `backend/backups/job_system_truoc_xep_nganh_20261231.sql`.
+
+# Tối ưu tốc độ (31/12/2026) — xong
+Đo trên bản sao dữ liệu thật (253 tin), bản build, máy tính giả lập CPU chậm 4 lần, chưa nén:
+- API: trả lời 8–29 ms; `/admin/jobs` 861 KB mỗi lần mở, `/companies/6` 138 KB, `/jobs/company/my-jobs` 132 KB (tải lại ở 3 trang). Phần lớn là mô tả đầy đủ của từng tin mà danh sách không hiện.
+- Web: file JavaScript chính 1.021 KB, trang nào cũng phải tải. Trang đầu hiện sau khoảng 2,1–2,8 giây, bảng điều khiển công ty và admin 4,1–4,3 giây.
+- CSDL không phải chỗ chậm: không thêm chỉ mục, không thêm bộ nhớ đệm.
+
+- [x] Đợt 1a: danh sách tin không gửi mô tả, yêu cầu, quyền lợi; mở chi tiết hoặc bấm sửa mới tải (`/jobs`, `/admin/jobs`, `/jobs/company/my-jobs`, `/companies/:id`). Mục tiêu: `/admin/jobs` dưới 200 KB, `/my-jobs` dưới 40 KB trước khi nén.
+- [x] Đợt 1b: nén gzip phản hồi API (thêm gói `compression`).
+- [x] Đợt 2a: tách khỏi file chính những phần chưa dùng ngay (cửa sổ trợ lý chat, form đổi mật khẩu, menu điện thoại, Socket.IO khi chưa đăng nhập). Mục tiêu: file chính dưới 800 KB.
+- [x] Đợt 2b: thông báo chỉ tải một lần khi mở trang (hiện gọi 2 lần).
+- [x] Đợt 2c: trang công ty hiện 10 tin đầu, bấm "Xem thêm" để hiện tiếp (Bosch đang vẽ 50 tin một lúc).
+- [x] Đợt 2d: thu nhỏ ảnh đại diện, logo, ảnh bìa trước khi tải lên (đang có một ảnh 2 MB).
+- [x] Đo lại đúng cách trên, chạy đủ test, mở lại mọi trang ở 1280 và 375.
+
+Review:
+- Dung lượng trước → sau (chưa nén / nén): `/admin/jobs` 861 → 193/14 KB, `/my-jobs` 132 → 38/3 KB, `/companies/6` 138 → 42/4 KB, file JS chính 1.021 → 723 KB.
+- Thời gian hiện trang, đo xen kẽ bản cũ và mới, trung vị 6 lượt: công ty 3,2 → 2,6 giây, bảng điều khiển công ty 4,7 → 4,2, admin 4,2 → 3,3.
+- Làm thêm ngoài kế hoạch: thư viện biểu đồ tải sau phần còn lại của trang; công ty mở tin của mình không tính lượt xem (vì bấm sửa giờ gọi trang chi tiết); menu điện thoại trả mục "Hồ sơ doanh nghiệp" về đúng tài khoản công ty (trước nằm ở menu sinh viên) và thêm "Tìm ứng viên".
+- Thêm cột vào bảng `jobs` thì thêm cả ở `backend/services/jobColumns.js`; quên thì test báo.
+- 184/184 test, 126 lượt mở trang ở 1280 và 375 không lỗi mới. Chưa thử app mobile trên máy thật.

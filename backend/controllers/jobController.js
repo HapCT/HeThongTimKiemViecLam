@@ -2,6 +2,7 @@ const { pool } = require('../config/db');
 const { notify } = require('../services/notificationService');
 const { safeOnJobApproved } = require('../services/jobAlertService');
 const { buildJobFilters } = require('../services/jobSearch');
+const { JOB_LIST_COLUMNS } = require('../services/jobColumns');
 
 // Cột thực tập và kỹ năng cần ghi. Trường không gửi lên thì không có trong kết quả (giữ nguyên khi sửa),
 // gửi null thì xoá trống. Tin không phải thực tập thì bỏ hết thông tin thực tập.
@@ -78,7 +79,7 @@ exports.getJobs = async (req, res) => {
     // Data query
     const candidateId = req.user?.candidate_id || 0;
     const dataSql = `
-      SELECT j.*,
+      SELECT ${JOB_LIST_COLUMNS},
              comp.name AS company_name, comp.logo_url AS company_logo, comp.address AS company_address,
              cat.name AS category_name,
              (SELECT COUNT(*) FROM applications a WHERE a.job_id = j.id) AS applicant_count,
@@ -151,8 +152,10 @@ exports.getJobById = async (req, res) => {
       }
     }
 
-    // Increment view count khi người xem hợp lệ truy cập
-    await pool.query('UPDATE jobs SET view_count = view_count + 1 WHERE id = ?', [id]);
+    // Doanh nghiệp mở tin của chính mình (kể cả để sửa) thì không tính lượt xem
+    if (!req.user?.company_id || req.user.company_id !== job.company_id) {
+      await pool.query('UPDATE jobs SET view_count = view_count + 1 WHERE id = ?', [id]);
+    }
 
     res.json({ success: true, data: job });
   } catch (error) {
@@ -385,7 +388,7 @@ exports.getMyCompanyJobs = async (req, res) => {
     }
 
     const sql = `
-      SELECT j.*,
+      SELECT ${JOB_LIST_COLUMNS},
              cat.name AS category_name,
              (SELECT COUNT(*) FROM applications a WHERE a.job_id = j.id) AS applicant_count,
              (SELECT COUNT(*) FROM applications a WHERE a.job_id = j.id AND a.status = 'submitted') AS pending_applicant_count,

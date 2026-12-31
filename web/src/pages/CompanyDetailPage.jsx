@@ -34,6 +34,8 @@ import { useAuth } from '../context/AuthContext';
 import './CompanyDetailPage.css';
 
 const { TextArea } = Input;
+// Công ty nhiều tin (50) thì hiện dần, tránh vẽ hết một lúc
+const JOBS_STEP = 10;
 
 export default function CompanyDetailPage() {
   const { id } = useParams();
@@ -43,6 +45,7 @@ export default function CompanyDetailPage() {
   const [company, setCompany] = useState(null);
   const [loading, setLoading] = useState(true);
   const [followBusy, setFollowBusy] = useState(false);
+  const [shownJobs, setShownJobs] = useState(JOBS_STEP);
 
   // Khách bấm thì sang đăng nhập; doanh nghiệp/admin không thấy nút
   const toggleFollow = async () => {
@@ -306,7 +309,7 @@ export default function CompanyDetailPage() {
                   }
                 />
               ) : (
-                jobs.map((job) => (
+                jobs.slice(0, shownJobs).map((job) => (
                   <JobCard
                     key={job.id}
                     job={{
@@ -317,6 +320,11 @@ export default function CompanyDetailPage() {
                     onSelect={(targetJob) => navigate(`/jobs/${targetJob.id}`)}
                   />
                 ))
+              )}
+              {jobs.length > shownJobs && (
+                <Button block onClick={() => setShownJobs((n) => n + JOBS_STEP)}>
+                  Xem thêm ({jobs.length - shownJobs} tin)
+                </Button>
               )}
             </section>
 

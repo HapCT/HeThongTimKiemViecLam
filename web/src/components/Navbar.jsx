@@ -1,47 +1,15 @@
-import React, { useState, useEffect } from 'react';
+import React, { Suspense, lazy, useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { ROLES, internshipsPath } from '../utils/roles';
+import { ROLES } from '../utils/roles';
 import { useRealtime } from '../context/RealtimeContext';
 import api from '../api/client';
-import {
-  Badge,
-  Dropdown,
-  Avatar,
-  Button,
-  Popover,
-  List,
-  Typography,
-  Tag,
-  Modal,
-  Form,
-  Input,
-  message,
-  Drawer
-} from 'antd';
-import {
-  BellOutlined,
-  MessageOutlined,
-  SolutionOutlined,
-  UserOutlined,
-  LogoutOutlined,
-  CheckCircleOutlined,
-  PlusOutlined,
-  FileTextOutlined,
-  CalendarOutlined,
-  HeartOutlined,
-  DashboardOutlined,
-  TeamOutlined,
-  AuditOutlined,
-  AppstoreOutlined,
-  KeyOutlined,
-  LockOutlined,
-  MenuOutlined,
-  BankOutlined,
-  MailOutlined
-} from '@ant-design/icons';
+import { Badge, Dropdown, Avatar, Button, Popover, Tag } from 'antd';
+import { BellOutlined, MessageOutlined, SolutionOutlined, UserOutlined, LogoutOutlined, CheckCircleOutlined, PlusOutlined, FileTextOutlined, CalendarOutlined, HeartOutlined, DashboardOutlined, TeamOutlined, AuditOutlined, AppstoreOutlined, KeyOutlined, MenuOutlined, BankOutlined, MailOutlined } from '@ant-design/icons';
 
-const { Text } = Typography;
+const ChangePasswordModal = lazy(() => import('./ChangePasswordModal'));
+const NavDrawer = lazy(() => import('./NavDrawer'));
+const NotificationList = lazy(() => import('./NotificationList'));
 
 export default function Navbar() {
   const { user, logout, isCandidate, isCompany, isLecturer, isAdmin } = useAuth();
@@ -53,7 +21,13 @@ export default function Navbar() {
   const [notifications, setNotifications] = useState([]);
   const [notifOpen, setNotifOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
+  // Phần ít dùng chỉ tải khi mở lần đầu, sau đó giữ lại để còn hiệu ứng đóng
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerMounted, setDrawerMounted] = useState(false);
+  const [passwordOpen, setPasswordOpen] = useState(false);
+  const [passwordMounted, setPasswordMounted] = useState(false);
+  const openDrawer = () => { setDrawerMounted(true); setDrawerOpen(true); };
+  const openPassword = () => { setPasswordMounted(true); setPasswordOpen(true); };
 
   const getUserDisplayName = () => {
     if (!user) return '';
@@ -70,32 +44,6 @@ export default function Navbar() {
       return 'Quản trị viên';
     }
     return user.email || 'Người dùng';
-  };
-
-  // Change Password Modal
-  const [changePasswordOpen, setChangePasswordOpen] = useState(false);
-  const [changingPwd, setChangingPwd] = useState(false);
-  const [pwdForm] = Form.useForm();
-
-  const handleChangePassword = async (values) => {
-    if (values.newPassword !== values.confirmPassword) {
-      message.error('Mật khẩu xác nhận không trùng khớp');
-      return;
-    }
-    setChangingPwd(true);
-    try {
-      const res = await api.put('/auth/change-password', {
-        currentPassword: values.currentPassword,
-        newPassword: values.newPassword
-      });
-      message.success(res.message || 'Đổi mật khẩu thành công!');
-      setChangePasswordOpen(false);
-      pwdForm.resetFields();
-    } catch (err) {
-      message.error(err.message || 'Lỗi khi đổi mật khẩu');
-    } finally {
-      setChangingPwd(false);
-    }
   };
 
   const fetchNotifications = async () => {
@@ -116,7 +64,8 @@ export default function Navbar() {
     fetchNotifications();
     const interval = setInterval(fetchNotifications, 60000);
     return () => clearInterval(interval);
-  }, [user, notificationTick]);
+    // Theo user.id: hồ sơ được làm mới sau khi mở trang thì không tải lại thông báo
+  }, [user?.id, notificationTick]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const markNotificationRead = async (id) => {
     try {
@@ -133,52 +82,15 @@ export default function Navbar() {
   };
 
   const notificationContent = (
-    <div style={{ width: 340, maxHeight: 420, overflowY: 'auto' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, paddingBottom: 8, borderBottom: '1px solid var(--line-soft)' }}>
-        <Text strong>Thông báo ({unreadCount})</Text>
-        {unreadCount > 0 && (
-          <Button type="link" size="small" onClick={markAllRead} style={{ padding: 0 }}>
-            Đánh dấu đã đọc
-          </Button>
-        )}
-      </div>
-      <List
-        dataSource={notifications}
-        locale={{ emptyText: 'Chưa có thông báo nào' }}
-        renderItem={(item) => (
-          <List.Item
-            onClick={() => {
-              markNotificationRead(item.id);
-              if (item.type === 'job' && isCandidate && item.ref_id) {
-                setNotifOpen(false);
-                navigate(`/jobs/${item.ref_id}`);
-              } else if (item.type === 'internship') {
-                setNotifOpen(false);
-                // Phân nhiều sinh viên một lần thì thông báo không gắn một kỳ cụ thể: mở danh sách
-                navigate(isCandidate || !item.ref_id ? internshipsPath(user.role) : `${internshipsPath(user.role)}/${item.ref_id}`);
-              } else if (item.type === 'invitation') {
-                // Sinh viên: lời mời nhận được; doanh nghiệp: lời mời đã gửi (bị từ chối)
-                setNotifOpen(false);
-                navigate(isCandidate ? '/candidate/invitations' : '/company/candidates?tab=sent');
-              }
-            }}
-            style={{
-              cursor: 'pointer',
-              padding: '10px 8px',
-              borderRadius: 8,
-              background: item.is_read ? 'transparent' : 'var(--pine-tint)',
-              marginBottom: 4
-            }}
-          >
-            <List.Item.Meta
-              avatar={<Avatar icon={<BellOutlined />} style={{ background: item.is_read ? 'var(--line)' : 'var(--pine)' }} />}
-              title={<span style={{ fontSize: 13, fontWeight: item.is_read ? 500 : 700 }}>{item.title}</span>}
-              description={<span style={{ fontSize: 12, color: 'var(--ink-3)' }}>{item.body}</span>}
-            />
-          </List.Item>
-        )}
+    <Suspense fallback={<div style={{ width: 340, height: 120 }} />}>
+      <NotificationList
+        notifications={notifications}
+        unreadCount={unreadCount}
+        onRead={markNotificationRead}
+        onReadAll={markAllRead}
+        onClose={() => setNotifOpen(false)}
       />
-    </div>
+    </Suspense>
   );
 
   const userMenuItems = [
@@ -343,8 +255,7 @@ export default function Navbar() {
       icon: <KeyOutlined />,
       label: 'Đổi mật khẩu',
       onClick: () => {
-        pwdForm.resetFields();
-        setChangePasswordOpen(true);
+        openPassword();
       }
     },
     {
@@ -595,7 +506,8 @@ export default function Navbar() {
             className="mobile-only"
             type="text"
             icon={<MenuOutlined style={{ fontSize: 20, color: 'var(--ink-2)' }} />}
-            onClick={() => setDrawerOpen(true)}
+            aria-label="Mở menu"
+            onClick={openDrawer}
             style={{
               width: 38,
               height: 38,
@@ -608,263 +520,16 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Mobile Drawer Menu */}
-      <Drawer
-        title={
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span className="display" style={{ fontSize: 18, fontWeight: 750, color: 'var(--ink)' }}>
-              Find&nbsp;<span style={{ color: 'var(--pine)' }}>Jobs</span>
-            </span>
-          </div>
-        }
-        placement="right"
-        onClose={() => setDrawerOpen(false)}
-        open={drawerOpen}
-        width={280}
-      >
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          {user && (
-            <div style={{ paddingBottom: 16, borderBottom: '1px solid var(--line)', display: 'flex', alignItems: 'center', gap: 12 }}>
-              <Avatar
-                size={44}
-                src={user?.avatar_url || user?.logo_url}
-                icon={<UserOutlined />}
-                style={{
-                  background:
-                    user?.role === 'admin'
-                      ? 'var(--ink)'
-                      : user?.role === 'company'
-                      ? 'var(--pine-dark)'
-                      : 'var(--pine)'
-                }}
-              />
-              <div style={{ overflow: 'hidden' }}>
-                <div style={{ fontWeight: 700, fontSize: 15, color: 'var(--ink)', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' }}>
-                  {getUserDisplayName()}
-                </div>
-                <Tag color={ROLES[user?.role]?.tagColor || 'blue'} style={{ marginTop: 4, borderRadius: 4 }}>
-                  {(isAdmin ? 'Quản trị' : ROLES[user?.role]?.label || '').toUpperCase()}
-                </Tag>
-              </div>
-            </div>
-          )}
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            <Link to="/" onClick={() => setDrawerOpen(false)} className={`nav-link-item ${location.pathname === '/' ? 'active' : ''}`}>
-              Trang chủ
-            </Link>
-            <Link to="/jobs" onClick={() => setDrawerOpen(false)} className={`nav-link-item ${location.pathname.startsWith('/jobs') ? 'active' : ''}`}>
-              Việc làm
-            </Link>
-            <Link to="/companies" onClick={() => setDrawerOpen(false)} className={`nav-link-item ${location.pathname.startsWith('/companies') ? 'active' : ''}`}>
-              Doanh nghiệp
-            </Link>
-
-            {isCandidate && (
-              <>
-                <div style={{ height: 1, background: 'var(--line-soft)', margin: '8px 0' }} />
-                <Link to="/candidate/profile" onClick={() => setDrawerOpen(false)} className={`nav-link-item ${location.pathname === '/candidate/profile' ? 'active' : ''}`}>
-                  Hồ sơ cá nhân
-                </Link>
-                <Link to="/candidate/cvs" onClick={() => setDrawerOpen(false)} className={`nav-link-item ${location.pathname === '/candidate/cvs' ? 'active' : ''}`}>
-                  CV của tôi
-                </Link>
-                <Link to="/candidate/applications" onClick={() => setDrawerOpen(false)} className={`nav-link-item ${location.pathname === '/candidate/applications' ? 'active' : ''}`}>
-                  Việc đã ứng tuyển
-                </Link>
-                <Link to="/candidate/saved" onClick={() => setDrawerOpen(false)} className={`nav-link-item ${location.pathname === '/candidate/saved' ? 'active' : ''}`}>
-                  Việc làm đã lưu
-                </Link>
-                <Link to="/candidate/interviews" onClick={() => setDrawerOpen(false)} className={`nav-link-item ${location.pathname === '/candidate/interviews' ? 'active' : ''}`}>
-                  Lịch phỏng vấn
-                </Link>
-                <Link to="/candidate/internship" onClick={() => setDrawerOpen(false)} className={`nav-link-item ${location.pathname.startsWith('/candidate/internship') ? 'active' : ''}`}>
-                  Thực tập
-                </Link>
-                <Link to="/candidate/invitations" onClick={() => setDrawerOpen(false)} className={`nav-link-item ${location.pathname === '/candidate/invitations' ? 'active' : ''}`}>
-                  Lời mời & công ty quan tâm
-                </Link>
-                <Link to="/candidate/messages" onClick={() => setDrawerOpen(false)} className={`nav-link-item ${location.pathname === '/candidate/messages' ? 'active' : ''}`}>
-                  Tin nhắn{unreadMessages > 0 ? ` (${unreadMessages})` : ''}
-                </Link>
-                <Link to="/company/profile" onClick={() => setDrawerOpen(false)} className={`nav-link-item ${location.pathname === '/company/profile' ? 'active' : ''}`}>
-                  Hồ sơ doanh nghiệp
-                </Link>
-              </>
-            )}
-
-            {isCompany && (
-              <>
-                <div style={{ height: 1, background: 'var(--line-soft)', margin: '8px 0' }} />
-                <Link to="/company/dashboard" onClick={() => setDrawerOpen(false)} className={`nav-link-item ${location.pathname === '/company/dashboard' ? 'active' : ''}`}>
-                  Bảng điều khiển
-                </Link>
-                <Link to="/company/applicants" onClick={() => setDrawerOpen(false)} className={`nav-link-item ${location.pathname === '/company/applicants' ? 'active' : ''}`}>
-                  Quản lý ứng viên
-                </Link>
-                <Link to="/company/interviews" onClick={() => setDrawerOpen(false)} className={`nav-link-item ${location.pathname === '/company/interviews' ? 'active' : ''}`}>
-                  Lịch phỏng vấn
-                </Link>
-                <Link to="/company/internships" onClick={() => setDrawerOpen(false)} className={`nav-link-item ${location.pathname.startsWith('/company/internships') ? 'active' : ''}`}>
-                  Thực tập
-                </Link>
-                <Link to="/company/messages" onClick={() => setDrawerOpen(false)} className={`nav-link-item ${location.pathname === '/company/messages' ? 'active' : ''}`}>
-                  Tin nhắn{unreadMessages > 0 ? ` (${unreadMessages})` : ''}
-                </Link>
-              </>
-            )}
-
-            {isLecturer && (
-              <>
-                <div style={{ height: 1, background: 'var(--line-soft)', margin: '8px 0' }} />
-                <Link to="/lecturer/internships" onClick={() => setDrawerOpen(false)} className={`nav-link-item ${location.pathname.startsWith('/lecturer') ? 'active' : ''}`}>
-                  Sinh viên hướng dẫn
-                </Link>
-              </>
-            )}
-
-            {isAdmin && (
-              <>
-                <div style={{ height: 1, background: 'var(--line-soft)', margin: '8px 0' }} />
-                <Link to="/admin/dashboard" onClick={() => setDrawerOpen(false)} className={`nav-link-item ${location.pathname === '/admin/dashboard' ? 'active' : ''}`}>
-                  Thống kê hệ thống
-                </Link>
-                <Link to="/admin/jobs" onClick={() => setDrawerOpen(false)} className={`nav-link-item ${location.pathname === '/admin/jobs' ? 'active' : ''}`}>
-                  Kiểm duyệt tin
-                </Link>
-                <Link to="/admin/internships" onClick={() => setDrawerOpen(false)} className={`nav-link-item ${location.pathname.startsWith('/admin/internships') ? 'active' : ''}`}>
-                  Thực tập
-                </Link>
-                <Link to="/admin/categories" onClick={() => setDrawerOpen(false)} className={`nav-link-item ${location.pathname === '/admin/categories' ? 'active' : ''}`}>
-                  Quản lý ngành nghề
-                </Link>
-                <Link to="/admin/users" onClick={() => setDrawerOpen(false)} className={`nav-link-item ${location.pathname === '/admin/users' ? 'active' : ''}`}>
-                  Quản lý người dùng
-                </Link>
-              </>
-            )}
-          </div>
-
-          <div style={{ marginTop: 'auto', paddingTop: 16, borderTop: '1px solid var(--line)', display: 'flex', flexDirection: 'column', gap: 10 }}>
-            {user ? (
-              <>
-                <Button
-                  icon={<KeyOutlined />}
-                  onClick={() => {
-                    setDrawerOpen(false);
-                    pwdForm.resetFields();
-                    setChangePasswordOpen(true);
-                  }}
-                  style={{ width: '100%', borderRadius: 8 }}
-                >
-                  Đổi mật khẩu
-                </Button>
-                <Button
-                  danger
-                  type="primary"
-                  icon={<LogoutOutlined />}
-                  onClick={() => {
-                    setDrawerOpen(false);
-                    logout();
-                  }}
-                  style={{ width: '100%', borderRadius: 8 }}
-                >
-                  Đăng xuất
-                </Button>
-              </>
-            ) : (
-              <>
-                <Link to="/login" onClick={() => setDrawerOpen(false)}>
-                  <Button style={{ width: '100%', borderRadius: 8 }}>Đăng nhập</Button>
-                </Link>
-                <Link to="/register" onClick={() => setDrawerOpen(false)}>
-                  <Button type="primary" style={{ width: '100%', borderRadius: 8, background: 'var(--pine)' }}>Đăng ký</Button>
-                </Link>
-              </>
-            )}
-          </div>
-        </div>
-      </Drawer>
-
-      {/* Change Password Modal */}
-      <Modal
-        open={changePasswordOpen}
-        title={
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <KeyOutlined style={{ color: 'var(--pine)' }} />
-            <span>Đổi mật khẩu tài khoản</span>
-          </div>
-        }
-        onCancel={() => setChangePasswordOpen(false)}
-        footer={null}
-        destroyOnClose
-      >
-        <Form
-          form={pwdForm}
-          layout="vertical"
-          onFinish={handleChangePassword}
-          style={{ marginTop: 16 }}
-        >
-          <Form.Item
-            name="currentPassword"
-            label="Mật khẩu hiện tại"
-            rules={[{ required: true, message: 'Vui lòng nhập mật khẩu hiện tại' }]}
-          >
-            <Input.Password
-              prefix={<LockOutlined style={{ color: 'var(--ink-3)' }} />}
-              placeholder="Nhập mật khẩu hiện tại..."
-            />
-          </Form.Item>
-
-          <Form.Item
-            name="newPassword"
-            label="Mật khẩu mới (tối thiểu 6 ký tự)"
-            rules={[
-              { required: true, message: 'Vui lòng nhập mật khẩu mới' },
-              { min: 6, message: 'Mật khẩu phải có từ 6 ký tự trở lên' }
-            ]}
-          >
-            <Input.Password
-              prefix={<LockOutlined style={{ color: 'var(--ink-3)' }} />}
-              placeholder="Nhập mật khẩu mới..."
-            />
-          </Form.Item>
-
-          <Form.Item
-            name="confirmPassword"
-            label="Xác nhận mật khẩu mới"
-            dependencies={['newPassword']}
-            rules={[
-              { required: true, message: 'Vui lòng xác nhận mật khẩu mới' },
-              ({ getFieldValue }) => ({
-                validator(_, value) {
-                  if (!value || getFieldValue('newPassword') === value) {
-                    return Promise.resolve();
-                  }
-                  return Promise.reject(new Error('Mật khẩu xác nhận không khớp!'));
-                }
-              })
-            ]}
-          >
-            <Input.Password
-              prefix={<LockOutlined style={{ color: 'var(--ink-3)' }} />}
-              placeholder="Nhập lại mật khẩu mới..."
-            />
-          </Form.Item>
-
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 24 }}>
-            <Button onClick={() => setChangePasswordOpen(false)}>Hủy</Button>
-            <Button
-              type="primary"
-              htmlType="submit"
-              loading={changingPwd}
-              style={{ background: 'var(--pine)' }}
-            >
-              Cập nhật mật khẩu
-            </Button>
-          </div>
-        </Form>
-      </Modal>
+      {drawerMounted && (
+        <Suspense fallback={null}>
+          <NavDrawer open={drawerOpen} onClose={() => setDrawerOpen(false)} onChangePassword={openPassword} displayName={getUserDisplayName()} />
+        </Suspense>
+      )}
+      {passwordMounted && (
+        <Suspense fallback={null}>
+          <ChangePasswordModal open={passwordOpen} onClose={() => setPasswordOpen(false)} />
+        </Suspense>
+      )}
     </header>
   );
 }

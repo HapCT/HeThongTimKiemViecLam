@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Button, Image, Input, Popconfirm, Upload, message } from 'antd';
 import { DeleteOutlined, PictureOutlined, PlusOutlined, UploadOutlined } from '@ant-design/icons';
 import api from '../api/client';
+import { shrinkImage } from '../utils/shrinkImage';
 import './CompanyMediaPanel.css';
 
 const MAX_PHOTOS = 8;
@@ -20,9 +21,9 @@ const checkImage = (file) => {
   return true;
 };
 
-const postImage = (url, file, fields = {}) => {
+const postImage = async (url, file, fields = {}) => {
   const form = new FormData();
-  form.append('image', file);
+  form.append('image', await shrinkImage(file, 1600));
   Object.entries(fields).forEach(([k, v]) => form.append(k, v));
   return api.post(url, form, { headers: { 'Content-Type': 'multipart/form-data' } });
 };

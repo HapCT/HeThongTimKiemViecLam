@@ -168,7 +168,7 @@ export default function JobDetailModal({ visible, job: initialJob, onClose, onRe
         {/* Nội dung tin */}
         <section className="job-modal__section">
           <h3 className="display">Mô tả công việc</h3>
-          <div className="job-modal__text">{job.description}</div>
+          <div className="job-modal__text">{job.description ?? 'Đang tải nội dung...'}</div>
         </section>
 
         {job.skills?.length > 0 && (

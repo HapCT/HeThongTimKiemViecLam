@@ -492,7 +492,7 @@ export default function HomeScreen() {
 
               {/* Mô tả */}
               <Text style={styles.sectionHeader}>📋 Mô tả công việc</Text>
-              <Text style={styles.sectionBody}>{selectedJob?.description || 'Chưa cập nhật'}</Text>
+              <Text style={styles.sectionBody}>{selectedJob?.description ?? 'Đang tải nội dung...'}</Text>
 
               {/* Yêu cầu */}
               {selectedJob?.requirements && (

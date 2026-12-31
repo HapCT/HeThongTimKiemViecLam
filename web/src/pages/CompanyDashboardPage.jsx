@@ -139,7 +139,15 @@ export default function CompanyDashboardPage() {
     setJobModalOpen(true);
   }
 
-  const openEditModal = (job) => {
+  const openEditModal = async (record) => {
+    // Danh sách không kèm nội dung dài; không tải được thì không mở form, kẻo lưu đè nội dung trống
+    let job;
+    try {
+      job = (await api.get(`/jobs/${record.id}`)).data;
+    } catch (err) {
+      message.error(err.message || 'Không tải được nội dung tin');
+      return;
+    }
     setEditingJob(job);
     form.setFieldsValue({
       title: job.title,

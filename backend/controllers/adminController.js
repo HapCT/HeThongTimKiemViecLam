@@ -1,4 +1,5 @@
 const { pool } = require('../config/db');
+const { JOB_LIST_COLUMNS } = require('../services/jobColumns');
 const { notify } = require('../services/notificationService');
 const { safeOnJobApproved } = require('../services/jobAlertService');
 
@@ -88,7 +89,7 @@ exports.getAdminJobs = async (req, res) => {
     }
 
     const sql = `
-      SELECT j.*,
+      SELECT ${JOB_LIST_COLUMNS},
              comp.name AS company_name, comp.logo_url AS company_logo,
              cat.name AS category_name,
              (SELECT COUNT(*) FROM applications a WHERE a.job_id = j.id) AS applicant_count

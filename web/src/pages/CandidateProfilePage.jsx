@@ -25,6 +25,7 @@ import {
 import dayjs from 'dayjs';
 import { useAuth } from '../context/AuthContext';
 import api from '../api/client';
+import { shrinkImage } from '../utils/shrinkImage';
 import PageHeader from '../components/ui/PageHeader';
 import './CandidateProfilePage.css';
 
@@ -94,7 +95,7 @@ export default function CandidateProfilePage() {
                 setUploadingAvatar(true);
                 try {
                   const formData = new FormData();
-                  formData.append('image', file);
+                  formData.append('image', await shrinkImage(file, 800));
                   await api.post('/candidates/upload-avatar', formData, {
                     headers: { 'Content-Type': 'multipart/form-data' }
                   });

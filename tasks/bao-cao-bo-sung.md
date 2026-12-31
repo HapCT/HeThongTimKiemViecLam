@@ -174,7 +174,7 @@ Mỗi tính năng nên có một sơ đồ tuần tự (sequence diagram) ngắn
 Gợi ý: chạy `npm run seed -- --yes` ngay trước khi chụp để ngày tháng và hạn nộp đúng.
 
 ### 4.3 Kiểm thử
-- [ ] Đoạn kiểm thử tự động: 40 ca → **183 ca** trong 17 file. Lệnh `npm test` tự tạo CSDL test riêng, seed, bật server, chạy, rồi tắt; CSDL dev không đổi. Gemini được thay bằng bản giả nên test không tốn lượt.
+- [ ] Đoạn kiểm thử tự động: 40 ca → **184 ca** trong 17 file. Lệnh `npm test` tự tạo CSDL test riêng, seed, bật server, chạy, rồi tắt; CSDL dev không đổi. Gemini được thay bằng bản giả nên test không tốn lượt.
 - [ ] Ghi thêm cách kiểm tra test có tác dụng: với mỗi tính năng, cố ý bỏ một chỗ kiểm quyền hoặc một chỗ chặn trùng thì test tương ứng fail.
 - [ ] Bảng 4.2: thêm các ca dưới đây (đã chạy, đều đạt).
 
@@ -223,7 +223,19 @@ Gợi ý: chạy `npm run seed -- --yes` ngay trước khi chụp để ngày th
 ### 4.4 Kết quả và hạn chế
 - [ ] Ứng dụng đổi tên thành **Find Jobs**: thay tên cũ JobUTEHY ở chỗ có nhắc và chụp lại các ảnh giao diện có logo.
 - [ ] Dữ liệu: ngoài dữ liệu mẫu, hệ thống có 238 tin thật (85 tin thực tập) của 10 công ty, lấy ngày 30/12/2026 từ API tuyển dụng công khai SmartRecruiters và Greenhouse. Bảng `jobs`, `companies` thêm cột `source_url` (tin gốc, trang tuyển dụng gốc). Nêu rõ tài khoản các công ty này là mô phỏng.
-- [ ] Kết quả: thêm 4 tính năng, giao diện mới đồng nhất cho mọi trang, kiểm thử 183 ca.
+- [ ] Kết quả: thêm 4 tính năng, giao diện mới đồng nhất cho mọi trang, kiểm thử 184 ca.
+- [ ] Tối ưu tốc độ (đo 31/12/2026, 253 tin, máy tính giả lập CPU chậm 4 lần, mạng giả lập, mỗi trang đo 6 lượt xen kẽ bản cũ và mới, lấy trung vị):
+
+| Chỉ số | Trước | Sau |
+|---|---|---|
+| Danh sách duyệt tin của admin (`/admin/jobs`) | 861 KB | 193 KB, nén còn 14 KB |
+| Tin của công ty (`/jobs/company/my-jobs`) | 132 KB | 38 KB, nén còn 3 KB |
+| Trang một công ty có 50 tin (`/companies/6`) | 138 KB | 42 KB, nén còn 4 KB |
+| File JavaScript chính | 1.021 KB | 723 KB |
+| Trang công ty hiện nội dung | 3,2 giây | 2,6 giây |
+| Bảng điều khiển công ty | 4,7 giây | 4,2 giây |
+| Bảng điều khiển admin | 4,2 giây | 3,3 giây |
+
 - [ ] Hạn chế, thay thế các ý cũ không còn đúng:
   - App mobile chưa có 4 tính năng mới.
   - Lượt xem tin chỉ có tổng cộng dồn, chưa có lượt xem theo ngày.

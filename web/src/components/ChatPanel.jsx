@@ -1,0 +1,146 @@
+import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Button, Input } from 'antd';
+import { CloseOutlined, EditOutlined, EnvironmentOutlined, PlusOutlined, SendOutlined, WalletOutlined } from '@ant-design/icons';
+import { useAuth } from '../context/AuthContext';
+import OwlSvg from './mascot/OwlSvg';
+import './ChatbotWidget.css';
+
+const SUGGESTIONS = ['Tìm thực tập React ở Hà Nội', 'Việc bán thời gian lương từ 5 triệu', 'Có tin tuyển Tester nào không?'];
+// Sinh viên đăng nhập: AI đọc CV mặc định rồi gợi ý tin hợp
+const REVIEW_PROMPT = 'Đánh giá hồ sơ của tôi và gợi ý tin phù hợp';
+
+const jobTypeLabels = {
+  internship: 'Thực tập',
+  full_time: 'Toàn thời gian',
+  part_time: 'Bán thời gian'
+};
+
+function formatSalary(job) {
+  if (job.salary_negotiable || (!job.salary_min && !job.salary_max)) return 'Thỏa thuận';
+  const toMillion = (v) => (v / 1000000).toLocaleString();
+  if (job.salary_min && job.salary_max) return `${toMillion(job.salary_min)} - ${toMillion(job.salary_max)} triệu`;
+  return job.salary_min ? `Từ ${toMillion(job.salary_min)} triệu` : `Tới ${toMillion(job.salary_max)} triệu`;
+}
+
+function ChatJobCard({ job, onOpen }) {
+  return (
+    <button type="button" className="chatbot__job" onClick={() => onOpen(job.id)}>
+      <strong className="chatbot__job-title">{job.title}</strong>
+      <span className="chatbot__job-company">{job.company_name}</span>
+      <span className="chatbot__job-meta">
+        <span className="chatbot__chip">{jobTypeLabels[job.job_type] || job.job_type}</span>
+        <span><EnvironmentOutlined /> {job.location}</span>
+        <span><WalletOutlined /> {formatSalary(job)}</span>
+      </span>
+    </button>
+  );
+}
+
+// Sau khi đánh giá hồ sơ: mở thẳng hộp sửa CV vừa đọc, chưa có CV thì mở trang tạo CV
+function ReviewCvAction({ cv, onNavigate }) {
+  if (cv) {
+    return (
+      <button type="button" className="chatbot__cv-action" onClick={() => onNavigate(`/candidate/cvs?edit=${cv.id}`)}>
+        <EditOutlined /> Sửa CV này
+        <span className="chatbot__cv-action-name">{cv.title}</span>
+      </button>
+    );
+  }
+  return (
+    <button type="button" className="chatbot__cv-action" onClick={() => onNavigate('/candidate/cvs')}>
+      <PlusOutlined /> Tạo CV
+    </button>
+  );
+}
+
+function MessageBubble({ message, onOpenJob, onNavigate }) {
+  const isUser = message.role === 'user';
+  return (
+    <div className={`chatbot__row${isUser ? ' is-user' : ''}`}>
+      <div className="chatbot__row-inner">
+        <div className={`chatbot__bubble${message.error ? ' is-error' : isUser ? ' is-user' : ''}`}>
+          {message.text}
+        </div>
+        {message.jobs?.map((job) => (
+          <ChatJobCard key={job.id} job={job} onOpen={onOpenJob} />
+        ))}
+        {message.review_cv !== undefined && <ReviewCvAction cv={message.review_cv} onNavigate={onNavigate} />}
+      </div>
+    </div>
+  );
+}
+
+// Khung trò chuyện, tải khi bấm vào cú. Lịch sử chat do ChatbotWidget giữ nên đóng mở không mất.
+export default function ChatPanel({ messages, sending, onSend, onClose }) {
+  const navigate = useNavigate();
+  const { isCandidate } = useAuth();
+  const [input, setInput] = useState('');
+  const listRef = useRef(null);
+
+  useEffect(() => {
+    listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' });
+  }, [messages, sending]);
+
+  function send(text) {
+    if (!text.trim() || sending) return;
+    setInput('');
+    onSend(text.trim());
+  }
+
+  function openJob(id) {
+    navigate(`/jobs/${id}`);
+  }
+
+  return (
+    <div className="chatbot" role="dialog" aria-label="Trợ lý tìm việc">
+      <div className="chatbot__head">
+        <OwlSvg className="chatbot__head-icon" />
+        <span className="chatbot__head-title display">Trợ lý tìm việc</span>
+        <Button type="text" size="small" icon={<CloseOutlined />} onClick={onClose} aria-label="Đóng" />
+      </div>
+
+      <div ref={listRef} className="chatbot__list">
+        <MessageBubble
+          message={{
+            role: 'model',
+            text: isCandidate
+              ? 'Chào bạn! Mình giúp bạn tìm việc làm, thực tập trên hệ thống, hoặc đọc CV mặc định của bạn để gợi ý tin hợp nhất.'
+              : 'Chào bạn! Mình giúp bạn tìm việc làm, thực tập trên hệ thống. Bạn muốn tìm vị trí gì, ở đâu?'
+          }}
+          onOpenJob={openJob}
+        />
+        {messages.length === 0 && (
+          <div className="chatbot__suggestions">
+            {isCandidate && (
+              <button type="button" className="chatbot__suggestion is-primary" onClick={() => send(REVIEW_PROMPT)}>
+                Đánh giá hồ sơ của tôi
+              </button>
+            )}
+            {SUGGESTIONS.map((s) => (
+              <button key={s} type="button" className="chatbot__suggestion" onClick={() => send(s)}>
+                {s}
+              </button>
+            ))}
+          </div>
+        )}
+        {messages.map((m, i) => (
+          <MessageBubble key={i} message={m} onOpenJob={openJob} onNavigate={navigate} />
+        ))}
+        {sending && <p className="chatbot__pending">Đang tìm...</p>}
+      </div>
+
+      <div className="chatbot__input">
+        <Input
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          onPressEnter={() => send(input)}
+          placeholder="Nhập câu hỏi..."
+          maxLength={1000}
+          disabled={sending}
+        />
+        <Button type="primary" icon={<SendOutlined />} onClick={() => send(input)} loading={sending} aria-label="Gửi" />
+      </div>
+    </div>
+  );
+}

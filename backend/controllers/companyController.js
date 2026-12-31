@@ -1,4 +1,5 @@
 const { pool } = require('../config/db');
+const { JOB_LIST_COLUMNS } = require('../services/jobColumns');
 
 // GET /api/companies
 exports.getCompanies = async (req, res) => {
@@ -58,7 +59,7 @@ exports.getCompanyById = async (req, res) => {
 
     // Get active jobs of this company
     const [jobs] = await pool.query(
-      `SELECT j.*, cat.name AS category_name,
+      `SELECT ${JOB_LIST_COLUMNS}, cat.name AS category_name,
               comp.name AS company_name, comp.logo_url AS company_logo,
               (SELECT COUNT(*) FROM applications a WHERE a.job_id = j.id) AS applicant_count,
               (SELECT COUNT(*) FROM saved_jobs sj WHERE sj.job_id = j.id AND sj.candidate_id = ?) AS is_saved,

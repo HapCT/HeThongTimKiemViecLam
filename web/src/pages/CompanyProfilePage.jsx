@@ -4,6 +4,7 @@ import { Button, Col, Form, Input, Row, Select, Upload, message } from 'antd';
 import { SaveOutlined, UploadOutlined } from '@ant-design/icons';
 import { useAuth } from '../context/AuthContext';
 import api from '../api/client';
+import { shrinkImage } from '../utils/shrinkImage';
 import PageHeader from '../components/ui/PageHeader';
 import CompanyMark from '../components/ui/CompanyMark';
 import CompanyMediaPanel from '../components/CompanyMediaPanel';
@@ -65,7 +66,7 @@ export default function CompanyProfilePage() {
     setUploading(true);
     try {
       const formData = new FormData();
-      formData.append('image', file);
+      formData.append('image', await shrinkImage(file, 600));
       await api.post('/companies/upload-logo', formData, { headers: { 'Content-Type': 'multipart/form-data' } });
       await refreshUser();
       message.success('Đã cập nhật logo');
